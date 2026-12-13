@@ -1,0 +1,8 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+GC01-TX018,GC01,2022-11-10,2022-10-31,DISTRIBUTION,DISTRIBUTION,INCOME,75000.0,USD,False,Distribution of loan income
+GC01-TX019,GC01,2022-12-31,2022-12-21,DISTRIBUTION,DISTRIBUTION,INCOME,2062956.25,USD,False,Distribution of loan income
+GC01-TX020,GC01,2022-12-31,2022-12-21,DISTRIBUTION,DISTRIBUTION,RETURN_OF_CAPITAL,400000.0,USD,False,Distribution of loan principal
+GL01-TX003,GL01,2022-12-15,2022-12-05,DISTRIBUTION,DISTRIBUTION,REALIZED_GAIN,9000000.0,USD,False,Distribution on sale of the portfolio
+GB01-TX900,GB01,2022-12-15,2022-12-05,CALL,CAPITAL_CALL,INVESTMENT,,USD,False,Capital call (amount missing)
+GB01-TX901,GB01,2022-12-16,2022-12-06,CALL,CAPITAL_CALL,INVESTMENT,-500000.0,USD,False,Capital call (negative amount)
+GZ99-TX001,GZ99,2022-12-20,2022-12-10,CALL,CAPITAL_CALL,INVESTMENT,7000000.0,USD,False,Capital call (unknown fund)

@@ -1,0 +1,5 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+F001-TX00016,F001,2013-07-09,2013-06-28,CALL,MANAGEMENT_FEE,MANAGEMENT_FEE,5048290.18,USD,False,Q3 2013 management fee
+F001-TX00017,F001,2013-07-09,2013-06-26,CALL,FUND_EXPENSES,FUND_EXPENSES,220000.0,USD,False,Fund operating expenses
+F001-TX00015,F001,2013-06-07,2013-05-24,CALL,CAPITAL_CALL,INVESTMENT,47818797.67,USD,False,Capital call for new investment
+F001-TX00015,F001,2013-06-07,2013-05-24,CALL,CAPITAL_CALL,INVESTMENT,47818797.67,USD,False,Capital call for new investment

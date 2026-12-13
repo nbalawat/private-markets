@@ -1,0 +1,114 @@
+# Golden test client (tests/golden): same identity mappings as clients/halcyon_crest, because the golden
+# raw files mirror the reference feed formats exactly. Nested JSON capital accounts are flattened with expressions.
+mappings:
+- entity: fund
+  source: funds
+  mode: identity
+- entity: investor
+  source: investors
+  mode: identity
+- entity: commitment
+  source: commitments
+  mode: identity
+- entity: fund_transaction
+  source: fund_cash_flows
+  mode: identity
+- entity: investor_transaction
+  source: investor_cash_flows
+  mode: identity
+- entity: fund_nav_report
+  source: fund_nav_reports
+  mode: identity
+- entity: capital_account_statement
+  source: capital_account_statements
+  mode: identity
+  columns:
+    beginning_balance:
+      expr: get_json_object(balances, '$.beginning_balance')
+    contributions_investments:
+      expr: get_json_object(balances, '$.contributions_investments')
+    contributions_management_fees:
+      expr: get_json_object(balances, '$.contributions_management_fees')
+    contributions_expenses:
+      expr: get_json_object(balances, '$.contributions_expenses')
+    distributions:
+      expr: get_json_object(balances, '$.distributions')
+    net_investment_income_and_gains:
+      expr: get_json_object(balances, '$.net_investment_income_and_gains')
+    ending_balance:
+      expr: get_json_object(balances, '$.ending_balance')
+    commitment_amount:
+      expr: get_json_object(commitment, '$.commitment_amount')
+    cumulative_contributions:
+      expr: get_json_object(commitment, '$.cumulative_contributions')
+    unfunded_commitment:
+      expr: get_json_object(commitment, '$.unfunded_commitment')
+- entity: carried_interest_payment
+  source: carried_interest_payments
+  mode: identity
+- entity: fund_financing_facility
+  source: fund_financing_facilities
+  mode: identity
+- entity: fund_financing_balance
+  source: fund_financing_balances
+  mode: identity
+- entity: portfolio_company
+  source: companies
+  mode: identity
+- entity: investment
+  source: investments
+  mode: identity
+- entity: investment_transaction
+  source: investment_transactions
+  mode: identity
+- entity: company_financials
+  source: company_financials
+  mode: identity
+- entity: valuation
+  source: valuations
+  mode: identity
+- entity: board_document
+  source: board_commentary
+  mode: identity
+- entity: borrower
+  source: borrowers
+  mode: identity
+- entity: loan_facility
+  source: loan_facilities
+  mode: identity
+- entity: loan_position
+  source: loan_positions
+  mode: identity
+- entity: loan_transaction
+  source: loan_transactions
+  mode: identity
+- entity: borrower_financials
+  source: borrower_financials
+  mode: identity
+- entity: covenant_test
+  source: covenant_tests
+  mode: identity
+- entity: facility_amendment
+  source: facility_amendments
+  mode: identity
+- entity: market_index
+  source: index_metadata
+  mode: identity
+- entity: index_level
+  source: index_levels
+  mode: identity
+- entity: reference_rate
+  source: reference_rates
+  mode: identity
+- entity: fx_rate
+  source: fx_rates
+  mode: identity
+- entity: peer_benchmark
+  source: peer_benchmarks
+  mode: identity
+- entity: sector
+  source: sectors
+  mode: identity
+- entity: country
+  source: countries
+  mode: identity

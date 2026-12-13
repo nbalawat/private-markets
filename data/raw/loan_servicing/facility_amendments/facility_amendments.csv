@@ -1,0 +1,612 @@
+amendment_id,loan_id,effective_date,amendment_type,old_spread_bps,new_spread_bps,old_maturity_date,new_maturity_date,pik_toggle,incremental_commitment,amendment_fee,description
+AMD-LN-F020-001-01,LN-F020-001,2017-02-17,INCREMENTAL,,,,,False,7163701.2,71637.01,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-001-02,LN-F020-001,2018-08-06,COVENANT_WAIVER,,,,,False,0.0,77425.94,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-001-03,LN-F020-001,2018-11-30,COVENANT_WAIVER,,,,,False,0.0,77272.94,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-004-01,LN-F020-004,2021-02-17,INCREMENTAL,,,,,False,3408027.56,34080.28,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-004-02,LN-F020-004,2022-01-13,BENCHMARK_TRANSITION,600.0,615.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F020-005-01,LN-F020-005,2018-08-20,COVENANT_WAIVER,,,,,False,0.0,36394.79,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-005-02,LN-F020-005,2018-11-08,COVENANT_WAIVER,,,,,False,0.0,36301.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-005-03,LN-F020-005,2019-05-22,COVENANT_WAIVER,,,,,False,0.0,36116.26,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-010-01,LN-F020-010,2018-02-12,COVENANT_WAIVER,,,,,False,0.0,48269.66,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-010-02,LN-F020-010,2018-05-09,COVENANT_WAIVER,,,,,False,0.0,48148.68,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-010-03,LN-F020-010,2018-05-09,INCREMENTAL,,,,,False,5563241.28,55632.41,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-010-04,LN-F020-010,2018-08-02,COVENANT_WAIVER,,,,,False,0.0,61935.81,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-010-05,LN-F020-010,2018-11-01,COVENANT_WAIVER,,,,,False,0.0,61814.83,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-010-06,LN-F020-010,2019-03-04,COVENANT_WAIVER,,,,,False,0.0,61693.86,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-012-01,LN-F020-012,2020-02-10,INCREMENTAL,,,,,False,4687499.09,46874.99,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-014-01,LN-F020-014,2019-12-04,INCREMENTAL,,,,,False,1847985.52,18479.86,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-016-01,LN-F020-016,2019-01-30,INCREMENTAL,,,,,False,3560560.23,35605.6,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-016-02,LN-F020-016,2021-03-12,INCREMENTAL,,,,,False,3003155.29,30031.55,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-018-01,LN-F020-018,2017-08-17,COVENANT_RESET,500.0,550.0,,,False,0.0,183965.62,Financial covenants reset (max net leverage 7.73x -> 9.44x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-018-02,LN-F020-018,2018-11-19,COVENANT_WAIVER,,,,,False,0.0,90824.34,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-018-03,LN-F020-018,2019-11-25,COVENANT_WAIVER,,,,,False,0.0,89897.56,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-018-04,LN-F020-018,2020-05-18,COVENANT_RESET,550.0,600.0,,,False,0.0,178868.34,Financial covenants reset (max net leverage 8.94x -> 11.52x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-019-01,LN-F020-019,2022-07-28,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F020-020-01,LN-F020-020,2022-07-28,BENCHMARK_TRANSITION,550.0,560.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F020-019-02,LN-F020-019,2023-11-20,INCREMENTAL,,,,,False,10888111.59,108881.12,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-021-01,LN-F020-021,2020-01-31,INCREMENTAL,,,,,False,10620227.91,106202.28,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-022-01,LN-F020-022,2018-09-10,COVENANT_WAIVER,,,,,False,0.0,92225.86,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-022-02,LN-F020-022,2018-11-02,COVENANT_RESET,575.0,625.0,,,False,0.0,183989.44,Financial covenants reset (max net leverage 8.55x -> 8.45x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-022-03,LN-F020-022,2021-02-19,COVENANT_WAIVER,,,,,False,0.0,89914.44,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-022-04,LN-F020-022,2021-05-14,COVENANT_WAIVER,,,,,False,0.0,89683.29,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-022-05,LN-F020-022,2022-04-22,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-022-06,LN-F020-022,2022-11-21,COVENANT_RESET,651.1610000000001,701.1610000000001,,,False,0.0,176592.88,Financial covenants reset (max net leverage 7.70x -> 9.10x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-022-07,LN-F020-022,2023-06-07,PIK_TOGGLE,701.1610000000001,451.16100000000006,,,True,0.0,87834.15,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F020-023-01,LN-F020-023,2020-05-20,INCREMENTAL,,,,,False,539860.69,5398.61,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-029-01,LN-F020-029,2021-02-22,INCREMENTAL,,,,,False,9581519.72,95815.2,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-029-02,LN-F020-029,2021-08-20,INCREMENTAL,,,,,False,10034392.17,100343.92,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-032-01,LN-F020-032,2022-08-08,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-033-01,LN-F020-033,2022-08-08,BENCHMARK_TRANSITION,500.0,526.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-034-01,LN-F020-034,2022-08-08,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-032-02,LN-F020-032,2023-02-21,MATURITY_EXTENSION,601.1610000000001,626.1610000000001,2024-08-30,2025-08-30,False,0.0,110571.32,Amend & extend: maturity extended by 1 years with a 25 bps margin step-up
+AMD-LN-F020-033-02,LN-F020-033,2023-02-21,MATURITY_EXTENSION,526.1610000000001,551.1610000000001,2023-08-30,2025-08-30,False,0.0,13370.05,Amend & extend: maturity extended by 2 years with a 25 bps margin step-up
+AMD-LN-F020-034-02,LN-F020-034,2023-02-21,MATURITY_EXTENSION,576.1610000000001,601.1610000000001,2024-08-30,2025-08-30,False,0.0,11804.79,Amend & extend: maturity extended by 1 years with a 25 bps margin step-up
+AMD-LN-F020-032-03,LN-F020-032,2023-05-24,PIK_TOGGLE,626.1610000000001,376.16100000000006,,,True,0.0,55141.31,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F020-034-03,LN-F020-034,2023-05-24,PIK_TOGGLE,601.1610000000001,351.16100000000006,,,True,0.0,5887.1,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F020-035-01,LN-F020-035,2018-05-08,COVENANT_RESET,575.0,625.0,,,False,0.0,197034.58,Financial covenants reset (max net leverage 8.13x -> 7.93x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-036-01,LN-F020-036,2018-05-08,COVENANT_RESET,525.0,575.0,,,False,0.0,23470.03,Financial covenants reset (max net leverage 8.13x -> 7.93x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-039-01,LN-F020-039,2022-08-29,BENCHMARK_TRANSITION,500.0,510.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F020-039-02,LN-F020-039,2022-11-29,COVENANT_RESET,510.0,560.0,,,False,0.0,116677.04,Financial covenants reset (max net leverage 6.54x -> 6.25x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-040-01,LN-F020-040,2023-03-13,COVENANT_WAIVER,,,,,False,0.0,46700.84,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-043-01,LN-F020-043,2018-12-10,COVENANT_RESET,500.0,550.0,,,False,0.0,164338.3,Financial covenants reset (max net leverage 8.08x -> 7.62x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-044-01,LN-F020-044,2018-12-10,COVENANT_RESET,500.0,550.0,,,False,0.0,18710.36,Financial covenants reset (max net leverage 8.08x -> 7.62x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-047-01,LN-F020-047,2018-08-30,COVENANT_WAIVER,,,,,False,0.0,19938.78,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F020-047-02,LN-F020-047,2018-11-14,COVENANT_RESET,575.0,625.0,,,False,0.0,39777.86,Financial covenants reset (max net leverage 8.34x -> 7.40x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F020-047-03,LN-F020-047,2019-08-05,INCREMENTAL,,,,,False,1781866.24,17818.66,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-050-01,LN-F020-050,2020-03-06,INCREMENTAL,,,,,False,5451597.65,54515.98,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-050-02,LN-F020-050,2021-10-25,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-051-01,LN-F020-051,2021-10-25,BENCHMARK_TRANSITION,450.0,476.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-053-01,LN-F020-053,2022-08-22,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-054-01,LN-F020-054,2022-08-22,BENCHMARK_TRANSITION,525.0,551.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F020-053-02,LN-F020-053,2022-11-21,INCREMENTAL,,,,,False,2951444.89,29514.45,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-053-03,LN-F020-053,2024-03-07,INCREMENTAL,,,,,False,2255687.82,22556.88,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-053-04,LN-F020-053,2024-10-31,REPRICING,601.1610000000001,551.1610000000001,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F020-054-02,LN-F020-054,2024-10-31,REPRICING,551.1610000000001,501.16100000000006,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F020-056-01,LN-F020-056,2017-11-30,INCREMENTAL,,,,,False,3612695.71,36126.96,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-058-01,LN-F020-058,2016-02-15,INCREMENTAL,,,,,False,4187257.11,41872.57,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-058-02,LN-F020-058,2020-08-31,INCREMENTAL,,,,,False,8415879.69,84158.8,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F020-059-01,LN-F020-059,2018-01-31,INCREMENTAL,,,,,False,11097157.48,110971.57,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F026-001-01,LN-F026-001,2020-05-12,INCREMENTAL,,,,,False,8923896.1,89238.96,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F026-002-01,LN-F026-002,2022-08-04,COVENANT_RESET,,,,,False,0.0,51490.82,Financial covenants reset (max net leverage 9.76x -> 8.70x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-002-02,LN-F026-002,2022-11-10,PIK_TOGGLE,,,,,True,0.0,25921.77,Borrower elected to pay 350 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F026-002-03,LN-F026-002,2025-02-06,COVENANT_WAIVER,,,,,False,0.0,29538.77,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-002-04,LN-F026-002,2025-05-12,COVENANT_RESET,,,,,False,0.0,59482.22,Financial covenants reset (max net leverage 8.20x -> 10.10x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-003-01,LN-F026-003,2022-09-12,BENCHMARK_TRANSITION,950.0,960.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F026-003-02,LN-F026-003,2022-10-31,COVENANT_WAIVER,,,,,False,0.0,92112.7,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-003-03,LN-F026-003,2023-05-11,COVENANT_RESET,960.0,1010.0,,,False,0.0,184225.41,Financial covenants reset (max net leverage 7.67x -> 8.20x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-003-04,LN-F026-003,2023-05-11,PIK_TOGGLE,1010.0,660.0,,,True,0.0,92112.7,Borrower elected to pay 350 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F026-004-01,LN-F026-004,2019-08-12,COVENANT_RESET,,,,,False,0.0,229795.13,Financial covenants reset (max net leverage 9.81x -> 9.60x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-005-01,LN-F026-005,2021-11-22,COVENANT_WAIVER,,,,,False,0.0,88020.77,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-02,LN-F026-005,2022-05-23,COVENANT_WAIVER,,,,,False,0.0,89093.47,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-03,LN-F026-005,2022-09-07,COVENANT_WAIVER,,,,,False,0.0,89634.71,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-04,LN-F026-005,2022-12-01,COVENANT_RESET,,,,,False,0.0,180358.49,Financial covenants reset (max net leverage 8.98x -> 12.11x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-005-05,LN-F026-005,2023-03-03,COVENANT_WAIVER,,,,,False,0.0,90727.08,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-06,LN-F026-005,2023-03-03,PIK_TOGGLE,,,,,True,0.0,90727.08,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F026-005-07,LN-F026-005,2025-05-05,COVENANT_WAIVER,,,,,False,0.0,100919.47,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-08,LN-F026-005,2025-07-29,COVENANT_WAIVER,,,,,False,0.0,101532.56,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-09,LN-F026-005,2025-12-08,COVENANT_RESET,,,,,False,0.0,204298.73,Financial covenants reset (max net leverage 12.11x -> 15.69x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-005-10,LN-F026-005,2026-02-23,COVENANT_WAIVER,,,,,False,0.0,102769.92,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-005-11,LN-F026-005,2026-06-09,COVENANT_RESET,,,,,False,0.0,206788.5,Financial covenants reset (max net leverage 15.69x -> 16.14x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-005-12,LN-F026-005,2026-08-10,COVENANT_RESET,,,,,False,0.0,208044.74,Financial covenants reset (max net leverage 16.14x -> 14.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-01,LN-F026-006,2019-11-25,COVENANT_WAIVER,,,,,False,0.0,64576.5,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-006-02,LN-F026-006,2020-12-02,COVENANT_RESET,900.0,950.0,,,False,0.0,129153.0,Financial covenants reset (max net leverage 9.40x -> 11.39x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-03,LN-F026-006,2022-05-30,COVENANT_RESET,950.0,1000.0,,,False,0.0,129153.0,Financial covenants reset (max net leverage 10.89x -> 11.90x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-04,LN-F026-006,2022-04-27,BENCHMARK_TRANSITION,1000.0,1026.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F026-006-05,LN-F026-006,2022-12-06,COVENANT_RESET,1026.161,1076.161,,,False,0.0,129153.0,Financial covenants reset (max net leverage 11.90x -> 11.93x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-06,LN-F026-006,2023-02-10,COVENANT_RESET,1076.161,1126.161,,,False,0.0,129153.0,Financial covenants reset (max net leverage 11.93x -> 12.18x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-07,LN-F026-006,2023-02-10,PIK_TOGGLE,1126.161,926.1610000000001,,,True,0.0,64576.5,Borrower elected to pay 200 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F026-006-08,LN-F026-006,2025-02-07,COVENANT_RESET,1176.161,1226.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 12.18x -> 13.31x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-09,LN-F026-006,2025-05-26,COVENANT_RESET,1226.161,1276.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 13.31x -> 12.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-10,LN-F026-006,2025-07-30,COVENANT_RESET,1276.161,1326.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 12.97x -> 13.15x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-11,LN-F026-006,2025-11-19,COVENANT_WAIVER,,,,,False,0.0,66619.9,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-006-12,LN-F026-006,2025-11-19,MATURITY_EXTENSION,1326.161,1351.161,2027-01-04,2028-01-04,False,0.0,133239.79,Amend & extend: maturity extended by 1 years with a 25 bps margin step-up
+AMD-LN-F026-006-13,LN-F026-006,2026-02-25,COVENANT_RESET,1351.161,1401.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 13.15x -> 13.92x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-14,LN-F026-006,2026-05-11,COVENANT_RESET,1401.161,1451.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 13.92x -> 14.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-006-15,LN-F026-006,2026-08-20,COVENANT_RESET,1451.161,1501.161,,,False,0.0,133239.79,Financial covenants reset (max net leverage 14.97x -> 14.99x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-007-01,LN-F026-007,2021-02-01,INCREMENTAL,,,,,False,5629935.01,56299.35,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F026-007-02,LN-F026-007,2022-04-08,BENCHMARK_TRANSITION,975.0,985.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F026-007-03,LN-F026-007,2024-05-06,REPRICING,985.0,910.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F026-008-01,LN-F026-008,2020-11-09,COVENANT_WAIVER,,,,,False,0.0,73473.19,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-008-02,LN-F026-008,2021-02-23,COVENANT_WAIVER,,,,,False,0.0,73473.19,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-008-03,LN-F026-008,2021-05-31,COVENANT_RESET,925.0,975.0,,,False,0.0,146946.39,Financial covenants reset (max net leverage 8.16x -> 11.00x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-009-01,LN-F026-009,2022-11-11,COVENANT_WAIVER,,,,,False,0.0,42245.86,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-009-02,LN-F026-009,2023-01-30,COVENANT_WAIVER,,,,,False,0.0,42506.73,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-009-03,LN-F026-009,2023-08-09,COVENANT_WAIVER,,,,,False,0.0,43033.3,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-009-04,LN-F026-009,2023-08-09,PIK_TOGGLE,,,,,True,0.0,43033.3,Borrower elected to pay 300 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F026-009-05,LN-F026-009,2024-02-26,COVENANT_RESET,,,,,False,0.0,88654.87,Financial covenants reset (max net leverage 8.10x -> 9.92x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-009-06,LN-F026-009,2025-08-01,COVENANT_WAIVER,,,,,False,0.0,48448.05,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-009-07,LN-F026-009,2025-10-29,COVENANT_RESET,,,,,False,0.0,97494.43,Financial covenants reset (max net leverage 9.67x -> 12.59x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-010-01,LN-F026-010,2021-10-18,BENCHMARK_TRANSITION,925.0,951.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F026-010-02,LN-F026-010,2023-05-22,PIK_TOGGLE,951.1610000000001,651.1610000000001,,,True,0.0,133837.76,Borrower elected to pay 300 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F026-010-03,LN-F026-010,2024-09-09,INCREMENTAL,,,,,False,9325785.05,93257.85,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F026-010-04,LN-F026-010,2025-11-12,REPRICING,1001.1610000000001,951.1610000000001,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F026-011-01,LN-F026-011,2022-09-02,COVENANT_RESET,,,,,False,0.0,169730.81,Financial covenants reset (max net leverage 8.46x -> 8.87x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-011-02,LN-F026-011,2022-11-02,COVENANT_WAIVER,,,,,False,0.0,85523.11,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-011-03,LN-F026-011,2023-02-06,COVENANT_RESET,,,,,False,0.0,172371.83,Financial covenants reset (max net leverage 8.87x -> 9.57x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-012-01,LN-F026-012,2021-10-26,BENCHMARK_TRANSITION,875.0,885.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F026-012-02,LN-F026-012,2022-11-21,PIK_TOGGLE,885.0,635.0,,,True,0.0,104690.93,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F026-014-01,LN-F026-014,2022-08-30,COVENANT_RESET,,,,,False,0.0,332397.57,Financial covenants reset (max net leverage 8.05x -> 8.44x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-014-02,LN-F026-014,2022-12-09,PIK_TOGGLE,,,,,True,0.0,167345.56,Borrower elected to pay 350 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F026-016-01,LN-F026-016,2024-02-07,INCREMENTAL,,,,,False,5220632.05,52206.32,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F026-017-01,LN-F026-017,2022-12-09,COVENANT_RESET,,,,,False,0.0,124489.02,Financial covenants reset (max net leverage 8.03x -> 7.62x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-017-02,LN-F026-017,2023-05-10,PIK_TOGGLE,,,,,True,0.0,62927.95,Borrower elected to pay 350 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F026-018-01,LN-F026-018,2023-08-07,PIK_TOGGLE,,,,,True,0.0,37069.47,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F026-019-01,LN-F026-019,2022-09-05,COVENANT_RESET,,,,,False,0.0,131128.97,Financial covenants reset (max net leverage 8.70x -> 9.47x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-019-02,LN-F026-019,2023-02-06,PIK_TOGGLE,,,,,True,0.0,66657.37,Borrower elected to pay 250 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F026-020-01,LN-F026-020,2021-11-11,BENCHMARK_TRANSITION,850.0,860.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F026-022-01,LN-F026-022,2022-08-30,BENCHMARK_TRANSITION,900.0,926.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F026-023-01,LN-F026-023,2022-10-31,COVENANT_WAIVER,,,,,False,0.0,136182.19,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F026-023-02,LN-F026-023,2023-01-16,BENCHMARK_TRANSITION,1000.0,1026.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F026-023-03,LN-F026-023,2023-02-27,PIK_TOGGLE,1026.161,726.1610000000001,,,True,0.0,136182.19,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F026-024-01,LN-F026-024,2022-05-13,COVENANT_RESET,,,,,False,0.0,147758.37,Financial covenants reset (max net leverage 9.12x -> 9.66x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-024-02,LN-F026-024,2022-12-12,COVENANT_RESET,,,,,False,0.0,149321.33,Financial covenants reset (max net leverage 9.41x -> 9.69x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F026-024-03,LN-F026-024,2022-12-12,PIK_TOGGLE,,,,,True,0.0,74660.66,Borrower elected to pay 300 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-001-01,LN-F021-001,2022-06-13,INCREMENTAL,,,,,False,3637781.2,36377.81,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-005-01,LN-F021-005,2021-09-07,INCREMENTAL,,,,,False,5909384.31,59093.84,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-006-01,LN-F021-006,2021-10-19,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-007-01,LN-F021-007,2021-10-19,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-006-02,LN-F021-006,2021-11-01,INCREMENTAL,,,,,False,7290679.25,72906.79,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-006-03,LN-F021-006,2022-08-09,COVENANT_RESET,576.1610000000001,626.1610000000001,,,False,0.0,185724.36,Financial covenants reset (max net leverage 6.93x -> 7.56x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-007-02,LN-F021-007,2022-08-09,COVENANT_RESET,501.161,551.1610000000001,,,False,0.0,14787.58,Financial covenants reset (max net leverage 6.93x -> 7.56x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-006-04,LN-F021-006,2023-05-31,INCREMENTAL,,,,,False,6078359.61,60783.6,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-008-01,LN-F021-008,2022-08-01,COVENANT_WAIVER,,,,,False,0.0,61139.02,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-008-02,LN-F021-008,2022-11-14,COVENANT_RESET,575.0,625.0,,,False,0.0,121968.48,Financial covenants reset (max net leverage 7.06x -> 7.66x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-009-01,LN-F021-009,2022-11-14,COVENANT_RESET,625.0,675.0,,,False,0.0,27618.97,Financial covenants reset (max net leverage 7.06x -> 7.66x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-008-03,LN-F021-008,2023-06-07,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-009-02,LN-F021-009,2023-06-07,BENCHMARK_TRANSITION,675.0,701.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-008-04,LN-F021-008,2023-05-05,PIK_TOGGLE,651.1610000000001,301.16100000000006,,,True,0.0,60674.67,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-009-03,LN-F021-009,2023-05-05,PIK_TOGGLE,701.1610000000001,351.16100000000006,,,True,0.0,14735.12,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-010-01,LN-F021-010,2022-02-02,COVENANT_RESET,600.0,650.0,,,False,0.0,331888.91,Financial covenants reset (max net leverage 8.86x -> 9.82x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-010-02,LN-F021-010,2022-01-07,BENCHMARK_TRANSITION,650.0,676.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-010-03,LN-F021-010,2022-05-24,COVENANT_WAIVER,,,,,False,0.0,165526.46,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-010-04,LN-F021-010,2022-10-31,COVENANT_WAIVER,,,,,False,0.0,164690.47,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-010-05,LN-F021-010,2023-02-21,COVENANT_WAIVER,,,,,False,0.0,164272.47,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-010-06,LN-F021-010,2023-05-01,COVENANT_RESET,676.1610000000001,726.1610000000001,,,False,0.0,327708.95,Financial covenants reset (max net leverage 9.57x -> 9.30x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-010-07,LN-F021-010,2024-02-29,PIK_TOGGLE,726.1610000000001,476.16100000000006,,,True,0.0,162600.49,Borrower elected to pay 250 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-011-01,LN-F021-011,2022-12-12,COVENANT_WAIVER,,,,,False,0.0,117120.92,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-011-02,LN-F021-011,2023-01-30,COVENANT_RESET,525.0,575.0,,,False,0.0,233647.31,Financial covenants reset (max net leverage 7.85x -> 7.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-011-03,LN-F021-011,2023-02-27,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-011-04,LN-F021-011,2024-02-05,PIK_TOGGLE,585.0,385.0,,,True,0.0,115634.61,Borrower elected to pay 200 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-012-01,LN-F021-012,2022-08-08,COVENANT_WAIVER,,,,,False,0.0,88574.06,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-012-02,LN-F021-012,2022-11-28,COVENANT_WAIVER,,,,,False,0.0,88350.39,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-012-03,LN-F021-012,2022-12-12,BENCHMARK_TRANSITION,600.0,626.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-013-01,LN-F021-013,2022-12-12,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-012-04,LN-F021-012,2023-02-07,COVENANT_RESET,626.1610000000001,676.1610000000001,,,False,0.0,176253.43,Financial covenants reset (max net leverage 8.00x -> 7.82x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-013-02,LN-F021-013,2023-02-07,COVENANT_RESET,576.1610000000001,626.1610000000001,,,False,0.0,18229.99,Financial covenants reset (max net leverage 8.00x -> 7.82x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-012-05,LN-F021-012,2023-06-12,PIK_TOGGLE,676.1610000000001,476.16100000000006,,,True,0.0,87903.04,Borrower elected to pay 200 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-014-01,LN-F021-014,2021-11-04,INCREMENTAL,,,,,False,3258918.31,32589.18,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-014-02,LN-F021-014,2023-02-08,BENCHMARK_TRANSITION,650.0,660.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-015-01,LN-F021-015,2023-02-08,BENCHMARK_TRANSITION,550.0,560.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-014-03,LN-F021-014,2023-06-06,COVENANT_WAIVER,,,,,False,0.0,56738.2,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-014-04,LN-F021-014,2023-08-01,COVENANT_WAIVER,,,,,False,0.0,56614.56,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-014-05,LN-F021-014,2023-11-24,COVENANT_RESET,660.0,710.0,,,False,0.0,112981.83,Financial covenants reset (max net leverage 8.13x -> 6.01x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-015-02,LN-F021-015,2023-11-24,COVENANT_RESET,560.0,610.0,,,False,0.0,9866.48,Financial covenants reset (max net leverage 8.13x -> 6.01x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-016-01,LN-F021-016,2023-05-15,PIK_TOGGLE,600.0,300.0,,,True,0.0,129458.36,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-020-01,LN-F021-020,2022-01-13,BENCHMARK_TRANSITION,625.0,640.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F021-021-01,LN-F021-021,2022-07-11,BENCHMARK_TRANSITION,425.0,451.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-022-01,LN-F021-022,2022-07-11,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-026-01,LN-F021-026,2022-09-14,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-027-01,LN-F021-027,2023-02-20,COVENANT_RESET,450.0,500.0,,,False,0.0,57865.55,Financial covenants reset (max net leverage 5.37x -> 6.45x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-028-01,LN-F021-028,2023-02-20,COVENANT_RESET,475.0,525.0,,,False,0.0,5402.08,Financial covenants reset (max net leverage 5.37x -> 6.45x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-029-01,LN-F021-029,2023-02-20,COVENANT_RESET,500.0,550.0,,,False,0.0,13874.24,Financial covenants reset (max net leverage 5.37x -> 6.45x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-027-02,LN-F021-027,2023-05-15,BENCHMARK_TRANSITION,500.0,510.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-028-02,LN-F021-028,2023-05-15,BENCHMARK_TRANSITION,525.0,535.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-029-02,LN-F021-029,2023-05-15,BENCHMARK_TRANSITION,550.0,560.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-031-01,LN-F021-031,2022-05-30,COVENANT_RESET,575.0,625.0,,,False,0.0,67976.05,Financial covenants reset (max net leverage 8.88x -> 8.21x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-032-01,LN-F021-032,2022-05-30,COVENANT_RESET,525.0,575.0,,,False,0.0,7834.87,Financial covenants reset (max net leverage 8.88x -> 8.21x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-031-02,LN-F021-031,2022-05-03,BENCHMARK_TRANSITION,625.0,635.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-032-02,LN-F021-032,2022-05-03,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-031-03,LN-F021-031,2022-11-16,COVENANT_WAIVER,,,,,False,0.0,33817.23,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-031-04,LN-F021-031,2023-02-21,COVENANT_WAIVER,,,,,False,0.0,33731.84,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-031-05,LN-F021-031,2023-05-15,COVENANT_RESET,635.0,685.0,,,False,0.0,67292.88,Financial covenants reset (max net leverage 7.96x -> 7.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-032-03,LN-F021-032,2023-05-15,COVENANT_RESET,585.0,635.0,,,False,0.0,7834.87,Financial covenants reset (max net leverage 7.96x -> 7.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-031-06,LN-F021-031,2023-08-16,PIK_TOGGLE,685.0,335.0,,,True,0.0,33561.04,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F021-031-07,LN-F021-031,2024-07-30,REPRICING,735.0,710.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-032-04,LN-F021-032,2024-07-30,REPRICING,635.0,610.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-033-01,LN-F021-033,2022-07-05,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-034-01,LN-F021-034,2022-07-05,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-033-02,LN-F021-033,2023-05-31,COVENANT_WAIVER,,,,,False,0.0,44685.39,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-033-03,LN-F021-033,2024-11-27,REPRICING,651.1610000000001,626.1610000000001,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-034-02,LN-F021-034,2024-11-27,REPRICING,576.1610000000001,551.1610000000001,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-033-04,LN-F021-033,2024-11-27,INCREMENTAL,,,,,False,3645670.14,36456.7,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-037-01,LN-F021-037,2022-08-08,COVENANT_RESET,575.0,625.0,,,False,0.0,344597.14,Financial covenants reset (max net leverage 7.96x -> 7.37x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-038-01,LN-F021-038,2022-08-08,COVENANT_RESET,525.0,575.0,,,False,0.0,28501.53,Financial covenants reset (max net leverage 7.96x -> 7.37x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-037-02,LN-F021-037,2022-11-07,COVENANT_RESET,625.0,675.0,,,False,0.0,343731.32,Financial covenants reset (max net leverage 7.12x -> 7.73x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-038-02,LN-F021-038,2022-11-07,COVENANT_RESET,575.0,625.0,,,False,0.0,28501.53,Financial covenants reset (max net leverage 7.12x -> 7.73x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-037-03,LN-F021-037,2023-02-15,BENCHMARK_TRANSITION,675.0,685.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-038-03,LN-F021-038,2023-02-15,BENCHMARK_TRANSITION,625.0,635.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-037-04,LN-F021-037,2023-08-08,PIK_TOGGLE,685.0,435.0,,,True,0.0,170566.93,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-037-05,LN-F021-037,2026-02-12,INCREMENTAL,,,,,False,15566899.8,155669.0,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-044-01,LN-F021-044,2021-08-23,INCREMENTAL,,,,,False,7584977.7,75849.78,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-044-02,LN-F021-044,2023-05-26,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-048-01,LN-F021-048,2022-09-08,COVENANT_WAIVER,,,,,False,0.0,108761.47,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-048-02,LN-F021-048,2022-09-28,BENCHMARK_TRANSITION,675.0,690.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F021-049-01,LN-F021-049,2022-09-28,BENCHMARK_TRANSITION,650.0,665.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F021-048-03,LN-F021-048,2022-11-28,COVENANT_RESET,690.0,740.0,,,False,0.0,216969.44,Financial covenants reset (max net leverage 7.80x -> 7.48x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-049-02,LN-F021-049,2022-11-28,COVENANT_RESET,665.0,715.0,,,False,0.0,37202.48,Financial covenants reset (max net leverage 7.80x -> 7.48x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-048-04,LN-F021-048,2023-05-15,PIK_TOGGLE,740.0,540.0,,,True,0.0,107931.23,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F021-049-03,LN-F021-049,2023-05-15,PIK_TOGGLE,715.0,515.0,,,True,0.0,18506.58,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F021-048-05,LN-F021-048,2024-02-16,REPRICING,790.0,765.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-049-04,LN-F021-049,2024-02-16,REPRICING,765.0,740.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-048-06,LN-F021-048,2024-05-27,INCREMENTAL,,,,,False,8826481.73,88264.82,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-052-01,LN-F021-052,2022-11-08,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-052-02,LN-F021-052,2024-02-13,PIK_TOGGLE,501.161,201.16100000000006,,,True,0.0,137971.48,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-052-03,LN-F021-052,2024-09-09,REPRICING,551.1610000000001,501.16100000000006,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-053-01,LN-F021-053,2021-09-06,INCREMENTAL,,,,,False,8679764.43,86797.64,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-053-02,LN-F021-053,2022-11-01,COVENANT_RESET,500.0,550.0,,,False,0.0,193388.85,Financial covenants reset (max net leverage 7.44x -> 6.91x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-054-01,LN-F021-054,2022-11-01,COVENANT_RESET,525.0,575.0,,,False,0.0,17052.3,Financial covenants reset (max net leverage 7.44x -> 6.91x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-053-03,LN-F021-053,2022-10-10,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-054-02,LN-F021-054,2022-10-10,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-053-04,LN-F021-053,2023-06-02,COVENANT_RESET,576.1610000000001,626.1610000000001,,,False,0.0,192609.68,Financial covenants reset (max net leverage 6.91x -> 7.70x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-054-03,LN-F021-054,2023-06-02,COVENANT_RESET,601.1610000000001,651.1610000000001,,,False,0.0,17052.3,Financial covenants reset (max net leverage 6.91x -> 7.70x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-053-05,LN-F021-053,2024-03-01,PIK_TOGGLE,626.1610000000001,376.16100000000006,,,True,0.0,95720.46,Borrower elected to pay 250 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F021-055-01,LN-F021-055,2021-12-24,BENCHMARK_TRANSITION,550.0,576.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-055-02,LN-F021-055,2022-12-07,COVENANT_RESET,576.1610000000001,626.1610000000001,,,False,0.0,121350.11,Financial covenants reset (max net leverage 7.57x -> 6.19x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-055-03,LN-F021-055,2022-12-07,INCREMENTAL,,,,,False,6337100.38,63371.0,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-055-04,LN-F021-055,2024-09-06,REPRICING,626.1610000000001,601.1610000000001,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-056-01,LN-F021-056,2021-06-07,INCREMENTAL,,,,,False,6127917.01,61279.17,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-057-01,LN-F021-057,2022-01-26,BENCHMARK_TRANSITION,450.0,465.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F021-057-02,LN-F021-057,2022-11-17,COVENANT_RESET,465.0,515.0,,,False,0.0,157313.77,Financial covenants reset (max net leverage 6.15x -> 7.05x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-058-01,LN-F021-058,2022-11-21,BENCHMARK_TRANSITION,450.0,476.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-059-01,LN-F021-059,2022-11-21,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-060-01,LN-F021-060,2022-05-16,COVENANT_WAIVER,,,,,False,0.0,26053.35,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-060-02,LN-F021-060,2022-08-19,COVENANT_WAIVER,,,,,False,0.0,25987.56,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-060-03,LN-F021-060,2022-11-17,COVENANT_RESET,625.0,675.0,,,False,0.0,51843.53,Financial covenants reset (max net leverage 7.70x -> 8.44x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-060-04,LN-F021-060,2022-10-19,BENCHMARK_TRANSITION,675.0,690.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 15 bps added to the margin
+AMD-LN-F021-060-05,LN-F021-060,2025-02-05,INCREMENTAL,,,,,False,2565098.36,25650.98,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-061-01,LN-F021-061,2022-08-08,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-061-02,LN-F021-061,2023-02-27,MATURITY_EXTENSION,601.1610000000001,626.1610000000001,2024-08-30,2025-08-30,False,0.0,150776.81,Amend & extend: maturity extended by 1 years with a 25 bps margin step-up
+AMD-LN-F021-061-03,LN-F021-061,2023-06-02,PIK_TOGGLE,626.1610000000001,376.16100000000006,,,True,0.0,75194.61,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F021-063-01,LN-F021-063,2020-05-12,INCREMENTAL,,,,,False,3957226.81,39572.27,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-065-01,LN-F021-065,2023-01-09,BENCHMARK_TRANSITION,500.0,526.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-066-01,LN-F021-066,2023-01-09,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-075-01,LN-F021-075,2022-08-11,COVENANT_RESET,625.0,675.0,,,False,0.0,131909.15,Financial covenants reset (max net leverage 7.86x -> 7.28x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-075-02,LN-F021-075,2022-08-08,BENCHMARK_TRANSITION,675.0,685.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-075-03,LN-F021-075,2023-06-12,COVENANT_RESET,685.0,735.0,,,False,0.0,130904.77,Financial covenants reset (max net leverage 7.03x -> 7.28x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-075-04,LN-F021-075,2023-06-12,PIK_TOGGLE,735.0,385.0,,,True,0.0,65452.38,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F021-076-01,LN-F021-076,2020-05-11,INCREMENTAL,,,,,False,5921247.11,59212.47,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-076-02,LN-F021-076,2022-08-11,BENCHMARK_TRANSITION,600.0,610.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-077-01,LN-F021-077,2022-08-11,BENCHMARK_TRANSITION,500.0,510.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-078-01,LN-F021-078,2022-08-11,BENCHMARK_TRANSITION,550.0,560.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-076-03,LN-F021-076,2024-05-27,MATURITY_EXTENSION,610.0,685.0,2025-05-19,2027-05-19,False,0.0,162198.09,Amend & extend: maturity extended by 2 years with a 75 bps margin step-up
+AMD-LN-F021-077-02,LN-F021-077,2024-05-27,MATURITY_EXTENSION,510.0,585.0,2024-05-20,2027-05-19,False,0.0,15279.36,Amend & extend: maturity extended by 3 years with a 75 bps margin step-up
+AMD-LN-F021-078-02,LN-F021-078,2024-05-27,MATURITY_EXTENSION,560.0,635.0,2025-05-19,2027-05-19,False,0.0,23462.65,Amend & extend: maturity extended by 2 years with a 75 bps margin step-up
+AMD-LN-F021-076-04,LN-F021-076,2024-08-13,PIK_TOGGLE,685.0,435.0,,,True,0.0,80925.04,Borrower elected to pay 250 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F021-078-03,LN-F021-078,2024-08-13,PIK_TOGGLE,635.0,385.0,,,True,0.0,11701.02,Borrower elected to pay 250 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F021-079-01,LN-F021-079,2022-02-07,INCREMENTAL,,,,,False,5579104.22,55791.04,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-079-02,LN-F021-079,2022-06-06,BENCHMARK_TRANSITION,625.0,635.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-080-01,LN-F021-080,2022-06-06,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-081-01,LN-F021-081,2022-06-06,BENCHMARK_TRANSITION,600.0,610.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F021-079-03,LN-F021-079,2022-08-02,COVENANT_RESET,635.0,685.0,,,False,0.0,179551.14,Financial covenants reset (max net leverage 7.98x -> 7.81x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-080-02,LN-F021-080,2022-08-02,COVENANT_RESET,585.0,635.0,,,False,0.0,15520.53,Financial covenants reset (max net leverage 7.98x -> 7.81x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-081-02,LN-F021-081,2022-08-02,COVENANT_RESET,610.0,660.0,,,False,0.0,28099.54,Financial covenants reset (max net leverage 7.98x -> 7.81x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-079-04,LN-F021-079,2023-02-13,PIK_TOGGLE,685.0,385.0,,,True,0.0,89391.63,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-081-03,LN-F021-081,2023-02-13,PIK_TOGGLE,660.0,360.0,,,True,0.0,14680.8,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F021-082-01,LN-F021-082,2023-02-27,COVENANT_WAIVER,,,,,False,0.0,192338.08,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F021-083-01,LN-F021-083,2023-05-26,COVENANT_RESET,675.0,725.0,,,False,0.0,198803.55,Financial covenants reset (max net leverage 6.77x -> 5.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-084-01,LN-F021-084,2023-05-26,COVENANT_RESET,650.0,700.0,,,False,0.0,46096.74,Financial covenants reset (max net leverage 6.77x -> 5.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F021-083-02,LN-F021-083,2023-05-29,BENCHMARK_TRANSITION,725.0,751.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-084-02,LN-F021-084,2023-05-29,BENCHMARK_TRANSITION,700.0,726.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-083-03,LN-F021-083,2024-11-14,REPRICING,751.1610000000001,676.1610000000001,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-084-03,LN-F021-084,2024-11-14,REPRICING,726.1610000000001,651.1610000000001,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F021-083-04,LN-F021-083,2024-11-14,INCREMENTAL,,,,,False,5162686.83,51626.87,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F021-085-01,LN-F021-085,2022-10-17,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F021-086-01,LN-F021-086,2022-10-17,BENCHMARK_TRANSITION,525.0,551.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F024-001-01,LN-F024-001,2021-05-20,INCREMENTAL,,,,,False,6216168.52,62161.69,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-003-01,LN-F024-003,2022-11-28,COVENANT_RESET,550.0,600.0,,,False,0.0,84931.15,Financial covenants reset (max net leverage 7.14x -> 8.85x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-004-01,LN-F024-004,2022-11-28,COVENANT_RESET,500.0,550.0,,,False,0.0,19999.83,Financial covenants reset (max net leverage 7.14x -> 8.85x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-006-01,LN-F024-006,2024-09-09,REPRICING,575.0,525.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-007-01,LN-F024-007,2024-09-09,REPRICING,600.0,550.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-008-01,LN-F024-008,2023-01-31,INCREMENTAL,,,,,False,5738835.91,57388.36,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-008-02,LN-F024-008,2024-02-07,REPRICING,475.0,425.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-008-03,LN-F024-008,2024-05-14,INCREMENTAL,,,,,False,6909055.27,69090.55,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-008-04,LN-F024-008,2026-05-11,INCREMENTAL,,,,,False,6122172.47,61221.72,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-016-01,LN-F024-016,2024-08-13,PIK_TOGGLE,550.0,200.0,,,True,0.0,160626.44,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F024-016-02,LN-F024-016,2025-03-06,INCREMENTAL,,,,,False,13894652.84,138946.53,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-018-01,LN-F024-018,2024-05-31,PIK_TOGGLE,650.0,450.0,,,True,0.0,40800.79,Borrower elected to pay 200 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F024-018-02,LN-F024-018,2025-02-17,COVENANT_RESET,700.0,750.0,,,False,0.0,82517.55,Financial covenants reset (max net leverage 6.82x -> 8.71x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-019-01,LN-F024-019,2025-02-17,COVENANT_RESET,600.0,650.0,,,False,0.0,8854.17,Financial covenants reset (max net leverage 6.82x -> 8.71x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-024-01,LN-F024-024,2025-06-11,REPRICING,600.0,575.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-025-01,LN-F024-025,2025-06-11,REPRICING,500.0,475.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-026-01,LN-F024-026,2022-09-09,COVENANT_RESET,550.0,600.0,,,False,0.0,153628.73,Financial covenants reset (max net leverage 9.47x -> 9.09x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-027-01,LN-F024-027,2022-09-09,COVENANT_RESET,550.0,600.0,,,False,0.0,31831.65,Financial covenants reset (max net leverage 9.47x -> 9.09x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-026-02,LN-F024-026,2023-02-03,COVENANT_RESET,600.0,650.0,,,False,0.0,152856.72,Financial covenants reset (max net leverage 8.84x -> 8.79x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-027-02,LN-F024-027,2023-02-03,COVENANT_RESET,600.0,650.0,,,False,0.0,31671.76,Financial covenants reset (max net leverage 8.84x -> 8.79x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-026-03,LN-F024-026,2023-05-11,PIK_TOGGLE,650.0,300.0,,,True,0.0,76235.36,Borrower elected to pay 350 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F024-027-03,LN-F024-027,2023-05-11,PIK_TOGGLE,650.0,300.0,,,True,0.0,16788.7,Borrower elected to pay 350 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F024-026-04,LN-F024-026,2024-05-09,INCREMENTAL,,,,,False,6200158.41,62001.58,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-028-01,LN-F024-028,2024-03-08,REPRICING,450.0,425.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-029-01,LN-F024-029,2024-03-08,REPRICING,475.0,450.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-030-01,LN-F024-030,2024-04-29,REPRICING,525.0,475.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-031-01,LN-F024-031,2024-04-29,REPRICING,500.0,450.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-034-01,LN-F024-034,2024-12-04,REPRICING,550.0,500.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-035-01,LN-F024-035,2024-11-11,INCREMENTAL,,,,,False,7448171.77,74481.72,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-037-01,LN-F024-037,2022-05-09,INCREMENTAL,,,,,False,3603429.2,36034.29,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-037-02,LN-F024-037,2023-08-29,COVENANT_RESET,625.0,675.0,,,False,0.0,97075.01,Financial covenants reset (max net leverage 6.03x -> 7.34x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-038-01,LN-F024-038,2023-08-29,COVENANT_RESET,625.0,675.0,,,False,0.0,18728.54,Financial covenants reset (max net leverage 6.03x -> 7.34x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-039-01,LN-F024-039,2022-11-03,COVENANT_RESET,450.0,500.0,,,False,0.0,59926.84,Financial covenants reset (max net leverage 7.53x -> 8.50x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-039-02,LN-F024-039,2023-07-31,COVENANT_WAIVER,,,,,False,0.0,29735.27,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F024-039-03,LN-F024-039,2023-11-27,COVENANT_WAIVER,,,,,False,0.0,29659.22,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F024-039-04,LN-F024-039,2023-11-27,PIK_TOGGLE,500.0,150.0,,,True,0.0,29659.22,Borrower elected to pay 350 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F024-040-01,LN-F024-040,2022-03-10,INCREMENTAL,,,,,False,13964972.09,139649.72,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-044-01,LN-F024-044,2024-02-05,REPRICING,450.0,375.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-045-01,LN-F024-045,2024-02-05,REPRICING,450.0,375.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-046-01,LN-F024-046,2023-03-09,COVENANT_RESET,525.0,575.0,,,False,0.0,79787.42,Financial covenants reset (max net leverage 8.42x -> 8.15x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-047-01,LN-F024-047,2023-03-09,COVENANT_RESET,575.0,625.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 8.42x -> 8.15x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-046-02,LN-F024-046,2025-02-24,REPRICING,575.0,525.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-047-02,LN-F024-047,2025-02-24,REPRICING,625.0,575.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-048-01,LN-F024-048,2024-01-29,REPRICING,525.0,450.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F024-050-01,LN-F024-050,2024-06-03,INCREMENTAL,,,,,False,4769179.82,47691.8,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-052-01,LN-F024-052,2022-05-09,COVENANT_WAIVER,,,,,False,0.0,65717.31,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F024-052-02,LN-F024-052,2022-09-12,COVENANT_WAIVER,,,,,False,0.0,65549.23,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F024-052-03,LN-F024-052,2022-11-21,COVENANT_RESET,575.0,625.0,,,False,0.0,130762.31,Financial covenants reset (max net leverage 7.89x -> 10.58x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-053-01,LN-F024-053,2022-11-21,COVENANT_RESET,575.0,625.0,,,False,0.0,30858.54,Financial covenants reset (max net leverage 7.89x -> 10.58x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-052-04,LN-F024-052,2022-11-21,PIK_TOGGLE,625.0,325.0,,,True,0.0,65381.16,Borrower elected to pay 300 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F024-053-02,LN-F024-053,2022-11-21,PIK_TOGGLE,625.0,325.0,,,True,0.0,15429.27,Borrower elected to pay 300 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F024-052-05,LN-F024-052,2024-08-21,MATURITY_EXTENSION,675.0,700.0,2025-12-26,2027-12-26,False,0.0,134201.44,Amend & extend: maturity extended by 2 years with a 25 bps margin step-up
+AMD-LN-F024-053-03,LN-F024-053,2024-08-21,MATURITY_EXTENSION,675.0,700.0,2025-12-26,2027-12-26,False,0.0,31676.86,Amend & extend: maturity extended by 2 years with a 25 bps margin step-up
+AMD-LN-F024-054-01,LN-F024-054,2022-02-24,INCREMENTAL,,,,,False,4606488.68,46064.89,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F024-054-02,LN-F024-054,2024-02-26,COVENANT_RESET,600.0,650.0,,,False,0.0,114087.27,Financial covenants reset (max net leverage 7.33x -> 6.69x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-055-01,LN-F024-055,2024-02-26,COVENANT_RESET,450.0,500.0,,,False,0.0,10359.76,Financial covenants reset (max net leverage 7.33x -> 6.69x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F024-056-01,LN-F024-056,2024-02-26,COVENANT_RESET,550.0,600.0,,,False,0.0,17366.11,Financial covenants reset (max net leverage 7.33x -> 6.69x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-001-01,LN-F027-001,2023-02-22,PIK_TOGGLE,525.0,275.0,,,True,0.0,115362.4,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-002-01,LN-F027-002,2023-02-06,BENCHMARK_TRANSITION,425.0,435.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-002-02,LN-F027-002,2023-02-07,PIK_TOGGLE,435.0,185.0,,,True,0.0,158346.11,Borrower elected to pay 250 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F027-003-01,LN-F027-003,2022-08-26,COVENANT_WAIVER,,,,,False,0.0,163279.9,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-003-02,LN-F027-003,2022-11-14,COVENANT_RESET,875.0,925.0,,,False,0.0,326559.79,Financial covenants reset (max net leverage 9.23x -> 8.81x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-003-03,LN-F027-003,2023-01-02,BENCHMARK_TRANSITION,925.0,951.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F027-003-04,LN-F027-003,2023-09-04,COVENANT_WAIVER,,,,,False,0.0,163279.9,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-003-05,LN-F027-003,2024-08-27,COVENANT_RESET,951.1610000000001,1001.1610000000001,,,False,0.0,326559.79,Financial covenants reset (max net leverage 8.31x -> 10.61x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-003-06,LN-F027-003,2024-08-27,PIK_TOGGLE,1001.1610000000001,651.1610000000001,,,True,0.0,163279.9,Borrower elected to pay 350 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F027-005-01,LN-F027-005,2023-07-31,COVENANT_RESET,475.0,525.0,,,False,0.0,264903.16,Financial covenants reset (max net leverage 10.86x -> 10.88x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-005-02,LN-F027-005,2023-10-31,COVENANT_RESET,525.0,575.0,,,False,0.0,264903.16,Financial covenants reset (max net leverage 10.88x -> 11.36x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-005-03,LN-F027-005,2024-02-26,COVENANT_RESET,575.0,625.0,,,False,0.0,264903.16,Financial covenants reset (max net leverage 11.11x -> 11.89x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-005-04,LN-F027-005,2024-02-26,PIK_TOGGLE,625.0,275.0,,,True,0.0,132451.58,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-005-05,LN-F027-005,2024-08-26,MATURITY_EXTENSION,675.0,725.0,2025-03-28,2028-03-28,False,0.0,270227.72,Amend & extend: maturity extended by 3 years with a 50 bps margin step-up
+AMD-LN-F027-006-01,LN-F027-006,2022-11-14,PIK_TOGGLE,425.0,75.0,,,True,0.0,103080.62,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-006-02,LN-F027-006,2023-03-02,BENCHMARK_TRANSITION,475.0,501.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F027-006-03,LN-F027-006,2023-02-20,INCREMENTAL,,,,,False,6910519.96,69105.2,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F027-007-01,LN-F027-007,2022-02-03,BENCHMARK_TRANSITION,450.0,460.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-008-01,LN-F027-008,2022-08-19,COVENANT_RESET,850.0,900.0,,,False,0.0,176587.46,Financial covenants reset (max net leverage 8.96x -> 8.84x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-008-02,LN-F027-008,2023-03-03,BENCHMARK_TRANSITION,900.0,910.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-008-03,LN-F027-008,2023-06-12,PIK_TOGGLE,910.0,560.0,,,True,0.0,88293.73,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-008-04,LN-F027-008,2024-08-30,REPRICING,960.0,885.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F027-009-01,LN-F027-009,2022-09-06,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-009-02,LN-F027-009,2024-02-19,PIK_TOGGLE,585.0,385.0,,,True,0.0,111098.68,Borrower elected to pay 200 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-009-03,LN-F027-009,2024-02-19,MATURITY_EXTENSION,635.0,685.0,2024-08-05,2027-08-05,False,0.0,222197.35,Amend & extend: maturity extended by 3 years with a 50 bps margin step-up
+AMD-LN-F027-010-01,LN-F027-010,2022-12-05,PIK_TOGGLE,500.0,250.0,,,True,0.0,104184.27,Borrower elected to pay 250 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F027-011-01,LN-F027-011,2023-08-30,PIK_TOGGLE,1000.0,650.0,,,True,0.0,151486.7,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-011-02,LN-F027-011,2025-05-14,MATURITY_EXTENSION,1050.0,1075.0,2027-06-24,2030-06-24,False,0.0,338987.77,Amend & extend: maturity extended by 3 years with a 25 bps margin step-up
+AMD-LN-F027-012-01,LN-F027-012,2023-11-06,COVENANT_RESET,975.0,1025.0,,,False,0.0,339225.01,Financial covenants reset (max net leverage 7.45x -> 8.09x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-012-02,LN-F027-012,2024-02-19,PIK_TOGGLE,1025.0,775.0,,,True,0.0,169612.51,Borrower elected to pay 250 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F027-013-01,LN-F027-013,2023-03-09,PIK_TOGGLE,500.0,300.0,,,True,0.0,91819.67,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-014-01,LN-F027-014,2023-05-24,COVENANT_RESET,975.0,1025.0,,,False,0.0,249899.11,Financial covenants reset (max net leverage 9.21x -> 10.43x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-014-02,LN-F027-014,2023-06-12,BENCHMARK_TRANSITION,1025.0,1035.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-014-03,LN-F027-014,2023-08-28,COVENANT_RESET,1035.0,1085.0,,,False,0.0,252373.11,Financial covenants reset (max net leverage 10.43x -> 10.14x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-014-04,LN-F027-014,2023-08-28,PIK_TOGGLE,1085.0,735.0,,,True,0.0,126186.56,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F027-015-01,LN-F027-015,2022-12-05,PIK_TOGGLE,475.0,125.0,,,True,0.0,154924.77,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F027-015-02,LN-F027-015,2024-08-12,MATURITY_EXTENSION,525.0,600.0,2026-05-18,2029-05-18,False,0.0,325654.97,Amend & extend: maturity extended by 3 years with a 75 bps margin step-up
+AMD-LN-F027-016-01,LN-F027-016,2023-08-08,COVENANT_RESET,925.0,975.0,,,False,0.0,398789.4,Financial covenants reset (max net leverage 8.35x -> 7.80x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-016-02,LN-F027-016,2024-03-11,PIK_TOGGLE,975.0,675.0,,,True,0.0,199394.7,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-016-03,LN-F027-016,2025-08-26,REPRICING,1025.0,975.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F027-017-01,LN-F027-017,2024-03-12,PIK_TOGGLE,575.0,275.0,,,True,0.0,185218.58,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-017-02,LN-F027-017,2025-05-28,MATURITY_EXTENSION,625.0,675.0,2027-02-22,2030-02-22,False,0.0,386929.89,Amend & extend: maturity extended by 3 years with a 50 bps margin step-up
+AMD-LN-F027-018-01,LN-F027-018,2022-11-28,COVENANT_WAIVER,,,,,False,0.0,54449.23,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-018-02,LN-F027-018,2022-12-19,BENCHMARK_TRANSITION,825.0,835.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-018-03,LN-F027-018,2022-11-28,PIK_TOGGLE,835.0,635.0,,,True,0.0,54449.23,Borrower elected to pay 200 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-018-04,LN-F027-018,2023-09-04,COVENANT_RESET,885.0,935.0,,,False,0.0,110953.1,Financial covenants reset (max net leverage 9.17x -> 9.36x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-018-05,LN-F027-018,2025-05-07,COVENANT_WAIVER,,,,,False,0.0,57232.0,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-018-06,LN-F027-018,2025-09-01,COVENANT_WAIVER,,,,,False,0.0,57232.0,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-018-07,LN-F027-018,2025-11-03,COVENANT_WAIVER,,,,,False,0.0,57232.0,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-018-08,LN-F027-018,2026-02-24,COVENANT_WAIVER,,,,,False,0.0,57232.0,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-018-09,LN-F027-018,2026-06-01,COVENANT_RESET,935.0,985.0,,,False,0.0,114463.99,Financial covenants reset (max net leverage 8.86x -> 10.06x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-019-01,LN-F027-019,2022-09-05,COVENANT_WAIVER,,,,,False,0.0,76180.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-019-02,LN-F027-019,2022-07-26,BENCHMARK_TRANSITION,900.0,910.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-019-03,LN-F027-019,2022-11-14,COVENANT_WAIVER,,,,,False,0.0,76180.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-019-04,LN-F027-019,2023-02-09,COVENANT_WAIVER,,,,,False,0.0,76180.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-019-05,LN-F027-019,2023-05-23,COVENANT_WAIVER,,,,,False,0.0,76180.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-019-06,LN-F027-019,2023-08-02,COVENANT_WAIVER,,,,,False,0.0,76180.95,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-019-07,LN-F027-019,2023-08-02,PIK_TOGGLE,910.0,710.0,,,True,0.0,76180.95,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-020-01,LN-F027-020,2023-03-23,BENCHMARK_TRANSITION,1000.0,1026.161,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F027-020-02,LN-F027-020,2023-06-12,PIK_TOGGLE,1026.161,726.1610000000001,,,True,0.0,94193.19,Borrower elected to pay 300 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F027-021-01,LN-F027-021,2023-08-02,PIK_TOGGLE,525.0,275.0,,,True,0.0,90528.1,Borrower elected to pay 250 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F027-022-01,LN-F027-022,2022-04-11,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F027-022-02,LN-F027-022,2022-11-28,MATURITY_EXTENSION,651.1610000000001,701.1610000000001,2023-08-21,2024-08-21,False,0.0,116601.48,Amend & extend: maturity extended by 1 years with a 50 bps margin step-up
+AMD-LN-F027-022-03,LN-F027-022,2023-03-10,PIK_TOGGLE,701.1610000000001,401.16100000000006,,,True,0.0,58300.74,Borrower elected to pay 300 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F027-022-04,LN-F027-022,2024-02-12,MATURITY_EXTENSION,751.1610000000001,801.1610000000001,2024-08-21,2025-08-21,False,0.0,120736.41,Amend & extend: maturity extended by 1 years with a 50 bps margin step-up
+AMD-LN-F027-023-01,LN-F027-023,2024-08-26,PIK_TOGGLE,1000.0,750.0,,,True,0.0,112773.19,Borrower elected to pay 250 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F027-023-02,LN-F027-023,2025-05-12,COVENANT_WAIVER,,,,,False,0.0,117532.81,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-023-03,LN-F027-023,2025-08-06,COVENANT_RESET,1050.0,1100.0,,,False,0.0,238327.16,Financial covenants reset (max net leverage 7.88x -> 10.04x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-023-04,LN-F027-023,2025-12-01,MATURITY_EXTENSION,1100.0,1125.0,2027-11-15,2030-11-15,False,0.0,241633.95,Amend & extend: maturity extended by 3 years with a 25 bps margin step-up
+AMD-LN-F027-023-05,LN-F027-023,2026-08-04,COVENANT_WAIVER,,,,,False,0.0,124984.63,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-024-01,LN-F027-024,2022-05-25,BENCHMARK_TRANSITION,900.0,910.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F027-025-01,LN-F027-025,2022-12-09,COVENANT_WAIVER,,,,,False,0.0,82861.06,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-025-02,LN-F027-025,2023-02-01,COVENANT_RESET,925.0,975.0,,,False,0.0,165722.12,Financial covenants reset (max net leverage 8.78x -> 8.32x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-025-03,LN-F027-025,2023-02-01,PIK_TOGGLE,975.0,675.0,,,True,0.0,82861.06,Borrower elected to pay 300 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F027-026-01,LN-F027-026,2022-11-30,PIK_TOGGLE,1025.0,775.0,,,True,0.0,76984.82,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F027-026-02,LN-F027-026,2023-11-22,COVENANT_RESET,1075.0,1125.0,,,False,0.0,158640.95,Financial covenants reset (max net leverage 9.24x -> 9.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F027-026-03,LN-F027-026,2024-08-09,COVENANT_WAIVER,,,,,False,0.0,80514.74,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F027-026-04,LN-F027-026,2024-11-18,COVENANT_RESET,1125.0,1175.0,,,False,0.0,161029.49,Financial covenants reset (max net leverage 9.10x -> 9.18x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-001-01,LN-F022-001,2024-05-17,COVENANT_WAIVER,,,,,False,0.0,143727.07,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-004-01,LN-F022-004,2022-08-08,COVENANT_RESET,525.0,575.0,,,False,0.0,334776.24,Financial covenants reset (max net leverage 7.04x -> 7.36x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-005-01,LN-F022-005,2022-08-08,COVENANT_RESET,525.0,575.0,,,False,0.0,40421.2,Financial covenants reset (max net leverage 7.04x -> 7.36x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-004-02,LN-F022-004,2022-12-05,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-005-02,LN-F022-005,2022-12-05,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-004-03,LN-F022-004,2023-02-06,COVENANT_RESET,601.1610000000001,651.1610000000001,,,False,0.0,333089.71,Financial covenants reset (max net leverage 7.36x -> 7.75x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-005-03,LN-F022-005,2023-02-06,COVENANT_RESET,601.1610000000001,651.1610000000001,,,False,0.0,40421.2,Financial covenants reset (max net leverage 7.36x -> 7.75x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-004-04,LN-F022-004,2023-08-25,PIK_TOGGLE,651.1610000000001,301.16100000000006,,,True,0.0,165701.59,Borrower elected to pay 350 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F022-004-05,LN-F022-004,2024-09-05,INCREMENTAL,,,,,False,16737911.32,167379.11,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-008-01,LN-F022-008,2022-06-27,BENCHMARK_TRANSITION,600.0,610.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-009-01,LN-F022-009,2022-06-27,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-010-01,LN-F022-010,2022-06-27,BENCHMARK_TRANSITION,650.0,660.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-008-02,LN-F022-008,2023-08-22,PIK_TOGGLE,610.0,360.0,,,True,0.0,98181.77,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-010-02,LN-F022-010,2023-08-22,PIK_TOGGLE,660.0,410.0,,,True,0.0,21576.06,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-012-01,LN-F022-012,2025-12-01,REPRICING,525.0,475.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-013-01,LN-F022-013,2025-06-09,INCREMENTAL,,,,,False,3007234.56,30072.35,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-015-01,LN-F022-015,2025-02-24,REPRICING,600.0,575.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-016-01,LN-F022-016,2025-02-24,REPRICING,550.0,525.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-017-01,LN-F022-017,2025-02-24,REPRICING,650.0,625.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-018-01,LN-F022-018,2023-05-15,COVENANT_RESET,675.0,725.0,,,False,0.0,399134.97,Financial covenants reset (max net leverage 7.72x -> 7.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-019-01,LN-F022-019,2023-05-15,COVENANT_RESET,625.0,675.0,,,False,0.0,33417.31,Financial covenants reset (max net leverage 7.72x -> 7.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-018-02,LN-F022-018,2024-02-12,COVENANT_RESET,725.0,775.0,,,False,0.0,396141.45,Financial covenants reset (max net leverage 7.39x -> 9.15x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-019-02,LN-F022-019,2024-02-12,COVENANT_RESET,675.0,725.0,,,False,0.0,33417.31,Financial covenants reset (max net leverage 7.39x -> 9.15x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-018-03,LN-F022-018,2025-02-19,PIK_TOGGLE,775.0,475.0,,,True,0.0,196075.05,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-020-01,LN-F022-020,2022-08-09,COVENANT_RESET,575.0,625.0,,,False,0.0,174986.66,Financial covenants reset (max net leverage 8.38x -> 8.11x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-021-01,LN-F022-021,2022-08-09,COVENANT_RESET,650.0,700.0,,,False,0.0,31445.51,Financial covenants reset (max net leverage 8.38x -> 8.11x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-020-02,LN-F022-020,2022-10-17,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-021-02,LN-F022-021,2022-10-17,BENCHMARK_TRANSITION,700.0,726.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-020-03,LN-F022-020,2023-06-12,COVENANT_RESET,651.1610000000001,701.1610000000001,,,False,0.0,173661.01,Financial covenants reset (max net leverage 7.86x -> 8.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-021-03,LN-F022-021,2023-06-12,COVENANT_RESET,726.1610000000001,776.1610000000001,,,False,0.0,42582.61,Financial covenants reset (max net leverage 7.86x -> 8.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-022-01,LN-F022-022,2022-05-30,COVENANT_WAIVER,,,,,False,0.0,268979.68,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-022-02,LN-F022-022,2022-09-05,COVENANT_WAIVER,,,,,False,0.0,268307.23,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-022-03,LN-F022-022,2022-11-02,COVENANT_RESET,575.0,625.0,,,False,0.0,535269.56,Financial covenants reset (max net leverage 7.70x -> 8.44x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-022-04,LN-F022-022,2025-02-14,INCREMENTAL,,,,,False,26217734.29,262177.34,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-032-01,LN-F022-032,2024-11-15,COVENANT_RESET,600.0,650.0,,,False,0.0,285923.72,Financial covenants reset (max net leverage 7.72x -> 7.75x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-033-01,LN-F022-033,2024-11-15,COVENANT_RESET,550.0,600.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.72x -> 7.75x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-032-02,LN-F022-032,2025-05-19,PIK_TOGGLE,650.0,350.0,,,True,0.0,142247.05,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F022-034-01,LN-F022-034,2024-05-13,COVENANT_WAIVER,,,,,False,0.0,66005.91,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-034-02,LN-F022-034,2024-08-16,COVENANT_RESET,625.0,675.0,,,False,0.0,131681.79,Financial covenants reset (max net leverage 7.62x -> 7.06x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-035-01,LN-F022-035,2024-02-19,REPRICING,550.0,475.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-036-01,LN-F022-036,2024-02-19,REPRICING,550.0,475.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-037-01,LN-F022-037,2023-08-28,PIK_TOGGLE,675.0,325.0,,,True,0.0,97780.29,Borrower elected to pay 350 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-042-01,LN-F022-042,2025-08-04,REPRICING,550.0,525.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-043-01,LN-F022-043,2025-08-04,REPRICING,500.0,475.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-042-02,LN-F022-042,2025-11-21,INCREMENTAL,,,,,False,14932082.1,149320.82,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-044-01,LN-F022-044,2024-05-15,REPRICING,575.0,525.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-050-01,LN-F022-050,2022-12-12,COVENANT_RESET,625.0,675.0,,,False,0.0,165804.24,Financial covenants reset (max net leverage 8.22x -> 9.08x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-051-01,LN-F022-051,2022-12-12,COVENANT_RESET,575.0,625.0,,,False,0.0,13332.33,Financial covenants reset (max net leverage 8.22x -> 9.08x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-050-02,LN-F022-050,2023-02-15,PIK_TOGGLE,675.0,375.0,,,True,0.0,82694.34,Borrower elected to pay 300 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F022-056-01,LN-F022-056,2023-09-11,COVENANT_WAIVER,,,,,False,0.0,125212.17,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-056-02,LN-F022-056,2023-09-11,PIK_TOGGLE,450.0,150.0,,,True,0.0,125212.17,Borrower elected to pay 300 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-056-03,LN-F022-056,2023-11-06,COVENANT_RESET,500.0,550.0,,,False,0.0,251983.18,Financial covenants reset (max net leverage 6.72x -> 8.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-056-04,LN-F022-056,2024-11-15,COVENANT_RESET,550.0,600.0,,,False,0.0,258356.09,Financial covenants reset (max net leverage 8.39x -> 10.70x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-056-05,LN-F022-056,2025-05-26,COVENANT_RESET,600.0,650.0,,,False,0.0,259351.93,Financial covenants reset (max net leverage 10.45x -> 9.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-057-01,LN-F022-057,2022-05-30,COVENANT_WAIVER,,,,,False,0.0,188952.89,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-057-02,LN-F022-057,2022-08-08,COVENANT_RESET,625.0,675.0,,,False,0.0,376956.27,Financial covenants reset (max net leverage 8.09x -> 8.39x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-058-01,LN-F022-058,2022-08-08,COVENANT_RESET,550.0,600.0,,,False,0.0,38849.89,Financial covenants reset (max net leverage 8.09x -> 8.39x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-059-01,LN-F022-059,2022-08-08,COVENANT_RESET,575.0,625.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 8.09x -> 8.39x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-057-03,LN-F022-057,2022-11-16,PIK_TOGGLE,675.0,475.0,,,True,0.0,188003.38,Borrower elected to pay 200 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F022-057-04,LN-F022-057,2023-05-23,BENCHMARK_TRANSITION,725.0,751.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-058-02,LN-F022-058,2023-05-23,BENCHMARK_TRANSITION,600.0,626.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-059-02,LN-F022-059,2023-05-23,BENCHMARK_TRANSITION,625.0,651.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-060-01,LN-F022-060,2023-05-09,COVENANT_RESET,550.0,600.0,,,False,0.0,247582.4,Financial covenants reset (max net leverage 6.77x -> 5.98x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-060-02,LN-F022-060,2024-11-15,REPRICING,600.0,525.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-060-03,LN-F022-060,2024-11-15,INCREMENTAL,,,,,False,6315763.14,63157.63,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-061-01,LN-F022-061,2022-12-12,COVENANT_WAIVER,,,,,False,0.0,69663.45,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-061-02,LN-F022-061,2023-02-16,COVENANT_RESET,575.0,625.0,,,False,0.0,138976.82,Financial covenants reset (max net leverage 7.65x -> 8.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-062-01,LN-F022-062,2023-02-16,COVENANT_RESET,550.0,600.0,,,False,0.0,11763.65,Financial covenants reset (max net leverage 7.65x -> 8.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-061-03,LN-F022-061,2023-05-24,PIK_TOGGLE,625.0,375.0,,,True,0.0,69313.38,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-061-04,LN-F022-061,2025-04-30,COVENANT_RESET,675.0,725.0,,,False,0.0,142142.78,Financial covenants reset (max net leverage 7.85x -> 9.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-062-02,LN-F022-062,2025-04-30,COVENANT_RESET,600.0,650.0,,,False,0.0,11763.65,Financial covenants reset (max net leverage 7.85x -> 9.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-063-01,LN-F022-063,2023-08-07,COVENANT_RESET,650.0,700.0,,,False,0.0,91477.59,Financial covenants reset (max net leverage 6.83x -> 7.89x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-063-02,LN-F022-063,2023-11-09,PIK_TOGGLE,700.0,500.0,,,True,0.0,45623.59,Borrower elected to pay 200 bps of the margin in kind for 4 quarters (+50 bps PIK premium)
+AMD-LN-F022-063-03,LN-F022-063,2024-08-29,REPRICING,750.0,675.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-064-01,LN-F022-064,2025-08-27,INCREMENTAL,,,,,False,9992358.3,99923.58,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-066-01,LN-F022-066,2022-08-01,COVENANT_RESET,550.0,600.0,,,False,0.0,247722.8,Financial covenants reset (max net leverage 7.41x -> 7.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-067-01,LN-F022-067,2022-08-01,COVENANT_RESET,525.0,575.0,,,False,0.0,24241.32,Financial covenants reset (max net leverage 7.41x -> 7.97x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-066-02,LN-F022-066,2022-10-17,BENCHMARK_TRANSITION,600.0,626.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-067-02,LN-F022-067,2022-10-17,BENCHMARK_TRANSITION,575.0,601.1610000000001,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 26.161 bps added to the margin
+AMD-LN-F022-066-03,LN-F022-066,2024-02-06,PIK_TOGGLE,626.1610000000001,426.16100000000006,,,True,0.0,121994.14,Borrower elected to pay 200 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-068-01,LN-F022-068,2025-09-05,COVENANT_RESET,525.0,575.0,,,False,0.0,208769.91,Financial covenants reset (max net leverage 5.88x -> 7.59x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-069-01,LN-F022-069,2022-01-26,BENCHMARK_TRANSITION,600.0,610.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-070-01,LN-F022-070,2022-01-26,BENCHMARK_TRANSITION,475.0,485.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-069-02,LN-F022-069,2022-08-03,COVENANT_WAIVER,,,,,False,0.0,75530.88,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-069-03,LN-F022-069,2022-11-29,COVENANT_RESET,610.0,660.0,,,False,0.0,150681.25,Financial covenants reset (max net leverage 7.91x -> 7.21x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-070-02,LN-F022-070,2022-11-29,COVENANT_RESET,485.0,535.0,,,False,0.0,15990.37,Financial covenants reset (max net leverage 7.91x -> 7.21x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-071-01,LN-F022-071,2023-02-13,COVENANT_WAIVER,,,,,False,0.0,95472.06,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-071-02,LN-F022-071,2023-08-03,COVENANT_RESET,675.0,725.0,,,False,0.0,189989.41,Financial covenants reset (max net leverage 8.23x -> 8.63x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-072-01,LN-F022-072,2023-08-03,COVENANT_RESET,600.0,650.0,,,False,0.0,19199.63,Financial covenants reset (max net leverage 8.23x -> 8.63x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-071-03,LN-F022-071,2024-02-14,PIK_TOGGLE,725.0,525.0,,,True,0.0,94517.34,Borrower elected to pay 200 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F022-071-04,LN-F022-071,2024-11-27,REPRICING,775.0,700.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-072-02,LN-F022-072,2024-11-27,REPRICING,650.0,575.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-073-01,LN-F022-073,2023-02-23,COVENANT_RESET,625.0,675.0,,,False,0.0,121268.24,Financial covenants reset (max net leverage 7.70x -> 8.48x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-074-01,LN-F022-074,2023-02-23,COVENANT_RESET,550.0,600.0,,,False,0.0,14399.61,Financial covenants reset (max net leverage 7.70x -> 8.48x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-075-01,LN-F022-075,2023-02-23,COVENANT_RESET,600.0,650.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.70x -> 8.48x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-073-02,LN-F022-073,2023-10-30,COVENANT_WAIVER,,,,,False,0.0,60175.93,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-073-03,LN-F022-073,2023-10-30,PIK_TOGGLE,675.0,425.0,,,True,0.0,60175.93,Borrower elected to pay 250 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F022-077-01,LN-F022-077,2024-08-14,COVENANT_WAIVER,,,,,False,0.0,100571.39,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-077-02,LN-F022-077,2024-12-06,COVENANT_WAIVER,,,,,False,0.0,100319.97,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-077-03,LN-F022-077,2025-03-03,COVENANT_RESET,525.0,575.0,,,False,0.0,200137.07,Financial covenants reset (max net leverage 7.29x -> 7.74x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-078-01,LN-F022-078,2025-03-03,COVENANT_RESET,575.0,625.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.29x -> 7.74x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-079-01,LN-F022-079,2023-12-04,PIK_TOGGLE,675.0,425.0,,,True,0.0,62252.27,Borrower elected to pay 250 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F022-081-01,LN-F022-081,2022-05-17,INCREMENTAL,,,,,False,6766836.53,67668.37,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-081-02,LN-F022-081,2023-04-10,BENCHMARK_TRANSITION,575.0,585.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-081-03,LN-F022-081,2025-09-01,INCREMENTAL,,,,,False,9112411.21,91124.11,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-081-04,LN-F022-081,2025-12-02,INCREMENTAL,,,,,False,15072486.75,150724.87,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-082-01,LN-F022-082,2024-05-16,COVENANT_WAIVER,,,,,False,0.0,101439.12,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-082-02,LN-F022-082,2024-08-01,COVENANT_WAIVER,,,,,False,0.0,101185.53,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-082-03,LN-F022-082,2024-08-01,PIK_TOGGLE,625.0,275.0,,,True,0.0,101185.53,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F022-084-01,LN-F022-084,2025-08-26,REPRICING,400.0,325.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-085-01,LN-F022-085,2025-08-26,REPRICING,425.0,350.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-087-01,LN-F022-087,2023-08-18,PIK_TOGGLE,675.0,425.0,,,True,0.0,110127.77,Borrower elected to pay 250 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F022-087-02,LN-F022-087,2024-08-30,INCREMENTAL,,,,,False,8594899.29,85948.99,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-087-03,LN-F022-087,2025-02-14,REPRICING,725.0,675.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-088-01,LN-F022-088,2025-02-14,REPRICING,650.0,600.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-090-01,LN-F022-090,2022-11-21,COVENANT_RESET,650.0,700.0,,,False,0.0,161514.22,Financial covenants reset (max net leverage 8.00x -> 8.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-091-01,LN-F022-091,2022-11-21,COVENANT_RESET,575.0,625.0,,,False,0.0,18420.48,Financial covenants reset (max net leverage 8.00x -> 8.29x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-090-02,LN-F022-090,2023-01-30,PIK_TOGGLE,700.0,450.0,,,True,0.0,80555.22,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F022-090-03,LN-F022-090,2026-02-02,COVENANT_WAIVER,,,,,False,0.0,81803.2,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-090-04,LN-F022-090,2026-06-04,COVENANT_WAIVER,,,,,False,0.0,81601.31,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-090-05,LN-F022-090,2026-09-10,COVENANT_WAIVER,,,,,False,0.0,81399.42,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F022-092-01,LN-F022-092,2023-03-01,BENCHMARK_TRANSITION,525.0,535.0,,,False,0.0,0.0,Benchmark transition from 3M USD LIBOR to 3M Term SOFR; credit spread adjustment of 10 bps added to the margin
+AMD-LN-F022-092-02,LN-F022-092,2023-06-02,INCREMENTAL,,,,,False,4018363.67,40183.64,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-092-03,LN-F022-092,2024-08-05,REPRICING,535.0,485.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-093-01,LN-F022-093,2024-11-14,REPRICING,525.0,450.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-094-01,LN-F022-094,2024-11-14,REPRICING,500.0,425.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-096-01,LN-F022-096,2024-02-09,REPRICING,600.0,550.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-097-01,LN-F022-097,2024-02-09,REPRICING,550.0,500.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-098-01,LN-F022-098,2025-09-01,COVENANT_RESET,550.0,600.0,,,False,0.0,173326.49,Financial covenants reset (max net leverage 7.02x -> 7.68x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-099-01,LN-F022-099,2025-09-01,COVENANT_RESET,600.0,650.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.02x -> 7.68x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F022-101-01,LN-F022-101,2024-02-26,REPRICING,625.0,600.0,,,False,0.0,0.0,Margin repriced by -25 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F022-101-02,LN-F022-101,2024-05-06,INCREMENTAL,,,,,False,5200529.37,52005.29,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F022-102-01,LN-F022-102,2023-05-25,PIK_TOGGLE,600.0,350.0,,,True,0.0,76720.08,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F022-104-01,LN-F022-104,2023-05-25,PIK_TOGGLE,625.0,375.0,,,True,0.0,10874.69,Borrower elected to pay 250 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F025-001-01,LN-F025-001,2025-03-07,REPRICING,475.0,400.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-002-01,LN-F025-002,2025-03-07,REPRICING,550.0,475.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-019-01,LN-F025-019,2025-08-19,REPRICING,500.0,425.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-020-01,LN-F025-020,2025-08-19,REPRICING,600.0,525.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-021-01,LN-F025-021,2025-05-14,INCREMENTAL,,,,,False,5417978.12,54179.78,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F025-026-01,LN-F025-026,2024-05-30,INCREMENTAL,,,,,False,8633605.51,86336.06,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F025-037-01,LN-F025-037,2024-06-11,REPRICING,650.0,575.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-038-01,LN-F025-038,2024-06-11,REPRICING,525.0,450.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-050-01,LN-F025-050,2025-03-05,REPRICING,550.0,475.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-051-01,LN-F025-051,2025-03-05,REPRICING,500.0,425.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F025-054-01,LN-F025-054,2025-11-27,REPRICING,525.0,475.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F028-004-01,LN-F028-004,2025-05-12,PIK_TOGGLE,450.0,100.0,,,True,0.0,442921.92,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F028-004-02,LN-F028-004,2025-08-04,REPRICING,500.0,425.0,,,False,0.0,0.0,Margin repriced by -75 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F028-004-03,LN-F028-004,2025-08-04,INCREMENTAL,,,,,False,23514808.87,235148.09,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F028-006-01,LN-F028-006,2024-05-07,COVENANT_RESET,925.0,975.0,,,False,0.0,180074.31,Financial covenants reset (max net leverage 8.07x -> 7.57x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F028-006-02,LN-F028-006,2024-08-23,PIK_TOGGLE,975.0,625.0,,,True,0.0,90037.15,Borrower elected to pay 350 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F028-006-03,LN-F028-006,2025-05-05,REPRICING,1025.0,975.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F028-006-04,LN-F028-006,2025-05-05,INCREMENTAL,,,,,False,4673730.46,46737.3,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F028-010-01,LN-F028-010,2025-11-26,COVENANT_RESET,775.0,825.0,,,False,0.0,228961.99,Financial covenants reset (max net leverage 8.79x -> 8.18x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F028-011-01,LN-F028-011,2024-02-05,PIK_TOGGLE,525.0,325.0,,,True,0.0,243603.36,Borrower elected to pay 200 bps of the margin in kind for 8 quarters (+50 bps PIK premium)
+AMD-LN-F028-013-01,LN-F028-013,2023-10-30,PIK_TOGGLE,900.0,550.0,,,True,0.0,136749.92,Borrower elected to pay 350 bps of the margin in kind for 5 quarters (+50 bps PIK premium)
+AMD-LN-F028-013-02,LN-F028-013,2025-06-09,COVENANT_RESET,950.0,1000.0,,,False,0.0,287451.08,Financial covenants reset (max net leverage 7.97x -> 8.94x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F028-015-01,LN-F028-015,2024-02-26,COVENANT_RESET,900.0,950.0,,,False,0.0,313566.48,Financial covenants reset (max net leverage 8.62x -> 7.75x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F028-015-02,LN-F028-015,2024-02-26,PIK_TOGGLE,950.0,700.0,,,True,0.0,156783.24,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F028-019-01,LN-F028-019,2024-05-20,PIK_TOGGLE,1025.0,825.0,,,True,0.0,219377.56,Borrower elected to pay 200 bps of the margin in kind for 7 quarters (+50 bps PIK premium)
+AMD-LN-F028-019-02,LN-F028-019,2025-06-02,REPRICING,1075.0,1025.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F028-021-01,LN-F028-021,2024-02-06,PIK_TOGGLE,475.0,225.0,,,True,0.0,286031.71,Borrower elected to pay 250 bps of the margin in kind for 6 quarters (+50 bps PIK premium)
+AMD-LN-F028-021-02,LN-F028-021,2026-05-06,MATURITY_EXTENSION,525.0,575.0,2026-12-07,2027-12-07,False,0.0,598293.8,Amend & extend: maturity extended by 1 years with a 50 bps margin step-up
+AMD-LN-F023-006-01,LN-F023-006,2025-09-05,COVENANT_RESET,550.0,600.0,,,False,0.0,199343.83,Financial covenants reset (max net leverage 7.23x -> 7.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-007-01,LN-F023-007,2025-09-05,COVENANT_RESET,425.0,475.0,,,False,0.0,21668.11,Financial covenants reset (max net leverage 7.23x -> 7.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-008-01,LN-F023-008,2025-09-05,COVENANT_RESET,500.0,550.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.23x -> 7.35x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-006-02,LN-F023-006,2026-05-15,INCREMENTAL,,,,,False,6075658.95,60756.59,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F023-015-01,LN-F023-015,2026-09-01,COVENANT_WAIVER,,,,,False,0.0,91579.43,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F023-020-01,LN-F023-020,2026-05-28,INCREMENTAL,,,,,False,7974749.16,79747.49,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F023-029-01,LN-F023-029,2026-08-17,INCREMENTAL,,,,,False,40730976.46,407309.76,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F023-030-01,LN-F023-030,2025-06-02,COVENANT_WAIVER,,,,,False,0.0,353557.28,One-off waiver of the quarter's financial covenant breach
+AMD-LN-F023-030-02,LN-F023-030,2025-11-28,REPRICING,575.0,525.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F023-031-01,LN-F023-031,2025-11-28,REPRICING,500.0,450.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F023-032-01,LN-F023-032,2025-11-28,REPRICING,500.0,450.0,,,False,0.0,0.0,Margin repriced by -50 bps (borrower threatened a broadly syndicated refinancing)
+AMD-LN-F023-038-01,LN-F023-038,2025-12-09,COVENANT_RESET,525.0,575.0,,,False,0.0,352373.62,Financial covenants reset (max net leverage 8.20x -> 8.05x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-040-01,LN-F023-040,2025-08-11,COVENANT_RESET,475.0,525.0,,,False,0.0,455450.88,Financial covenants reset (max net leverage 7.02x -> 7.68x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-043-01,LN-F023-043,2026-02-03,COVENANT_RESET,500.0,550.0,,,False,0.0,285457.18,Financial covenants reset (max net leverage 8.14x -> 7.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-044-01,LN-F023-044,2026-02-03,COVENANT_RESET,525.0,575.0,,,False,0.0,29070.61,Financial covenants reset (max net leverage 8.14x -> 7.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-045-01,LN-F023-045,2026-02-03,COVENANT_RESET,475.0,525.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 8.14x -> 7.64x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-047-01,LN-F023-047,2026-05-11,INCREMENTAL,,,,,False,25747381.61,257473.82,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F023-053-01,LN-F023-053,2026-05-04,INCREMENTAL,,,,,False,16695071.73,166950.72,Incremental term loan to fund a sponsor add-on acquisition
+AMD-LN-F023-071-01,LN-F023-071,2025-02-04,COVENANT_RESET,500.0,550.0,,,False,0.0,78440.11,Financial covenants reset (max net leverage 7.34x -> 7.52x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-072-01,LN-F023-072,2025-02-04,COVENANT_RESET,450.0,500.0,,,False,0.0,7766.43,Financial covenants reset (max net leverage 7.34x -> 7.52x); margin step-up of 50 bps; sponsor equity cure
+AMD-LN-F023-073-01,LN-F023-073,2025-02-04,COVENANT_RESET,450.0,500.0,,,False,0.0,0.0,Financial covenants reset (max net leverage 7.34x -> 7.52x); margin step-up of 50 bps; sponsor equity cure

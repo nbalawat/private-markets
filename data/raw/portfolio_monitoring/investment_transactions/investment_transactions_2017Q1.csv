@@ -1,0 +1,7 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-003-T006,INV-F001-003,F001,2017-03-13,FULL_REALIZATION,164593549.06,USD,Sale to Whitlock Square Capital (sponsor-to-sponsor)
+INV-F001-005-T004,INV-F001-005,F001,2017-01-27,FOLLOW_ON_INVESTMENT,10304541.65,USD,Add-on acquisition of Sterlingbrook Testing Services at 8.0x EBITDA
+INV-F002-009-T001,INV-F002-009,F002,2017-03-13,INITIAL_INVESTMENT,78774859.26,USD,Initial investment (control buyout)
+INV-F002-012-T001,INV-F002-012,F002,2017-03-03,INITIAL_INVESTMENT,69093704.79,USD,Initial investment (platform acquisition)
+INV-F015-006-T002,INV-F015-006,F015,2017-01-20,FOLLOW_ON_INVESTMENT,8790553.1,EUR,Add-on acquisition of Crescentstone Packaging at 8.2x EBITDA
+INV-F015-010-T002,INV-F015-010,F015,2017-02-16,DIVIDEND,4874481.48,EUR,Dividend recapitalisation (re-levered to 4.7x EBITDA)

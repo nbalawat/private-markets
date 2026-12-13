@@ -1,0 +1,4 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-011-T002,INV-F001-011,F001,2015-03-12,FOLLOW_ON_INVESTMENT,19597398.21,USD,Add-on acquisition of Rookbridge Building Products at 8.4x EBITDA
+INV-F010-009-T001,INV-F010-009,F010,2015-03-25,INITIAL_INVESTMENT,34747513.45,USD,Initial investment (minority growth equity)
+INV-F015-010-T001,INV-F015-010,F015,2015-03-05,INITIAL_INVESTMENT,11276325.3,EUR,Initial investment (control buyout)

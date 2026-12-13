@@ -1,0 +1,162 @@
+resources:
+  jobs:
+    # ---------------------------------------------------------------------------------
+    # One-off / idempotent bootstrap: Unity Catalog objects + land the raw files
+    # ---------------------------------------------------------------------------------
+    pm_setup:
+      name: pm-setup-${bundle.target}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: setup_unity_catalog
+          notebook_task:
+            notebook_path: ../notebooks/00_setup_unity_catalog.py
+            base_parameters:
+              admin_group: ${var.admin_group}
+              analyst_group: ${var.analyst_group}
+              investor_relations_group: ${var.investor_relations_group}
+        - task_key: land_raw_data
+          depends_on:
+            - task_key: setup_unity_catalog
+          notebook_task:
+            notebook_path: ../notebooks/01_land_raw_data.py
+            base_parameters:
+              mode: copy_bundled # copy_bundled | regenerate
+              through_quarter: "" # e.g. 2024Q4 to land history only, then re-run later for incremental demo
+
+    # ---------------------------------------------------------------------------------
+    # Quarterly close: ingest -> medallion -> ML -> semantic layer -> governance -> monitoring
+    # ---------------------------------------------------------------------------------
+    pm_quarterly_refresh:
+      name: pm-quarterly-refresh-${bundle.target}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: run_ai_enrichment
+          default: "true"
+      schedule:
+        quartz_cron_expression: "0 0 6 15 2,5,8,11 ?" # 45 days after quarter end, when NAVs are final
+        timezone_id: America/New_York
+        pause_status: PAUSED
+      email_notifications:
+        on_failure: []
+      tasks:
+        - task_key: medallion_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.pm_medallion_pipeline.id}
+            full_refresh: false
+
+        - task_key: governance_and_consumption
+          depends_on:
+            - task_key: medallion_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/10_governance_and_consumption.py
+            base_parameters:
+              admin_group: ${var.admin_group}
+              analyst_group: ${var.analyst_group}
+              investor_relations_group: ${var.investor_relations_group}
+
+        - task_key: semantic_metric_views
+          depends_on:
+            - task_key: governance_and_consumption
+          notebook_task:
+            notebook_path: ../notebooks/20_metric_views.py
+
+        - task_key: apply_semantic_metadata
+          # glossary -> UC column/table comments, tags, informational PK/FK, semantic.* dictionary tables
+          depends_on:
+            - task_key: semantic_metric_views
+          notebook_task:
+            notebook_path: ../notebooks/15_apply_semantic_metadata.py
+
+        - task_key: knowledge_graph
+          # row-secured graph views, UC traversal functions (agent tools), curation tables, grants
+          depends_on:
+            - task_key: governance_and_consumption
+          notebook_task:
+            notebook_path: ../notebooks/16_knowledge_graph.py
+            base_parameters:
+              analyst_group: ${var.analyst_group}
+              investor_relations_group: ${var.investor_relations_group}
+
+        - task_key: ml_cash_flow_forecast
+          depends_on:
+            - task_key: medallion_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/30_ml_cashflow_forecasting.py
+
+        - task_key: ml_credit_default_model
+          depends_on:
+            - task_key: medallion_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/31_ml_credit_default_model.py
+
+        - task_key: check_ai_enrichment
+          depends_on:
+            - task_key: medallion_pipeline
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.run_ai_enrichment}}"
+            right: "true"
+
+        - task_key: ai_enrichment
+          depends_on:
+            - task_key: check_ai_enrichment
+              outcome: "true"
+          notebook_task:
+            notebook_path: ../notebooks/40_ai_enrichment.py
+            base_parameters:
+              serving_model: ${var.serving_model}
+
+        - task_key: data_quality_monitoring
+          depends_on:
+            - task_key: ml_credit_default_model
+            - task_key: governance_and_consumption
+          notebook_task:
+            notebook_path: ../notebooks/50_data_quality_monitoring.py
+
+        - task_key: refresh_consumption_views
+          # second pass so views over ML / AI / DQ outputs (notebooks 30, 31, 40, 50) exist and are current
+          depends_on:
+            - task_key: data_quality_monitoring
+            - task_key: ml_cash_flow_forecast
+            - task_key: ai_enrichment
+          run_if: ALL_DONE
+          notebook_task:
+            notebook_path: ../notebooks/10_governance_and_consumption.py
+            base_parameters:
+              admin_group: ${var.admin_group}
+              analyst_group: ${var.analyst_group}
+              investor_relations_group: ${var.investor_relations_group}
+
+    # ---------------------------------------------------------------------------------
+    # Distribution: Delta Sharing to LPs + Genie space (run on demand)
+    # ---------------------------------------------------------------------------------
+    pm_distribution:
+      name: pm-distribution-${bundle.target}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: delta_sharing_lp_reporting
+          notebook_task:
+            notebook_path: ../notebooks/60_delta_sharing.py
+        - task_key: genie_space
+          notebook_task:
+            notebook_path: ../notebooks/70_genie_space.py
+            base_parameters:
+              warehouse_id: ${var.warehouse_id}
+
+    pm_lakebase_setup:
+      name: pm-lakebase-setup-${bundle.target}
+      description: One-off / on-change setup of the Lakebase schema and app grants (run after the first bundle deploy)
+      tasks:
+        - task_key: lakebase_setup
+          notebook_task:
+            notebook_path: ../notebooks/80_lakebase_setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              instance_name: pm-ops-${bundle.target}
+              app_names: pm-lp-portal-${bundle.target},pm-gp-workbench-${bundle.target}
+

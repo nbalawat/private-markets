@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ design tokens
+   Surfaces/inks are WCAG AA on their surfaces. Chart series = the validated reference
+   palette (dataviz skill, references/palette.md), light + dark steps selected per mode. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --surface: #ffffff;
+  --subtle: #f3f4f6;
+  --hover: #eef0f3;
+  --line: #e5e7eb;
+  --line-strong: #d3d6dc;
+  --fg: #14161a;
+  --fg-2: #4b5160;
+  --fg-3: #626877;
+  --accent: #3451d1;
+  --accent-hover: #2a43b5;
+  --accent-fg: #ffffff;
+  --accent-soft: #eef1fd;
+  --good: #0aac23;
+  --good-fg: #0b6b1d;
+  --good-soft: #e8f6ea;
+  --warn: #fbb315;
+  --warn-fg: #8a5300;
+  --warn-soft: #fff6e0;
+  --serious: #f18a59;
+  --bad: #dc3c3d;
+  --bad-fg: #b42318;
+  --bad-soft: #fdecec;
+  --info-soft: #eef4fd;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 16px -4px rgba(16, 24, 40, 0.12), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, 0.25);
+  --overlay: rgba(15, 17, 22, 0.32);
+  /* charts */
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #008a17;
+  --s7: #6a4ce2;
+  --s8: #ec4647;
+  --ref: #666666;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0e0f12;
+  --surface: #17181c;
+  --subtle: #1c1e23;
+  --hover: #23252b;
+  --line: #2a2c33;
+  --line-strong: #3a3d46;
+  --fg: #ececef;
+  --fg-2: #a9adb7;
+  --fg-3: #9095a0;
+  --accent: #8197ff;
+  --accent-hover: #9aabff;
+  --accent-fg: #0e0f12;
+  --accent-soft: rgba(129, 151, 255, 0.14);
+  --good: #0aac23;
+  --good-fg: #53c556;
+  --good-soft: rgba(10, 172, 35, 0.14);
+  --warn: #fbb315;
+  --warn-fg: #fbb315;
+  --warn-soft: rgba(251, 179, 21, 0.13);
+  --serious: #f18a59;
+  --bad: #dc3c3d;
+  --bad-fg: #f47171;
+  --bad-soft: rgba(220, 60, 61, 0.16);
+  --info-soft: rgba(51, 140, 237, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 64px -12px rgba(0, 0, 0, 0.75);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --grid: #2c2e33;
+  --axis: #474747;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+  --s6: #0aac23;
+  --s7: #9887ef;
+  --s8: #eb6263;
+  --ref: #9c9c9c;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-fg: var(--good-fg);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-fg: var(--warn-fg);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-fg: var(--bad-fg);
+  --color-bad-soft: var(--bad-soft);
+  --color-info-soft: var(--info-soft);
+  --shadow-card: var(--shadow-sm);
+  --shadow-pop: var(--shadow-md);
+  --shadow-modal: var(--shadow-lg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-canvas text-fg font-sans antialiased;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-feature-settings: "cv11", "ss03";
+  text-rendering: optimizeLegibility;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+::selection {
+  background: var(--accent-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* skeleton shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--subtle) 0%, var(--hover) 40%, var(--subtle) 80%);
+  background-size: 800px 100%;
+  animation: shimmer 1.3s linear infinite;
+  border-radius: 6px;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.anim-fade {
+  animation: fade-in 0.22s ease-out both;
+}
+.anim-slide {
+  animation: slide-in-right 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-pop {
+  animation: pop-in 0.16s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade,
+  .anim-slide,
+  .anim-pop,
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* recharts chrome */
+.recharts-cartesian-grid line {
+  stroke: var(--grid);
+}
+.recharts-cartesian-axis-tick-value {
+  fill: var(--fg-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--axis);
+}
+.recharts-reference-line-label {
+  fill: var(--fg-2);
+  font-size: 11px;
+}
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* cmdk */
+[cmdk-group-heading] {
+  @apply px-3 pt-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-fg-3;
+}
+[cmdk-item] {
+  @apply flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-[13px] text-fg-2;
+}
+[cmdk-item][data-selected="true"] {
+  @apply bg-hover text-fg;
+}
+[cmdk-empty] {
+  @apply px-3 py-6 text-center text-fg-3;
+}
+
+/* markdown answer */
+.md strong {
+  @apply font-semibold text-fg;
+}
+.md code {
+  @apply rounded bg-subtle px-1 py-0.5 font-mono text-[12px];
+}
+.md p + p {
+  @apply mt-2;
+}

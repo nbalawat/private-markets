@@ -1,0 +1,19 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-004-T004,INV-F001-004,F001,2019-09-30,FULL_REALIZATION,164409088.98,USD,Sale to Vellacott Capital (sponsor-to-sponsor)
+INV-F001-011-T004,INV-F001-011,F001,2019-08-14,DIVIDEND,151142369.36,USD,Dividend recapitalisation (re-levered to 4.0x EBITDA)
+INV-F010-010-T003,INV-F010-010,F010,2019-07-29,PARTIAL_REALIZATION,68011318.26,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F013-005-T002,INV-F013-005,F013,2019-09-27,FOLLOW_ON_INVESTMENT,4285373.06,USD,"Series C (pre-money 61m, pro-rata plus)"
+INV-F013-008-T001,INV-F013-008,F013,2019-08-26,INITIAL_INVESTMENT,8900756.44,USD,Initial investment (Series A/B preferred)
+INV-F013-009-T002,INV-F013-009,F013,2019-08-22,FOLLOW_ON_INVESTMENT,4920465.78,USD,"Series C (pre-money 100m, pro-rata plus)"
+INV-F013-012-T001,INV-F013-012,F013,2019-08-28,INITIAL_INVESTMENT,5716445.89,USD,Initial investment (Series A/B preferred)
+INV-F015-006-T005,INV-F015-006,F015,2019-08-05,FOLLOW_ON_INVESTMENT,10990752.55,EUR,Add-on acquisition of Willowport Building Products at 8.6x EBITDA
+INV-F016-011-T001,INV-F016-011,F016,2019-08-05,INITIAL_INVESTMENT,63658659.86,EUR,Initial investment (control buyout)
+INV-F018-001-T007,INV-F018-001,F018,2019-07-22,PARTIAL_REALIZATION,1899857.84,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-002-T001,INV-F018-002,F018,2019-08-08,INITIAL_INVESTMENT,32497319.07,USD,Secondary purchase of LP interest at 93% of reference NAV
+INV-F018-004-T002,INV-F018-004,F018,2019-08-19,PARTIAL_REALIZATION,278092.29,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-006-T007,INV-F018-006,F018,2019-08-02,PARTIAL_REALIZATION,435935.86,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-010-T002,INV-F018-010,F018,2019-08-22,PARTIAL_REALIZATION,195520.42,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-011-T003,INV-F018-011,F018,2019-07-22,PARTIAL_REALIZATION,3924183.22,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T007,INV-F018-012,F018,2019-09-16,PARTIAL_REALIZATION,4042966.06,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-015-T001,INV-F018-015,F018,2019-08-20,INITIAL_INVESTMENT,59687382.75,USD,Secondary purchase of LP interest at 98% of reference NAV
+INV-F018-017-T004,INV-F018-017,F018,2019-08-21,PARTIAL_REALIZATION,2236087.83,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)

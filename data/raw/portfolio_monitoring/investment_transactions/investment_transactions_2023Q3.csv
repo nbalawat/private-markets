@@ -1,0 +1,36 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-008-T004,INV-F001-008,F001,2023-07-14,FULL_REALIZATION,756717177.88,USD,Sale to Halcyon Crest Continuation Fund I (GP-led continuation vehicle)
+INV-F009-001-T001,INV-F009-001,F009,2023-07-14,INITIAL_INVESTMENT,756717177.88,USD,Acquisition from Halcyon Crest Buyout Fund I (GP-led continuation vehicle)
+INV-F001-011-T005,INV-F001-011,F001,2023-07-14,FULL_REALIZATION,664359952.59,USD,Sale to Halcyon Crest Continuation Fund I (GP-led continuation vehicle)
+INV-F009-002-T001,INV-F009-002,F009,2023-07-14,INITIAL_INVESTMENT,664359952.59,USD,Acquisition from Halcyon Crest Buyout Fund I (GP-led continuation vehicle)
+INV-F003-001-T002,INV-F003-001,F003,2023-09-11,WRITE_OFF,0.0,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F007-001-T002,INV-F007-001,F007,2023-09-11,WRITE_OFF,0.0,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F004-007-T001,INV-F004-007,F004,2023-08-11,INITIAL_INVESTMENT,130864103.53,USD,Initial investment (control buyout)
+INV-F005-007-T001,INV-F005-007,F005,2023-08-11,INITIAL_INVESTMENT,22156786.37,EUR,Initial investment (control buyout)
+INV-F012-007-T001,INV-F012-007,F012,2023-08-11,INITIAL_INVESTMENT,100506455.62,USD,Initial investment (minority growth equity)
+INV-F013-006-T003,INV-F013-006,F013,2023-09-12,FULL_REALIZATION,32702106.45,USD,Sale to strategic acquirer Pellham Health
+INV-F014-006-T002,INV-F014-006,F014,2023-09-22,FOLLOW_ON_INVESTMENT,2763233.15,USD,"Series C (down round, pre-money 67m, pro-rata plus)"
+INV-F014-010-T001,INV-F014-010,F014,2023-09-21,INITIAL_INVESTMENT,14990446.19,USD,Initial investment (Series A/B preferred)
+INV-F014-021-T002,INV-F014-021,F014,2023-07-21,FOLLOW_ON_INVESTMENT,4019035.82,USD,"Series C (down round, pre-money 60m, pro-rata plus)"
+INV-F016-006-T005,INV-F016-006,F016,2023-07-03,FOLLOW_ON_INVESTMENT,7295683.61,EUR,Add-on acquisition of Quarrycore Precision at 7.9x EBITDA
+INV-F018-002-T015,INV-F018-002,F018,2023-07-25,PARTIAL_REALIZATION,681446.97,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T017,INV-F018-003,F018,2023-08-30,PARTIAL_REALIZATION,973162.63,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T018,INV-F018-004,F018,2023-08-25,PARTIAL_REALIZATION,390592.88,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T011,INV-F018-005,F018,2023-08-14,PARTIAL_REALIZATION,797297.83,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T017,INV-F018-007,F018,2023-08-21,PARTIAL_REALIZATION,657387.84,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T011,INV-F018-008,F018,2023-09-07,PARTIAL_REALIZATION,322607.44,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-013-T012,INV-F018-013,F018,2023-09-18,PARTIAL_REALIZATION,435432.88,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T011,INV-F018-014,F018,2023-09-11,PARTIAL_REALIZATION,1629854.85,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T017,INV-F018-016,F018,2023-07-24,PARTIAL_REALIZATION,793894.23,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T020,INV-F018-017,F018,2023-08-29,PARTIAL_REALIZATION,327977.3,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-002-T005,INV-F019-002,F019,2023-08-29,PARTIAL_REALIZATION,367912.67,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)
+INV-F019-003-T005,INV-F019-003,F019,2023-08-18,PARTIAL_REALIZATION,1939334.65,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T005,INV-F019-004,F019,2023-09-18,PARTIAL_REALIZATION,1473965.14,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T001,INV-F019-005,F019,2023-07-17,INITIAL_INVESTMENT,58432952.19,USD,Secondary purchase of LP interest at 78% of reference NAV
+INV-F019-006-T002,INV-F019-006,F019,2023-09-07,PARTIAL_REALIZATION,612684.51,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-010-T003,INV-F019-010,F019,2023-08-09,PARTIAL_REALIZATION,1925683.31,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-012-T004,INV-F019-012,F019,2023-09-13,PARTIAL_REALIZATION,847218.2,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T002,INV-F019-013,F019,2023-08-21,PARTIAL_REALIZATION,3124282.03,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T005,INV-F019-014,F019,2023-08-25,PARTIAL_REALIZATION,691430.88,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-015-T003,INV-F019-015,F019,2023-09-05,PARTIAL_REALIZATION,679661.45,USD,Distribution from Calloway Ridge Capital Fund V (underlying realisations)
+INV-F019-020-T001,INV-F019-020,F019,2023-08-25,INITIAL_INVESTMENT,72550259.49,USD,Secondary purchase of LP interest at 88% of reference NAV

@@ -1,0 +1,40 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F004-003-T001,INV-F004-003,F004,2024-09-09,INITIAL_INVESTMENT,262650676.04,USD,Initial investment (control buyout)
+INV-F005-003-T001,INV-F005-003,F005,2024-09-09,INITIAL_INVESTMENT,47073185.56,EUR,Initial investment (control buyout)
+INV-F004-005-T004,INV-F004-005,F004,2024-07-12,FOLLOW_ON_INVESTMENT,38898702.25,USD,Add-on acquisition of Northridge Payroll Solutions at 9.1x EBITDA
+INV-F005-005-T004,INV-F005-005,F005,2024-07-12,FOLLOW_ON_INVESTMENT,6899094.79,EUR,Add-on acquisition of Northridge Payroll Solutions at 9.1x EBITDA
+INV-F007-003-T004,INV-F007-003,F007,2024-07-12,FOLLOW_ON_INVESTMENT,9403110.5,USD,Add-on acquisition of Northridge Payroll Solutions at 9.1x EBITDA
+INV-F011-009-T002,INV-F011-009,F011,2024-08-05,FULL_REALIZATION,57245409.64,USD,Sale to strategic acquirer Arden Global Industries
+INV-F011-011-T002,INV-F011-011,F011,2024-08-12,FULL_REALIZATION,267612525.35,USD,Sale to strategic acquirer Tessaline Corporation
+INV-F011-012-T002,INV-F011-012,F011,2024-09-03,WRITE_OFF,4893940.76,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F012-011-T002,INV-F012-011,F012,2024-08-19,WRITE_OFF,3419017.9,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F012-012-T001,INV-F012-012,F012,2024-08-26,INITIAL_INVESTMENT,89333344.13,USD,Initial investment (minority growth equity)
+INV-F014-002-T002,INV-F014-002,F014,2024-07-12,FOLLOW_ON_INVESTMENT,2289941.76,USD,"Series C (pre-money 111m, pro-rata plus)"
+INV-F014-003-T002,INV-F014-003,F014,2024-08-06,WRITE_OFF,1180749.67,USD,Written off: company wound down after failing to raise
+INV-F014-013-T002,INV-F014-013,F014,2024-09-11,WRITE_OFF,1869442.35,USD,Written off: company wound down after failing to raise
+INV-F015-004-T004,INV-F015-004,F015,2024-07-30,FULL_REALIZATION,30163369.57,EUR,Sale to Yarborough Equity (sponsor-to-sponsor)
+INV-F017-003-T001,INV-F017-003,F017,2024-09-24,INITIAL_INVESTMENT,74415789.81,EUR,Initial investment (control buyout)
+INV-F017-004-T001,INV-F017-004,F017,2024-09-27,INITIAL_INVESTMENT,78572587.84,EUR,Initial investment (platform acquisition)
+INV-F018-002-T019,INV-F018-002,F018,2024-07-25,PARTIAL_REALIZATION,1090565.89,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T021,INV-F018-003,F018,2024-08-26,PARTIAL_REALIZATION,1603448.0,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T022,INV-F018-004,F018,2024-08-01,FULL_REALIZATION,15169775.44,USD,Tail-end interest sold in the secondary market
+INV-F018-004-T023,INV-F018-004,F018,2024-08-20,PARTIAL_REALIZATION,304331.74,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T015,INV-F018-005,F018,2024-07-22,PARTIAL_REALIZATION,814756.05,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T021,INV-F018-007,F018,2024-07-29,PARTIAL_REALIZATION,1531130.74,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-007-T022,INV-F018-007,F018,2024-08-06,FULL_REALIZATION,95294618.33,USD,Final distribution on wind-down of the underlying fund
+INV-F018-008-T015,INV-F018-008,F018,2024-08-30,PARTIAL_REALIZATION,1571104.79,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-013-T016,INV-F018-013,F018,2024-09-16,PARTIAL_REALIZATION,1041631.31,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T015,INV-F018-014,F018,2024-08-06,PARTIAL_REALIZATION,1115511.26,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T021,INV-F018-016,F018,2024-07-25,PARTIAL_REALIZATION,1454098.11,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-002-T009,INV-F019-002,F019,2024-07-23,PARTIAL_REALIZATION,3635291.16,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)
+INV-F019-003-T009,INV-F019-003,F019,2024-08-29,PARTIAL_REALIZATION,2664578.28,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T009,INV-F019-004,F019,2024-07-25,PARTIAL_REALIZATION,1220265.93,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T003,INV-F019-005,F019,2024-07-29,PARTIAL_REALIZATION,3425087.05,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T006,INV-F019-006,F019,2024-08-13,PARTIAL_REALIZATION,990283.63,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-010-T007,INV-F019-010,F019,2024-08-16,PARTIAL_REALIZATION,4685829.66,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-012-T008,INV-F019-012,F019,2024-07-22,PARTIAL_REALIZATION,1991432.37,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T006,INV-F019-013,F019,2024-09-11,PARTIAL_REALIZATION,2562076.26,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T009,INV-F019-014,F019,2024-09-10,PARTIAL_REALIZATION,922347.38,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-015-T007,INV-F019-015,F019,2024-08-21,PARTIAL_REALIZATION,2777664.17,USD,Distribution from Calloway Ridge Capital Fund V (underlying realisations)
+INV-F019-018-T002,INV-F019-018,F019,2024-08-19,PARTIAL_REALIZATION,896785.24,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-020-T003,INV-F019-020,F019,2024-09-04,PARTIAL_REALIZATION,1471294.04,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

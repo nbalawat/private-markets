@@ -1,0 +1,298 @@
+<h1 id="module-08-the-lp-perspective-portfolio-construction-pacing-liquidity-and-reporting">Module 08 — The LP Perspective: Portfolio Construction, Pacing, Liquidity and Reporting</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Level: intermediate · Reading time: ~45 min
+Prerequisites: Modules <a href="#doc-02-fund-mechanics">02</a>, <a href="#doc-03-performance-measurement">03</a>. Next: <a href="#doc-09-data-and-operating-model">Module 09 — Data and operating model</a></p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Explain how LPs build private markets programmes: strategic allocation, diversification by strategy, vintage, manager and geography.</li>
+<li>Explain commitment pacing and the "denominator effect", and estimate a steady-state commitment budget.</li>
+<li>Describe the Takahashi-Alexander (Yale) cash-flow model and use it to forecast calls, distributions and NAV.</li>
+<li>Compute look-through exposure and liquidity metrics for an LP.</li>
+<li>Describe how secondaries serve LPs (portfolio management, liquidity) and what pricing at a discount to NAV means.</li>
+<li>List LPs' reporting expectations and explain how we deliver data securely with Delta Sharing.</li>
+</ol>
+<hr />
+<h2 id="1-how-lps-think">1. How LPs think</h2>
+<p>An LP — a pension fund, insurer, endowment, sovereign fund or wealth platform — sees each fund as one line in a <strong>programme</strong>. Its questions are different from the GP's:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>GP question</th>
+<th>LP question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How is <em>this fund</em> performing?</td>
+<td>How is my <em>whole programme</em> performing vs my policy benchmark and vs public markets?</td>
+</tr>
+<tr>
+<td>When do I call capital?</td>
+<td>Will I have the cash when calls come?</td>
+</tr>
+<tr>
+<td>What is the NAV?</td>
+<td>What am I <em>really</em> exposed to (sector, region, single names) across all my funds?</td>
+</tr>
+<tr>
+<td>How do we report?</td>
+<td>Can I load your data automatically, consistently with my other 50 managers?</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="11-portfolio-construction">1.1 Portfolio construction</h3>
+<ul>
+<li><strong>Strategic allocation:</strong> target NAV as a % of total assets (e.g. 10–20% private equity, 5–10% private credit), with ranges.</li>
+<li><strong>Diversification:</strong> by strategy (buyout/growth/venture/credit), <strong>vintage year</strong> (commit every year — "vintage diversification" — rather than timing the market), manager, geography and sector.</li>
+<li><strong>Access route:</strong> primary funds, co-investments (fee savings, concentration), secondaries (shorter duration, discount), SMAs, evergreen funds.</li>
+<li><strong>Manager selection:</strong> performance persistence is weaker than often assumed for buyout [77], so due diligence focuses on team, strategy, process and alignment as well as track record.</li>
+</ul>
+<h2 id="2-commitment-pacing-and-liquidity">2. Commitment pacing and liquidity</h2>
+<p>Because capital is called over years and returned later, an LP that commits $100m will never have $100m invested at once. To reach and maintain a target NAV it must <strong>over-commit</strong> relative to the target and commit steadily every year.</p>
+<h3 id="21-the-takahashi-alexander-model">2.1 The Takahashi-Alexander model</h3>
+<p>Takahashi and Alexander (Yale Investments Office; <em>Journal of Portfolio Management</em>, 2002) proposed a simple deterministic model that is still the industry's default pacing tool [83]:</p>
+<ul>
+<li>Contributions: C_t = RC_t × (Commitment − Paid-in_{t−1}) — a rate of contribution applied to <em>unfunded</em> commitment</li>
+<li>Distributions: D_t = RD_t × NAV_{t−1} × (1 + G), with RD_t = max(Y, (t/L)^B) — rising with age t, life L, "bow" B</li>
+<li>NAV: NAV_t = NAV_{t−1} × (1 + G) + C_t − D_t</li>
+</ul>
+<p>Parameters: RC (by year), B (bow — higher = later distributions), G (growth), Y (yield — minimum distribution rate), L (life).</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>pm_analytics.forecasting</code> — <code>TAParams(rate_of_contribution=[0.25, 0.33, 0.50, 0.50, 0.50], bow=2.5, growth=0.12, yield_=0.0, life_years=12.0)</code> default; quarterly formulation in <code>project()</code>; per-<code>sub_strategy</code> calibration by grid search (<code>calibrate</code>) against <code>gold.fund_cash_flow_jcurve</code> + <code>silver.fact_fund_nav</code> histories (<code>notebooks/30_ml_cashflow_forecasting.py</code>, MLflow, UC model <code>ml.ta_cash_flow_model@champion</code>). Outputs: <code>gold.fund_cash_flow_forecast</code> (12 quarters of <code>contribution</code>, <code>distribution</code>, <code>nav</code>, <code>unfunded</code> per active fund) and <code>gold.lp_cash_flow_forecast</code> (allocated to LPs, USD).</p>
+</blockquote>
+<p><strong>Worked example — one $100m commitment with the default parameters</strong> (computed with <code>forecasting.project</code>; year-end figures, $m):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Year</th>
+<th style="text-align: right;">Calls</th>
+<th style="text-align: right;">Distributions</th>
+<th style="text-align: right;">NAV (end)</th>
+<th style="text-align: right;">Unfunded (end)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">26.2</td>
+<td style="text-align: right;">75.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">24.8</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">54.9</td>
+<td style="text-align: right;">50.2</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">25.1</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">86.2</td>
+<td style="text-align: right;">25.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12.6</td>
+<td style="text-align: right;">5.1</td>
+<td style="text-align: right;">104.5</td>
+<td style="text-align: right;">12.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6.3</td>
+<td style="text-align: right;">10.8</td>
+<td style="text-align: right;"><strong>112.4</strong> (peak)</td>
+<td style="text-align: right;">6.3</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">109.9</td>
+<td style="text-align: right;">3.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">27.1</td>
+<td style="text-align: right;">96.5</td>
+<td style="text-align: right;">1.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">73.9</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">34.9</td>
+<td style="text-align: right;">46.6</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">29.0</td>
+<td style="text-align: right;">22.1</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr>
+<td style="text-align: right;">11–12</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">24.3</td>
+<td style="text-align: right;">~0</td>
+<td style="text-align: right;">~0</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>100.0</strong></td>
+<td style="text-align: right;"><strong>185.5</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Implied TVPI ≈ 1.86x. Peak NAV is ~1.1x commitment in year 5 — NAV can exceed the commitment because of growth.</p>
+<h3 id="22-steady-state-pacing">2.2 Steady-state pacing</h3>
+<p>If the LP commits the same amount X every year, steady-state NAV ≈ X × (sum of year-end NAV per $1 committed over the fund's life). With the table above, Σ NAV ≈ 7.40 per $1, so to hold <strong>$1.0bn</strong> of NAV the LP needs to commit ≈ 1,000 / 7.40 ≈ <strong>$135m a year</strong>, and will carry about <strong>$237m</strong> of unfunded commitments (Σ unfunded ≈ 1.75 per $1 × 135). Real pacing models add growth of the total portfolio, scenario ranges (slow exits, fast calls), and existing commitments.</p>
+<blockquote>
+<p><strong>Pitfall:</strong> TA is deterministic and calibrated to averages. In a slow-exit environment (Bain reports distributions at ~14% of NAV for 2025, below 15% for four years [45]) distributions arrive later than the model says, NAV and unfunded stay higher, and liquidity is tighter. Always run downside scenarios (e.g. bow +1, growth −5%).</p>
+</blockquote>
+<h3 id="23-the-denominator-effect">2.3 The denominator effect</h3>
+<p>If public markets fall 20% and private NAVs (reported with a lag and smoothed) fall less, the private allocation's <em>share</em> of the total jumps — perhaps above policy range — even though nothing was bought. LPs then slow new commitments or sell in the secondary market. This happened in 2022–23 and is a recurring LP-side driver of market activity.</p>
+<h3 id="24-lp-liquidity-metrics">2.4 LP liquidity metrics</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Gold column (<code>gold.lp_liquidity_quarterly</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calls / distributions</td>
+<td>quarterly and LTM sums</td>
+<td><code>calls_usd</code>, <code>distributions_usd</code>, <code>calls_ltm_usd</code>, <code>distributions_ltm_usd</code>, <code>net_cash_flow_usd</code></td>
+</tr>
+<tr>
+<td>Distribution-to-call ratio</td>
+<td>distributions LTM / calls LTM (≥ 1 → self-funding)</td>
+<td><code>distribution_to_call_ratio_ltm</code></td>
+</tr>
+<tr>
+<td>Unfunded-to-NAV</td>
+<td>unfunded / NAV — size of future calls relative to current assets</td>
+<td><code>unfunded_to_nav_ratio</code></td>
+</tr>
+<tr>
+<td>Total exposure</td>
+<td>NAV + unfunded</td>
+<td><code>total_exposure_usd</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Q15 ranks LPs by <code>unfunded_to_nav_ratio</code> — a liquidity stress indicator. Row-level security applies: <code>consumption.lp_liquidity</code> shows only entitled LPs.</p>
+<h2 id="3-look-through-exposure">3. Look-through exposure</h2>
+<p>An LP holding ten funds owns slices of hundreds of companies or loans. <strong>Look-through</strong> exposure aggregates the underlying holdings in proportion to the LP's share of each fund.</p>
+<p><strong>Example:</strong> LP001 committed $50m to a $1bn fund (5%). The fund's software exposure is $200m of fair value → LP001's look-through software exposure from this fund = 5% × $200m = <strong>$10m</strong>. Repeat for every fund and sum.</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>gold.fund_exposure_quarterly</code> (long format: <code>dimension</code> ∈ <code>SECTOR</code>, <code>REGION</code>, <code>COUNTRY</code>, <code>INSTRUMENT_OR_METHOD</code>; <code>fair_value_usd</code>, <code>weight</code>) and <code>gold.lp_look_through_exposure</code> = Σ fund exposure × (LP commitment / fund size) (<code>look_through_value_usd</code>, <code>weight</code>). Q16.</p>
+<p><strong>Pitfall — commitment share vs ownership share:</strong> commitment / fund size is a good proxy for ownership of fund NAV, but it is wrong when LPs have excused investments, different closes or side-letter carve-outs. For precision, use the LP's share of fund NAV from capital accounts (<code>ending_balance / fund NAV</code>).</p>
+<p><strong>Stakeholder lens (LP risk teams):</strong> look-through is how LPs discover that three "different" managers all lend to the same software sponsors. Our knowledge-graph edges (<code>LENDS_TO</code>, <code>INVESTED_IN</code>, <code>SPONSORED_BY</code>, <code>IN_SECTOR</code>) make such overlaps queryable.</p>
+</blockquote>
+<h2 id="4-programme-performance">4. Programme performance</h2>
+<ul>
+<li><strong>Per fund, per LP:</strong> <code>gold.lp_fund_performance_quarterly</code> (LP notices + capital-account <code>ending_balance</code>) — IRR, TVPI, DPI, PME for the LP's own interest; differs from fund-level net because of fee discounts, closing dates and side letters.</li>
+<li><strong>Pooled programme:</strong> <code>gold.lp_portfolio_performance_quarterly</code> — one IRR on the union of all the LP's USD cash flows with Σ USD NAV; <code>portfolio_scope</code> ∈ <code>ALL</code>, <code>PRIVATE_EQUITY</code>, <code>PRIVATE_CREDIT</code>; benchmark <code>GLOBAL_EQUITY_TR</code>. Q14.</li>
+</ul>
+<blockquote>
+<p><strong>Pitfall:</strong> never average fund IRRs to get a programme IRR; pool the cash flows (Module 03). And keep currency consistent: the USD basis converts flows at monthly <strong>average</strong> FX and balances at month-end <strong>spot</strong> (<code>silver.market_fx_rate_monthly</code>).</p>
+</blockquote>
+<h2 id="5-secondaries-from-the-lps-side">5. Secondaries from the LP's side</h2>
+<p>LPs sell fund interests to rebalance (denominator effect), get liquidity, reduce manager count or exit tail-end funds; buyers (secondary funds) price portfolios relative to the last reported NAV. Jefferies reports LP portfolios priced at an average <strong>87% of NAV</strong> in H1 2026, in a record $118bn half-year market where GP-led deals (mostly continuation vehicles) were 53% of volume [48]. For the selling LP, a sale at a discount crystallises a loss versus NAV but frees capital and removes unfunded commitments.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Data implication</th>
+<th>What to model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transfer of an LP interest</td>
+<td>Commitment transferred (seller → buyer) with effective date; historical cash flows stay with the seller for performance</td>
+</tr>
+<tr>
+<td>Purchase price vs NAV</td>
+<td>Discount/premium and deferred payment terms</td>
+</tr>
+<tr>
+<td>Continuation vehicle</td>
+<td>Asset exit from the old fund; new fund with roll-over LPs (Module 01)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> <code>deal_type = LP_INTEREST_PURCHASE</code> exists for secondaries funds' purchases; LP-to-LP transfers are not yet modelled in <code>commitment</code> (no transfer date / counterparty) — a gap to raise when onboarding a secondaries client.</p>
+</blockquote>
+<h2 id="6-reporting-expectations-and-data-delivery">6. Reporting expectations and data delivery</h2>
+<p>LPs expect, typically within 45–60 days of quarter end (90–120 for year-end audited):</p>
+<ol>
+<li>Capital account statement (their own).</li>
+<li>Quarterly report: NAV, performance (gross and net IRR, multiples), portfolio company or loan updates.</li>
+<li>ILPA-format fee, expense and carry reporting; increasingly the ILPA Performance Template (Module 02) [3].</li>
+<li>Capital call and distribution notices in a consistent format [4].</li>
+<li>Look-through and ESG data on request; regulatory data (e.g. Solvency II look-through for insurers).</li>
+<li>Machine-readable delivery so they can load data into their own systems without re-keying PDFs.</li>
+</ol>
+<h3 id="61-delta-sharing">6.1 Delta Sharing</h3>
+<p><strong>Delta Sharing</strong> is an open protocol for sharing live tables across organisations and platforms, announced by Databricks in May 2021 and donated to the Linux Foundation [15]. The provider grants a <strong>recipient</strong> access to a <strong>share</strong> of tables or views; the recipient reads them from Databricks, Spark, pandas, Power BI and other clients without copying files by email.</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>notebooks/60_delta_sharing.py</code> creates the share <code>pm_lp_reporting_&lt;catalog&gt;</code> with three views — <code>consumption.shared_lp_fund_performance</code>, <code>consumption.shared_lp_capital_account</code>, <code>consumption.shared_lp_cash_flows</code> — each filtered by <code>WHERE investor_id = current_recipient('investor_id')</code>, so each recipient (created with property <code>investor_id</code>) sees only its own rows. Internally, <code>consumption.lp_*</code> views apply <code>governance.investor_row_visible(investor_id)</code> and PII masking (<code>governance.mask_pii</code>).</p>
+</blockquote>
+<div class="scroll"><pre class="mermaid">flowchart LR
+    G[gold.lp_fund_performance_quarterly] --&gt; V[&quot;consumption.shared_lp_fund_performance&lt;br/&gt;WHERE investor_id = current_recipient(investor_id)&quot;]
+    CA[silver.fact_capital_account] --&gt; V2[consumption.shared_lp_capital_account]
+    CF[silver.fact_investor_cash_flow] --&gt; V3[consumption.shared_lp_cash_flows]
+    V &amp; V2 &amp; V3 --&gt; S[(&quot;Share pm_lp_reporting&quot;)]
+    S --&gt;|recipient property investor_id = LP001| LP1[LP001 tools: Databricks / pandas / BI]
+    S --&gt;|investor_id = LP002| LP2[LP002]
+</pre></div>
+<blockquote>
+<p><strong>Stakeholder lens (IR / Legal / InfoSec):</strong> a share exposes data continuously, not as a one-off report. Agree with IR which <code>report_status</code> (estimate vs final NAV) recipients may see, versioning expectations ("does last quarter's number change after a restatement?"), and recipient lifecycle (revocation when an LP exits).</p>
+</blockquote>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>LPs manage programmes: allocation, vintage diversification, pacing, liquidity and look-through matter as much as single-fund returns.</li>
+<li>Takahashi-Alexander models calls as a share of unfunded and distributions as a rising share of NAV; with our default parameters ~$135m/year of commitments sustains ~$1bn NAV.</li>
+<li>The denominator effect and slow distributions drive LP behaviour, including secondary sales at discounts to NAV.</li>
+<li>Look-through = Σ fund exposure × LP share; LP-level performance must come from LP cash flows and capital accounts.</li>
+<li>Delta Sharing with <code>current_recipient('investor_id')</code> lets each LP pull its own governed data directly.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>Why must an LP over-commit relative to its target NAV?</li>
+<li>In the TA model, what happens to the distribution curve if the bow B increases?</li>
+<li>An LP's distribution-to-call ratio LTM is 0.6 and unfunded-to-NAV is 0.9. What does that suggest?</li>
+<li>LP002 committed $30m to a $600m fund whose healthcare exposure is $120m. What is LP002's look-through healthcare exposure?</li>
+<li>An LP sells a $40m NAV fund interest at 87% of NAV. What cash does it receive and what loss vs NAV does it book?</li>
+<li>How does the platform ensure LP001 cannot see LP002's data through Delta Sharing?</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. Capital is called gradually and returned before all is called, so invested NAV per $ committed stays below 1 for most of a fund's life; steady commitments are needed to reach and hold a target.
+2. (t/L)^B is smaller for t < L, so distributions are pushed later (more back-ended).
+3. The programme is a net cash user (calls exceed distributions) with large future calls relative to assets — liquidity planning needed.
+4. (30/600) × 120 = **$6m**.
+5. $34.8m cash; loss vs NAV of $5.2m (13%).
+6. Shared views filter `investor_id = current_recipient('investor_id')`, and each recipient is created with its own `investor_id` property.
+</details>

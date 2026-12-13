@@ -1,0 +1,28 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-003-T007,INV-F002-003,F002,2023-03-28,FULL_REALIZATION,353730047.78,USD,IPO sell-down: final block trade
+INV-F003-012-T003,INV-F003-012,F003,2023-02-23,FOLLOW_ON_INVESTMENT,14762869.83,USD,Add-on acquisition of Zenithmark Facility Services at 8.5x EBITDA
+INV-F004-006-T001,INV-F004-006,F004,2023-03-22,INITIAL_INVESTMENT,157289501.28,USD,Initial investment (control buyout)
+INV-F005-006-T001,INV-F005-006,F005,2023-03-22,INITIAL_INVESTMENT,28471395.86,EUR,Initial investment (control buyout)
+INV-F007-004-T001,INV-F007-004,F007,2023-03-22,INITIAL_INVESTMENT,38022105.49,USD,Initial investment (control buyout)
+INV-F014-002-T001,INV-F014-002,F014,2023-03-06,INITIAL_INVESTMENT,5301620.19,USD,Initial investment (Series A/B preferred)
+INV-F014-003-T001,INV-F014-003,F014,2023-03-24,INITIAL_INVESTMENT,7156339.22,USD,Initial investment (Series A/B preferred)
+INV-F014-007-T002,INV-F014-007,F014,2023-01-31,FOLLOW_ON_INVESTMENT,3559435.42,USD,"Series C (down round, pre-money 100m, pro-rata plus)"
+INV-F014-017-T001,INV-F014-017,F014,2023-01-23,INITIAL_INVESTMENT,22911414.21,USD,Initial investment (Series A/B preferred)
+INV-F016-006-T004,INV-F016-006,F016,2023-01-19,FOLLOW_ON_INVESTMENT,6238527.61,EUR,Add-on acquisition of Juniperworks Flow Controls at 9.3x EBITDA
+INV-F018-002-T013,INV-F018-002,F018,2023-03-15,PARTIAL_REALIZATION,425928.21,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T015,INV-F018-003,F018,2023-02-16,PARTIAL_REALIZATION,668514.22,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T016,INV-F018-004,F018,2023-02-21,PARTIAL_REALIZATION,284258.33,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T009,INV-F018-005,F018,2023-02-10,PARTIAL_REALIZATION,316516.09,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T015,INV-F018-007,F018,2023-01-23,PARTIAL_REALIZATION,1995942.17,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T009,INV-F018-008,F018,2023-03-20,PARTIAL_REALIZATION,703295.21,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T015,INV-F018-009,F018,2023-01-26,FULL_REALIZATION,32121226.96,USD,Final distribution on wind-down of the underlying fund
+INV-F018-009-T016,INV-F018-009,F018,2023-02-08,PARTIAL_REALIZATION,230111.76,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-013-T010,INV-F018-013,F018,2023-02-17,PARTIAL_REALIZATION,631188.61,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T009,INV-F018-014,F018,2023-03-14,PARTIAL_REALIZATION,746338.0,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T015,INV-F018-016,F018,2023-02-24,PARTIAL_REALIZATION,211346.44,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T018,INV-F018-017,F018,2023-02-20,PARTIAL_REALIZATION,517681.17,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-002-T003,INV-F019-002,F019,2023-02-20,PARTIAL_REALIZATION,588790.26,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)
+INV-F019-003-T003,INV-F019-003,F019,2023-02-14,PARTIAL_REALIZATION,2119081.49,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T003,INV-F019-004,F019,2023-01-30,PARTIAL_REALIZATION,1357015.44,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-012-T002,INV-F019-012,F019,2023-03-06,PARTIAL_REALIZATION,1506070.84,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-014-T003,INV-F019-014,F019,2023-02-03,PARTIAL_REALIZATION,411039.95,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)

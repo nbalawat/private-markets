@@ -1,0 +1,71 @@
+# Aldermoor's fund administrator: own column names, codes, dd/MM/yyyy dates, percentages, millions,
+# thousands and a signed capital-activity ledger. Everything here is configuration - no code.
+mappings:
+  - entity: fund
+    source: fund_master
+    mode: explicit
+    columns:
+      fund_id: {from: FundCode}
+      fund_name: {from: FundLegalName}
+      general_partner: {from: Sponsor}
+      strategy: {from: AssetClass, value_map: {PE: PRIVATE_EQUITY, PC: PRIVATE_CREDIT}}
+      sub_strategy:
+        from: StrategyCode
+        value_map: {BO: BUYOUT, GR: GROWTH, VC: VENTURE, SEC: SECONDARIES, DL: DIRECT_LENDING, MZ: MEZZANINE, OC: OPPORTUNISTIC_CREDIT}
+      vintage_year: {from: Vintage}
+      fund_currency: {from: Ccy}
+      target_size: {from: TargetSizeMn, scale: 1000000}
+      fund_size: {from: FundSizeMn, scale: 1000000}
+      first_close_date: {from: FirstClose, date_formats: [dd/MM/yyyy]}
+      final_close_date: {from: FinalClose, date_formats: [dd/MM/yyyy]}
+      investment_period_end_date: {from: IPEnd, date_formats: [dd/MM/yyyy]}
+      term_end_date: {from: TermEnd, date_formats: [dd/MM/yyyy]}
+      management_fee_rate: {from: MgmtFeePct, scale: 0.01}
+      post_ip_management_fee_rate: {from: PostIPFeePct, scale: 0.01}
+      fee_basis_investment_period: {from: FeeBasis, value_map: {Committed capital: COMMITMENT, Invested capital: INVESTED_CAPITAL}}
+      carried_interest_rate: {from: CarryPct, scale: 0.01}
+      preferred_return_rate: {from: HurdlePct, scale: 0.01}
+      catch_up_rate: {from: CatchUpPct, scale: 0.01}
+      waterfall_type: {from: Waterfall, value_map: {Whole of fund: EUROPEAN, Deal by deal: AMERICAN}}
+      recycling_allowed: {from: Recycling, value_map: {Y: "true", N: "false"}}
+      primary_region: {from: Region}
+      primary_benchmark: {from: Benchmark}
+      domicile: {from: Domicile}
+      legal_structure: {from: Vehicle}
+      fund_status: {from: Status, upper: true}
+      updated_at: {from: LastUpdated}
+
+  - entity: fund_transaction
+    source: capital_activity
+    mode: explicit
+    columns:
+      transaction_id: {from: TxnRef}
+      fund_id: {from: FundCode}
+      transaction_date: {from: ValueDate, date_formats: [dd/MM/yyyy]}
+      notice_date: {from: NoticeDate, date_formats: [dd/MM/yyyy]}
+      # calls are negative in the administrator's ledger (cash out of the LP)
+      direction: {expr: "CASE WHEN Category IN ('CC','MF','EXP') THEN 'CALL' WHEN Category = 'DIST' THEN 'DISTRIBUTION' END"}
+      transaction_type: {from: Category, value_map: {CC: CAPITAL_CALL, MF: MANAGEMENT_FEE, EXP: FUND_EXPENSES, DIST: DISTRIBUTION}}
+      transaction_subtype:
+        from: SubCategory
+        value_map: {INV: INVESTMENT, FEE: MANAGEMENT_FEE, EXP: FUND_EXPENSES, ROC: RETURN_OF_CAPITAL, GAIN: REALIZED_GAIN, DIV: DIVIDEND_INCOME, INC: INCOME,
+                    EQL: EQUALIZATION, EQLR: EQUALIZATION_RETURN, EQLI: EQUALIZATION_INTEREST, XFRI: TRANSFER_IN, XFRO: TRANSFER_OUT}
+      amount: {expr: "abs(try_cast(NetAmount AS DOUBLE))"}
+      currency: {from: Ccy}
+      recallable: {from: Recallable, value_map: {Y: "true", N: "false"}}
+      description: {from: Narrative}
+
+  - entity: fund_nav_report
+    source: nav_statements
+    mode: explicit
+    columns:
+      fund_id: {from: FundCode}
+      period_end_date: {from: PeriodEnd, date_formats: [dd/MM/yyyy]}
+      currency: {from: Ccy}
+      gross_asset_value: {from: GAV_000, scale: 1000}
+      accrued_carried_interest: {from: AccruedCarry_000, scale: 1000}
+      cumulative_carried_interest_paid: {from: CumCarryPaid_000, scale: 1000}
+      cash_and_equivalents: {from: Cash_000, scale: 1000}
+      net_asset_value: {from: NAV_000, scale: 1000}
+      report_status: {from: Status, value_map: {Prelim: ESTIMATE, Final: FINAL, Restated: RESTATED}}
+      reported_at: {from: Published}

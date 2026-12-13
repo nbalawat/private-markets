@@ -1,0 +1,6 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-003-T003,INV-F001-003,F001,2016-03-28,FOLLOW_ON_INVESTMENT,9174051.87,USD,Add-on acquisition of Meridiancore Medical at 8.0x EBITDA
+INV-F001-010-T002,INV-F001-010,F001,2016-02-04,FULL_REALIZATION,58690551.38,USD,Sale to strategic acquirer Tessaline Corporation
+INV-F002-010-T001,INV-F002-010,F002,2016-01-19,INITIAL_INVESTMENT,47189949.88,USD,Initial investment (platform acquisition)
+INV-F002-013-T001,INV-F002-013,F002,2016-03-24,INITIAL_INVESTMENT,33588313.76,USD,Initial investment (platform acquisition)
+INV-F015-006-T001,INV-F015-006,F015,2016-02-29,INITIAL_INVESTMENT,41773146.81,EUR,Initial investment (platform acquisition)

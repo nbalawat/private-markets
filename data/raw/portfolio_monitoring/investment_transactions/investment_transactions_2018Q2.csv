@@ -1,0 +1,9 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-010-T003,INV-F002-010,F002,2018-04-13,FOLLOW_ON_INVESTMENT,3899593.51,USD,Add-on acquisition of Silverdale Facility Services at 9.0x EBITDA
+INV-F013-003-T001,INV-F013-003,F013,2018-05-10,INITIAL_INVESTMENT,11469469.16,USD,Initial investment (Series A/B preferred)
+INV-F013-015-T001,INV-F013-015,F013,2018-05-14,INITIAL_INVESTMENT,8259667.46,USD,Initial investment (Series A/B preferred)
+INV-F013-020-T002,INV-F013-020,F013,2018-05-14,FOLLOW_ON_INVESTMENT,3187388.99,USD,"Series C (pre-money 117m, pro-rata plus)"
+INV-F018-001-T002,INV-F018-001,F018,2018-05-15,PARTIAL_REALIZATION,2022099.14,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-006-T002,INV-F018-006,F018,2018-06-08,PARTIAL_REALIZATION,704702.47,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-012-T002,INV-F018-012,F018,2018-04-26,PARTIAL_REALIZATION,6143140.46,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-017-T001,INV-F018-017,F018,2018-06-18,INITIAL_INVESTMENT,39333657.84,USD,Secondary purchase of LP interest at 100% of reference NAV

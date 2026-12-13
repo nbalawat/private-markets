@@ -1,0 +1,5 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+F001-TX00002,F001,2012-03-12,2012-02-29,CALL,FUND_EXPENSES,FUND_EXPENSES,220000.0,USD,False,Fund operating expenses
+F001-TX00004,F001,2012-04-04,2012-03-27,CALL,FUND_EXPENSES,FUND_EXPENSES,220000.0,USD,False,Fund operating expenses
+F001-TX00001,F001,2012-03-12,2012-02-28,CALL,MANAGEMENT_FEE,MANAGEMENT_FEE,5048290.18,USD,False,Q1 2012 management fee
+F001-TX00003,F001,2012-04-04,2012-03-23,CALL,MANAGEMENT_FEE,MANAGEMENT_FEE,5048290.18,USD,False,Q2 2012 management fee

@@ -1,0 +1,3 @@
+company_id,period_end_date,reported_date,revenue_ltm,ebitda_ltm,net_debt,cash_balance,capex_ltm,employees,currency,reporting_basis
+C001001,2013-03-31,2013-05-05,32644031.48,8594847.78,52211157.69,1958641.89,1283191.42,112,USD,LTM
+C001010,2013-03-31,2013-05-21,83431042.32,10454821.97,41298123.75,5005862.54,3263611.83,335,USD,LTM

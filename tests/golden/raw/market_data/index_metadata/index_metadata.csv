@@ -1,0 +1,5 @@
+index_code,index_name,currency,asset_class,return_type,provider
+GLOBAL_EQUITY_TR,Golden Global Equity Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+US_LARGE_CAP_TR,Golden US Large Cap Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+EUROPE_EQUITY_TR,Golden Europe Equity Total Return,EUR,Public Equity,TOTAL_RETURN,SYNTHETIC
+LEV_LOAN_TR,Golden Leveraged Loan Total Return,USD,Credit,TOTAL_RETURN,SYNTHETIC

@@ -1,0 +1,178 @@
+# Second client: same product, different source systems. Only this folder differs from halcyon_crest.
+client_id: aldermoor
+name: Aldermoor Partners (second fictional client, different administrator & loan agent formats)
+base_currency: USD
+modules:
+- fund_administration
+- private_equity
+- private_credit
+- investor_reporting
+parameters:
+  global_benchmark: GLOBAL_EQUITY_TR
+  undrawn_ccf: 0.4  # CCF on undrawn commitments for EAD: Basel III F-IRB / standardised 40% (CRE32.33, CRE20); 0.1 if unconditionally cancellable
+  rating_pd:
+    1: 0.005
+    2: 0.015
+    3: 0.04
+    4: 0.12
+    5: 0.35
+  seniority_lgd:
+    REVOLVER: 0.3
+    FIRST_LIEN: 0.35
+    UNITRANCHE: 0.4
+    SECOND_LIEN: 0.6
+    MEZZANINE: 0.75
+    SUBORDINATED: 0.75
+  covenant_early_warning_headroom: 0.1
+  fiscal_year_end_month: 12
+feeds:
+- name: fund_master
+  system: administrator
+  folder: administrator/fund_master
+  format: csv
+  description: Fund master export (administrator format)
+- name: investors
+  system: fund_admin
+  folder: unchanged/fund_admin/investors
+  format: json
+  description: Limited partner master data incl. PII
+- name: commitments
+  system: fund_admin
+  folder: unchanged/fund_admin/commitments
+  format: csv
+  description: LP commitments to funds
+- name: capital_activity
+  system: administrator
+  folder: administrator/capital_activity
+  format: csv
+  description: Signed capital activity ledger
+- name: investor_cash_flows
+  system: fund_admin
+  folder: unchanged/fund_admin/investor_cash_flows
+  format: csv
+  description: LP-level call / distribution notices
+- name: nav_statements
+  system: administrator
+  folder: administrator/nav_statements
+  format: csv
+  description: NAV statements in thousands
+- name: capital_account_statements
+  system: fund_admin
+  folder: unchanged/fund_admin/capital_account_statements
+  format: json
+  description: LP capital account statements (nested JSON)
+- name: carried_interest_payments
+  system: fund_admin
+  folder: unchanged/fund_admin/carried_interest
+  format: csv
+  description: Carried interest paid to the GP
+- name: companies
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/companies
+  format: json
+  description: Portfolio company master
+- name: investments
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/investments
+  format: csv
+  description: Deal entry terms per fund investment
+- name: investment_transactions
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/investment_transactions
+  format: csv
+  description: Deal-level investments, realisations, dividends
+- name: company_financials
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/company_financials
+  format: csv
+  description: Quarterly LTM operating KPIs
+- name: valuations
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/valuations
+  format: csv
+  description: Quarterly fair value marks (versioned)
+- name: board_commentary
+  system: portfolio_monitoring
+  folder: unchanged/portfolio_monitoring/board_commentary
+  format: json
+  description: Unstructured board update text
+- name: borrowers
+  system: loan_servicing
+  folder: unchanged/loan_servicing/borrowers
+  format: json
+  description: Borrower master
+- name: loan_facilities
+  system: loan_servicing
+  folder: unchanged/loan_servicing/loan_facilities
+  format: csv
+  description: Loan terms (pricing, covenants, call protection)
+- name: loan_tape
+  system: loan_agent
+  folder: loan_agent/loan_tape
+  format: csv
+  description: Quarterly loan tape from the agent
+- name: loan_cashflows
+  system: loan_agent
+  folder: loan_agent/loan_cashflows
+  format: csv
+  description: Loan cash flows with agent codes
+- name: borrower_financials
+  system: loan_servicing
+  folder: unchanged/loan_servicing/borrower_financials
+  format: csv
+  description: Borrower quarterly financials (compliance certificates)
+- name: covenant_tests
+  system: loan_servicing
+  folder: unchanged/loan_servicing/covenant_tests
+  format: csv
+  description: Quarterly covenant test results
+- name: index_levels
+  system: market_data
+  folder: unchanged/market_data/index_levels
+  format: csv
+  description: Daily public index levels for PME
+- name: index_metadata
+  system: market_data
+  folder: unchanged/market_data/index_metadata
+  format: csv
+  description: Public index reference data
+- name: reference_rates
+  system: market_data
+  folder: unchanged/market_data/reference_rates
+  format: csv
+  description: Monthly base rates (3M term)
+- name: fx_rates
+  system: market_data
+  folder: unchanged/market_data/fx_rates
+  format: csv
+  description: Monthly FX spot and average rates to USD
+- name: peer_benchmarks
+  system: market_data
+  folder: unchanged/market_data/peer_benchmarks
+  format: csv
+  description: Peer fund universe for quartile ranking
+- name: sectors
+  system: reference
+  folder: unchanged/reference/sectors
+  format: csv
+  description: Sector taxonomy
+- name: countries
+  system: reference
+  folder: unchanged/reference/countries
+  format: csv
+  description: Country / region taxonomy
+- name: fund_financing_facilities
+  system: fund_admin
+  folder: unchanged/fund_admin/fund_financing_facilities
+  format: csv
+  description: Fund-level financing facilities (subscription lines, NAV facility)
+- name: fund_financing_balances
+  system: fund_admin
+  folder: unchanged/fund_admin/fund_financing_balances
+  format: csv
+  description: Quarter-end drawn balance, borrowing base and interest of fund financing facilities
+- name: facility_amendments
+  system: loan_servicing
+  folder: unchanged/loan_servicing/facility_amendments
+  format: csv
+  description: Loan amendments delivered by the loan agent

@@ -1,0 +1,319 @@
+<h1 id="metrics-catalog-raw-data-bronze-silver-gold-questions">Metrics Catalog — raw data → bronze → silver → gold → questions</h1>
+<p>Every calculation in the platform is documented in the same four parts:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) Raw data</strong></td>
+<td>which source feed(s) and fields (files under <code>data/raw/&lt;system&gt;/&lt;feed&gt;/</code>)</td>
+</tr>
+<tr>
+<td><strong>(b) Bronze &amp; silver</strong></td>
+<td>how the data is landed (bronze) and cleansed / conformed (silver)</td>
+</tr>
+<tr>
+<td><strong>(c) Gold computation</strong></td>
+<td>the formula, the gold table + columns, and the code that computes it</td>
+</tr>
+<tr>
+<td><strong>(d) Questions</strong></td>
+<td>the business questions it answers (with runnable SQL ids from <code>src/sql/analyst_questions.sql</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Conventions used everywhere:
+* <strong>LP-perspective signs</strong> — contributions (calls) are cash <em>out</em> (negative), distributions are cash <em>in</em> (positive); NAV at the as-of date is treated as a terminal inflow.
+* <strong>As-of time series</strong> — every since-inception metric is recomputed at <em>every</em> quarter end, so trends, J-curves and "what did we report in 2022" are all queryable.
+* <strong>Currency</strong> — <code>currency_basis = LOCAL</code> (fund currency) or <code>USD</code> (flows at monthly average FX, balances at month-end spot).
+* <strong>One engine</strong> — all return metrics are produced by <code>pm_analytics.performance_summary</code> (unit-tested in <code>tests/test_metrics.py</code>) executed at scale with Spark <code>applyInPandas</code> (<code>pm_analytics.spark_udfs.run_performance_engine</code>).</p>
+<hr />
+<h2 id="0-shared-foundations-used-by-many-metrics">0. Shared foundations (used by many metrics)</h2>
+<h3 id="01-bronze-landing-all-feeds">0.1 Bronze landing (all feeds)</h3>
+<ul>
+<li><strong>Raw</strong>: 27 feeds from 5 systems — fund administration, portfolio monitoring, loan servicing, market data, reference. CSV and JSON (incl. nested JSON capital accounts) delivered as quarterly drops (<code>*_2024Q3.csv</code>).</li>
+<li><strong>Bronze</strong>: <code>src/pipelines/bronze/ingest_raw.py</code> — metadata-driven Auto Loader (<code>cloudFiles</code>) streaming tables <code>bronze.&lt;feed&gt;</code>; <strong>all columns as STRING</strong>, <code>_rescued_data</code> for unparseable fields, lineage columns <code>_source_system</code>, <code>_source_file</code>, <code>_file_modified_at</code>, <code>_ingested_at</code>. Exactly-once, incremental, schema evolution by <code>addNewColumns</code>.</li>
+<li><strong>Silver conventions</strong>: ANSI-safe parsing helpers (<code>pm_analytics.lakeflow_config.parse_date / dbl / int_</code>) accept ISO and US date formats and never fail a load; expectations drop or flag bad rows; quarantine twins keep rejected rows with the failing rule names.</li>
+</ul>
+<h3 id="02-market-data-pme-credit-pricing-fx">0.2 Market data (PME, credit pricing, FX)</h3>
+<ul>
+<li><strong>Raw</strong>: <code>market_data/index_levels</code> (daily levels for 7 indices), <code>index_metadata</code>, <code>reference_rates</code> (monthly 3M base rates USD/EUR), <code>fx_rates</code> (monthly spot &amp; average EUR/GBP→USD), <code>peer_benchmarks</code> (peer universe IRR/TVPI/DPI by strategy &amp; vintage).</li>
+<li><strong>Silver</strong>:</li>
+<li><code>silver.market_index_level_daily</code> — de-duplicated, then <strong>gap-filled onto a calendar-day grid</strong> (forward fill) so any cash-flow date joins exactly; <code>is_filled</code> flags synthetic days. Expectation <code>positive_level</code> (fail).</li>
+<li><code>silver.market_reference_rate_monthly</code> — keyed by <code>(rate_code, month_end)</code>.</li>
+<li><code>silver.market_fx_rate_monthly</code> — keyed by <code>(currency, month_end)</code> and <strong>includes USD = 1</strong> so conversion is a plain join.</li>
+<li><code>silver.market_peer_benchmark</code> — typed peer universe.</li>
+<li><code>silver.dim_calendar_quarter</code> — quarter-end spine.</li>
+</ul>
+<h3 id="03-fund-lp-master-data">0.3 Fund &amp; LP master data</h3>
+<ul>
+<li><strong>Raw</strong>: <code>fund_admin/funds</code> (3 snapshots over time: terms, status, benchmark), <code>fund_admin/investors</code> (incl. PII), <code>fund_admin/commitments</code>.</li>
+<li><strong>Silver</strong>: <code>silver.dim_fund</code> and <code>silver.dim_investor</code> are <strong>SCD Type 2</strong> via <code>AUTO CDC</code> (<code>__START_AT</code>, <code>__END_AT</code>; current row = <code>__END_AT IS NULL</code>); <code>silver.fact_commitment</code> adds USD at commitment-month spot.</li>
+<li><strong>Governance</strong>: PII (<code>tax_id</code>, <code>contact_email</code>) masked in <code>consumption.investors</code> via <code>governance.mask_pii</code>; LP rows filtered by <code>governance.investor_row_visible</code>.</li>
+</ul>
+<hr />
+<h2 id="1-private-equity-fund-level-performance-applies-to-pe-and-credit-funds">1. Private equity &amp; fund-level performance (applies to PE <em>and</em> credit funds)</h2>
+<h3 id="11-paid-in-capital-distributions-nav-unfunded-pic-exposure">1.1 Paid-in capital, distributions, NAV, unfunded, PIC, exposure</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>fund_admin/fund_cash_flows</code> (<code>transaction_id, fund_id, transaction_date, notice_date, direction CALL/DISTRIBUTION, transaction_type, transaction_subtype, amount, currency</code>); <code>fund_admin/fund_nav_reports</code> (<code>net_asset_value, report_status ESTIMATE/FINAL/RESTATED, reported_at</code>); fund size from <code>funds</code>.</li>
+<li><strong>(b) Bronze/silver</strong> — <code>silver.fact_fund_cash_flow</code>: duplicates removed (exact &amp; by <code>transaction_id</code>, latest ingest wins), dates parsed from ISO or <code>MM/dd/yyyy</code>, expectations <code>amount_present, amount_positive, date_parseable, known_fund, valid_direction</code> (drop) with rejected rows in <code>silver.fact_fund_cash_flow_quarantine</code>; columns <code>contribution</code>, <code>distribution</code>, <code>net_cash_flow</code> (+ <code>_usd</code> at monthly average FX), <code>quarter_end</code>, <code>is_fee_or_expense</code>. <code>silver.fact_fund_nav</code>: <strong>AUTO CDC SCD1</strong> keyed <code>(fund_id, period_end_date)</code> sequenced by <code>(status_rank, reported_at)</code> → RESTATED beats FINAL beats ESTIMATE.</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_performance_quarterly</code> (grain: fund × as_of_date × currency_basis × benchmark):
+  <code>paid_in = Σ contributions ≤ T</code>, <code>distributed = Σ distributions ≤ T</code>, <code>nav = NAV_T</code>, <code>unfunded = max(commitment − paid_in, 0)</code>, <code>pic = paid_in / commitment</code>, <code>exposure = nav + unfunded</code>, <code>total_value = distributed + nav</code>, <code>net_gain = total_value − paid_in</code>. Code: <code>fund_metrics.multiples</code>.</li>
+<li><strong>(d) Questions</strong> — How much capital has been called / returned? How much dry powder remains (Q07)? What is our total exposure including unfunded commitments? How fast is each fund deploying (PIC by age)?</li>
+</ul>
+<h3 id="12-tvpi-dpi-rvpi-moic">1.2 TVPI, DPI, RVPI (MOIC)</h3>
+<ul>
+<li><strong>(a) Raw / (b) silver</strong> — as 1.1.</li>
+<li><strong>(c) Gold</strong> — <code>tvpi = (distributed + nav) / paid_in</code>, <code>dpi = distributed / paid_in</code>, <code>rvpi = nav / paid_in</code> in <code>gold.fund_performance_quarterly</code>. Pooled (portfolio) versions are <strong>ratios of sums</strong> in metric view <code>semantic.fund_performance_metrics</code> (<code>Pooled TVPI</code>, <code>Pooled DPI</code>, <code>Pooled RVPI</code>).</li>
+<li><strong>(d) Questions</strong> — Which funds have returned the most cash (DPI) vs paper gains (RVPI)? Is TVPI converting into DPI as funds age? What is the pooled TVPI of the buyout programme (Q01, Q07)?</li>
+</ul>
+<h3 id="13-net-irr-since-inception-as-of-each-quarter-and-realized-irr">1.3 Net IRR (since inception, as-of each quarter) and realized IRR</h3>
+<ul>
+<li><strong>(a) Raw / (b) silver</strong> — as 1.1 (dated flows + NAV).</li>
+<li><strong>(c) Gold</strong> — <code>irr</code> = XIRR of <code>{(t_i, distribution_i − contribution_i)} ∪ {(T, NAV_T)}</code> (ACT/365, Newton with bisection fallback; NaN if flows don't change sign). <code>realized_irr</code> = XIRR of cash flows only (no NAV). Code: <code>cashflows.xirr</code>, tested against the Excel reference. Column <code>irr</code> in <code>gold.fund_performance_quarterly</code>; commitment-weighted average in the metric view.</li>
+<li><strong>(d) Questions</strong> — What is each fund's net IRR today and how has it evolved (Q01)? How much of IRR is realized vs dependent on NAV? Which vintages are maturing fastest?</li>
+</ul>
+<h3 id="14-gross-irr-gross-moic-and-gross-to-net-fee-carry-drag">1.4 Gross IRR / gross MOIC and gross-to-net (fee &amp; carry drag)</h3>
+<ul>
+<li><strong>(a) Raw</strong> — deal level: <code>portfolio_monitoring/investment_transactions</code> (INITIAL / FOLLOW_ON investments, PARTIAL / FULL realisations, DIVIDEND, WRITE_OFF) and <code>valuations</code> (fair value per investment per quarter, versioned); credit: <code>loan_servicing/loan_transactions</code>, <code>loan_positions</code> (fair value + accrued interest); fund level: management fee &amp; expense calls, <code>nav_reports.accrued_carried_interest</code>, <code>cumulative_carried_interest_paid</code>, <code>carried_interest/carried_interest_payments</code>.</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_investment_transaction</code> (investments → <code>contribution</code>, proceeds → <code>distribution</code>); <code>silver.fact_valuation</code> (latest version per investment-quarter wins; <code>was_restated</code> flag); <code>silver.fact_loan_transaction</code> (classified FUNDING / INCOME / PRINCIPAL / NON_CASH — PIK capitalisation &amp; write-offs are non-cash and excluded from IRR); <code>silver.fact_loan_position</code>.</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_gross_performance_quarterly</code>: same engine on deal/loan flows + Σ fair value → <code>gross_irr</code>, <code>gross_moic</code>, <code>gross_invested</code>, <code>gross_realized</code>, <code>gross_unrealized_value</code>. <code>gold.fund_gross_to_net</code>: <code>irr_gross_net_spread = gross_irr − net_irr</code>, <code>multiple_gross_net_spread</code>, <code>cumulative_management_fees</code>, <code>cumulative_fund_expenses</code>, <code>total_carry = accrued + paid</code>, <code>fees_pct_of_commitment</code>, <code>total_cost_pct_of_paid_in</code>.</li>
+<li><strong>(d) Questions</strong> — How much return is lost to fees, expenses and carry (Q03)? Is the fee drag in line with peers (typ. 4–7 pts for buyout)? How much carry is accrued but unpaid (clawback exposure)?</li>
+</ul>
+<h3 id="15-public-market-equivalents-ks-pme-direct-alpha-ln-pme-pme-index-equivalent-irr">1.5 Public Market Equivalents — KS-PME, Direct Alpha, LN-PME, PME+, index-equivalent IRR</h3>
+<ul>
+<li><strong>(a) Raw</strong> — fund cash flows &amp; NAV (1.1) + <code>market_data/index_levels</code>; benchmark per fund from <code>funds.primary_benchmark</code> (plus a universal <code>GLOBAL_EQUITY_TR</code>).</li>
+<li><strong>(b) Silver</strong> — <code>silver.market_index_level_daily</code> (calendar-day, forward-filled) joined on flow date and as-of date (<code>spark_udfs.attach_index_levels</code>).</li>
+<li><strong>(c) Gold</strong> — in <code>gold.fund_performance_quarterly</code> (one row per benchmark), with <code>g_t = I_T / I_t</code>:</li>
+<li><code>ks_pme = (Σ D_t·g_t + NAV_T) / Σ C_t·g_t</code> (&gt; 1 = outperformed)</li>
+<li><code>direct_alpha</code> = XIRR of <code>(D_t − C_t)·g_t</code> with terminal NAV; <code>direct_alpha_continuous = ln(1 + direct_alpha)</code></li>
+<li><code>ln_pme_irr</code> = XIRR of fund flows with terminal value <code>ln_pme_nav = Σ (C_t − D_t)·g_t</code> (Long-Nickels)</li>
+<li><code>pme_plus_irr</code> = XIRR of <code>(λ·D_t − C_t)</code> with terminal NAV, <code>λ = (Σ C_t g_t − NAV)/Σ D_t g_t</code> (Rouvinez PME+)</li>
+<li><code>index_irr_equivalent</code> = IRR of investing only the contributions in the index; <code>irr_excess_vs_ln_pme = irr − ln_pme_irr</code>
+  Code: <code>pme.compute_pme</code> (unit-tested: KS-PME = 1 and alpha = 0 when the fund tracks the index).</li>
+<li><strong>(d) Questions</strong> — Did we beat public markets (Q01)? Is the conclusion robust across benchmarks and PME methods (Q02)? How much annualised alpha did each strategy generate? Which LPs' programmes beat a global equity alternative (Q14)?</li>
+</ul>
+<h3 id="16-peer-quartile-ranking">1.6 Peer quartile ranking</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>market_data/peer_benchmarks</code> (peer net IRR, TVPI, DPI by <code>sub_strategy</code>, <code>vintage_year</code>, <code>as_of_date</code>).</li>
+<li><strong>(b) Silver</strong> — <code>silver.market_peer_benchmark</code> (typed, <code>valid_tvpi</code> expectation).</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_peer_ranking</code>: join fund (LOCAL, primary benchmark) to peers on (sub-strategy, vintage, as-of); <code>peer_irr_{lower_quartile, median, upper_quartile}</code> via <code>percentile_approx</code>; <code>irr_percentile = % of peers below the fund</code>; <code>irr_quartile = 1 if ≥75, 2 if ≥50, 3 if ≥25, else 4</code> (same for TVPI, DPI); <code>irr_vs_median</code>.</li>
+<li><strong>(d) Questions</strong> — Which funds are top quartile (Q04)? Has a fund moved between quartiles over time? Is a strong IRR masking a weak DPI vs peers?</li>
+</ul>
+<h3 id="17-j-curve-break-even-capital-duration">1.7 J-curve, break-even, capital duration</h3>
+<ul>
+<li><strong>(a) Raw / (b) silver</strong> — fund cash flows (1.1).</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_performance_quarterly</code>: <code>trough_net_cash_flow</code> (minimum cumulative net cash flow), <code>trough_date</code>, <code>breakeven_date</code> (first date cumulative net cash flow ≥ 0 after the trough), <code>years_to_breakeven</code>, <code>capital_duration_years</code> (distribution-weighted minus contribution-weighted time, unrealised capital assumed held to T). <code>gold.fund_cash_flow_jcurve</code>: cumulative contributions / distributions / net cash flow as % of commitment by <code>fund_age_quarters</code>. Code: <code>fund_metrics.j_curve</code>, <code>capital_weighted_duration</code>.</li>
+<li><strong>(d) Questions</strong> — How deep and long was each J-curve (Q05)? Do newer funds return capital faster than older ones at the same age? What is the effective duration of the programme for liquidity planning?</li>
+</ul>
+<h3 id="18-nav-bridge-roll-forward-and-quarterly-modified-dietz-return">1.8 NAV bridge (roll-forward) and quarterly Modified Dietz return</h3>
+<ul>
+<li><strong>(a) Raw</strong> — NAV reports (<code>net_asset_value</code>, <code>gross_asset_value</code>, <code>cash_and_equivalents</code>, <code>accrued_carried_interest</code>, <code>cumulative_carried_interest_paid</code>), fund cash flows, deal/loan transactions.</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_fund_nav</code>, <code>silver.fact_fund_cash_flow</code>, <code>silver.fact_investment_transaction</code>, <code>silver.fact_loan_transaction</code>.</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_nav_bridge_quarterly</code>: <code>begin_nav + contributions − distributions + gross_value_change + fees_and_expenses + carried_interest_change + other = end_nav</code> where <code>gross_value_change = Δ(investments at value, i.e. GAV ex cash) − gross investments + gross proceeds</code>, <code>fees_and_expenses = −(mgmt fees + expenses)</code>, <code>carried_interest_change = −(Δ accrued carry + carry paid)</code>, <code>other</code> = reconciling residual (timing; <code>other_pct_of_begin_nav</code> is monitored in the DQ scorecard). <code>quarterly_net_return_modified_dietz = net_value_change / (begin_nav + ½·(contrib − dist))</code>.</li>
+<li><strong>(d) Questions</strong> — What drove NAV this quarter (Q06)? How much of the change is investment performance vs fees vs carry? Are there unexplained movements (control)?</li>
+</ul>
+<h3 id="19-firm-aum-and-dry-powder">1.9 Firm AUM and dry powder</h3>
+<ul>
+<li><strong>(a)/(b)</strong> — as 1.1 (USD basis).</li>
+<li><strong>(c) Gold</strong> — <code>gold.firm_aum_quarterly</code> by <code>as_of_date × strategy × sub_strategy</code>: <code>nav_usd</code>, <code>dry_powder_usd = Σ unfunded</code>, <code>aum_usd = Σ (nav + unfunded)</code>, <code>commitments_usd</code>, <code>paid_in_usd</code>, <code>distributed_usd</code>, <code>fund_count</code>.</li>
+<li><strong>(d) Questions</strong> — How has AUM grown by strategy (Q07)? How much capital is available to deploy?</li>
+</ul>
+<h3 id="110-cash-flow-forecasting-takahashi-alexander-ml">1.10 Cash-flow forecasting (Takahashi-Alexander) — ML</h3>
+<ul>
+<li><strong>(a) Raw</strong> — fund cash flows, NAV, fund size and strategy.</li>
+<li><strong>(b) Silver/Gold inputs</strong> — <code>gold.fund_cash_flow_jcurve</code> + <code>silver.fact_fund_nav</code> → calibration panel (cumulative contributions, distributions, NAV as % of commitment by fund age; <code>pm_analytics.ml.ta_history_from_jcurve</code>).</li>
+<li><strong>(c) Gold</strong> — <code>notebooks/30_ml_cashflow_forecasting.py</code>: per sub-strategy grid-search calibration of <code>(rate of contribution by year, bow B, growth G, life L)</code>; model <code>C_t = RC_t·(Commitment − PI_{t−1})</code>, <code>D_t = RD_t·NAV_{t−1}(1+G)</code>, <code>RD_t = (age/L)^B</code>; logged to MLflow, registered as UC model <code>ml.ta_cash_flow_model@champion</code>. Outputs <code>gold.fund_cash_flow_forecast</code> (12 quarters of <code>contribution, distribution, nav, unfunded</code> per active fund) and <code>gold.lp_cash_flow_forecast</code> (allocated to LPs, USD).</li>
+<li><strong>(d) Questions</strong> — How much will be called and distributed over the next 3 years? Which LPs face the largest net outflows? How much new commitment can we make without over-committing?</li>
+</ul>
+<hr />
+<h2 id="2-deal-portfolio-company-analytics-private-equity">2. Deal &amp; portfolio company analytics (private equity)</h2>
+<h3 id="21-deal-gross-moic-gross-irr-holding-period-realisation-status">2.1 Deal gross MOIC, gross IRR, holding period, realisation status</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>portfolio_monitoring/investments</code> (entry date, ownership, entry EV / equity / net debt / revenue / EBITDA / multiple), <code>investment_transactions</code>, <code>valuations</code>, <code>companies</code>.</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_investment</code>, <code>silver.fact_investment_transaction</code>, <code>silver.fact_valuation</code> (latest version), <code>silver.dim_company</code> (sector, region, country names).</li>
+<li><strong>(c) Gold</strong> — <code>gold.investment_performance_quarterly</code> (engine per investment × quarter: <code>invested_capital</code>, <code>realized_proceeds</code>, <code>unrealized_value</code>, <code>gross_moic</code>, <code>gross_irr</code>, PME vs fund benchmark). <code>gold.investment_performance_current</code>: latest snapshot + <code>realization_status</code> (UNREALIZED / PARTIALLY_REALIZED / REALIZED / WRITTEN_OFF), <code>holding_period_years</code>, <code>value_gain</code>, <code>is_loss</code>, <code>moic_bucket</code>, <code>had_follow_on</code>.</li>
+<li><strong>(d) Questions</strong> — Which deals created the most value (Q08)? What is the MOIC distribution of realised vs unrealised deals? How long do we hold winners vs losers?</li>
+</ul>
+<h3 id="22-value-creation-bridge">2.2 Value-creation bridge</h3>
+<ul>
+<li><strong>(a) Raw</strong> — entry operating metrics (<code>investments.entry_*</code>), latest/exit <code>valuations</code> (<code>ownership_pct</code>, <code>valuation_multiple</code>, <code>net_debt</code>), <code>company_financials</code> (<code>revenue_ltm</code>, <code>ebitda_ltm</code>).</li>
+<li><strong>(b) Silver</strong> — <code>fact_company_financials</code> (units-error auto-correction: values ≥100× a neighbouring quarter are divided by 1,000 and flagged <code>dq_units_error_corrected</code>), <code>fact_valuation</code>.</li>
+<li><strong>(c) Gold</strong> — <code>investment_performance_current.vc_*</code> via <code>value_creation.value_creation_bridge</code> (exact decomposition, ownership-weighted): <code>vc_revenue_growth = w·(R1−R0)·m0·x0</code>, <code>vc_margin_expansion = w·R1·(m1−m0)·x0</code>, <code>vc_multiple_expansion = w·EBITDA1·(x1−x0)</code>, <code>vc_deleveraging = w·(ND0−ND1)</code>, <code>vc_other = actual gain − explained</code> (fees, dividends, dilution, marking). Revenue-valued (venture) deals use EV/Revenue and no margin term. Aggregated per fund in <code>gold.fund_portfolio_risk</code>.</li>
+<li><strong>(d) Questions</strong> — Is value creation operational or financial engineering (Q09)? Which sectors rely most on multiple expansion (risk if multiples compress)?</li>
+</ul>
+<h3 id="23-portfolio-company-operating-kpis">2.3 Portfolio company operating KPIs</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>company_financials</code> (LTM revenue, EBITDA, net debt, cash, capex, employees), <code>valuations</code> (EV, multiple).</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_company_financials</code> (+ USD), <code>ebitda_reported</code> expectation (warn).</li>
+<li><strong>(c) Gold</strong> — <code>gold.portfolio_company_kpis_quarterly</code>: <code>revenue_growth_yoy</code> (vs 4 quarters prior), <code>ebitda_growth_yoy</code>, <code>ebitda_margin</code>, <code>ebitda_margin_change_yoy_bps</code>, <code>net_leverage = net_debt/EBITDA</code>, <code>capex_intensity</code>, <code>rule_of_40 = (growth + margin)·100</code>, <code>revenue_per_employee</code>, <code>ev_to_ebitda</code>, <code>ev_to_revenue</code>, <code>revenue_cagr_since_entry</code>, <code>ebitda_cagr_since_entry</code>, <code>multiple_change_since_entry</code>, <code>is_held</code>.</li>
+<li><strong>(d) Questions</strong> — Which held companies are deteriorating (Q12)? Which companies pass the rule of 40? How do marks (EV/EBITDA) compare with operating momentum?</li>
+</ul>
+<h3 id="24-loss-ratio-batting-average-dispersion-concentration">2.4 Loss ratio, batting average, dispersion, concentration</h3>
+<ul>
+<li><strong>(a)/(b)</strong> — as 2.1.</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_portfolio_risk</code>: <code>loss_ratio = Σ(cost − value | value &lt; cost) / Σ cost</code>, <code>impaired_capital_share</code>, <code>batting_average = share of deals with value ≥ cost</code>, <code>home_run_rate = share with MOIC ≥ 3x</code>, <code>write_off_count</code>, <code>median_deal_moic</code>, <code>p90_deal_moic</code>, <code>deal_moic_stddev</code>, <code>avg_holding_period_years</code>, <code>top5_nav_concentration</code>, <code>nav_hhi = Σ w_i²</code>. Metric view <code>semantic.deal_performance_metrics</code> re-aggregates by sector / region / entry year.</li>
+<li><strong>(d) Questions</strong> — Which sectors have the worst loss ratios (Q10)? How concentrated is each fund's remaining NAV (Q11)? Is performance driven by a few outliers?</li>
+</ul>
+<h3 id="25-exposure-fund-and-look-through-exposure-lp">2.5 Exposure (fund) and look-through exposure (LP)</h3>
+<ul>
+<li><strong>(a) Raw</strong> — valuations + companies (PE), loan positions + facilities + borrowers (credit), commitments.</li>
+<li><strong>(b) Silver</strong> — <code>fact_valuation</code>, <code>dim_company</code>, <code>fact_loan_position</code>, <code>dim_loan_facility</code>, <code>dim_borrower</code>, <code>fact_commitment</code>.</li>
+<li><strong>(c) Gold</strong> — <code>gold.fund_exposure_quarterly</code> (long format: <code>dimension ∈ {SECTOR, REGION, COUNTRY, INSTRUMENT_OR_METHOD}</code>, <code>fair_value_usd</code>, <code>weight</code>). <code>gold.lp_look_through_exposure</code>: <code>Σ fund exposure × (LP commitment / fund size)</code>.</li>
+<li><strong>(d) Questions</strong> — What is the firm's sector/region exposure (Q13)? What is a given LP's true underlying exposure (Q16)?</li>
+</ul>
+<h3 id="26-ai-derived-company-signals-genai">2.6 AI-derived company signals (GenAI)</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>portfolio_monitoring/board_commentary</code> (free-text board updates, JSON).</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_board_commentary</code>.</li>
+<li><strong>(c) Gold</strong> — <code>notebooks/40_ai_enrichment.py</code> → <code>gold.company_commentary_insights</code>: <code>ai_analyze_sentiment</code>, <code>ai_classify(on_track/watch/at_risk)</code>, <code>ai_summarize</code>, <code>ai_extract(risks, management_changes, liquidity_or_covenant_concerns, growth_drivers)</code>; <code>gold.fund_quarterly_commentary</code> (LLM-drafted LP letter paragraphs via <code>ai_query</code>, status DRAFT). Optional Vector Search index for semantic search.</li>
+<li><strong>(d) Questions</strong> — Which companies' board narratives signal risk before KPIs do? Which companies mention covenant or liquidity concerns? Draft this quarter's LP letter commentary.</li>
+</ul>
+<hr />
+<h2 id="3-limited-partner-investor-analytics">3. Limited partner (investor) analytics</h2>
+<h3 id="31-lp-net-performance-per-fund">3.1 LP net performance per fund</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>fund_admin/investor_cash_flows</code> (per-LP notices referencing fund transactions), <code>capital_account_statements</code> (nested JSON: beginning/ending balance, contributions split, distributions, income &amp; gains, commitment, unfunded), <code>commitments</code>.</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_investor_cash_flow</code> (de-duplicated, + USD), <code>silver.fact_capital_account</code> (flattened JSON; <code>balance_rolls_forward</code> expectation), control <code>silver.dq_investor_allocation_reconciliation</code> (Σ LP notices vs fund transaction, <code>is_break</code> if &gt; 1.00).</li>
+<li><strong>(c) Gold</strong> — <code>gold.lp_fund_performance_quarterly</code> (engine on LP notices + capital account ending balance; all of 1.1–1.5 at LP × fund × quarter). Row-secured in <code>consumption.lp_fund_performance</code>; shared to LPs through Delta Sharing (<code>consumption.shared_lp_fund_performance</code> filtered by <code>current_recipient('investor_id')</code>).</li>
+<li><strong>(d) Questions</strong> — What is my (the LP's) IRR / TVPI in each fund? Do LP-level returns differ from fund-level (fee discounts, timing)? Do all LP allocations reconcile to the fund ledger?</li>
+</ul>
+<h3 id="32-pooled-lp-programme-performance">3.2 Pooled LP programme performance</h3>
+<ul>
+<li><strong>(a)/(b)</strong> — as 3.1, converted to USD.</li>
+<li><strong>(c) Gold</strong> — <code>gold.lp_portfolio_performance_quarterly</code>: engine on the union of all the LP's USD flows with Σ USD NAV, <code>portfolio_scope ∈ {ALL, PRIVATE_EQUITY, PRIVATE_CREDIT}</code>, benchmark GLOBAL_EQUITY_TR.</li>
+<li><strong>(d) Questions</strong> — Which LPs have the best programmes (Q14)? Did the LP's private markets allocation beat global equities?</li>
+</ul>
+<h3 id="33-lp-liquidity">3.3 LP liquidity</h3>
+<ul>
+<li><strong>(a)/(b)</strong> — LP notices + capital accounts.</li>
+<li><strong>(c) Gold</strong> — <code>gold.lp_liquidity_quarterly</code>: quarterly &amp; LTM <code>calls_usd</code>, <code>distributions_usd</code>, <code>net_cash_flow_usd</code>, <code>distribution_to_call_ratio_ltm</code>, <code>nav_usd</code>, <code>unfunded_usd</code>, <code>total_exposure_usd</code>, <code>unfunded_to_nav_ratio</code>; forward view in <code>gold.lp_cash_flow_forecast</code> (1.10).</li>
+<li><strong>(d) Questions</strong> — Which LPs face the largest future calls relative to NAV (Q15)? Is the programme self-funding (distributions ≥ calls)?</li>
+</ul>
+<hr />
+<h2 id="4-private-credit-analytics">4. Private credit analytics</h2>
+<h3 id="41-coupon-build-up-and-all-in-yield">4.1 Coupon build-up and all-in yield</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_servicing/loan_facilities</code> (<code>rate_type, reference_rate, spread_bps, floor_bps, fixed_coupon, pik_rate, oid_price, upfront_fee_pct</code>), <code>market_data/reference_rates</code>.</li>
+<li><strong>(b) Silver</strong> — <code>silver.dim_loan_facility</code> (typed; <code>maturity_after_origination</code>, <code>valid_commitment</code> expectations), <code>silver.market_reference_rate_monthly</code>.</li>
+<li><strong>(c) Gold</strong> — <code>gold.loan_metrics_quarterly</code>: <code>effective_base_rate = max(base_rate, floor)</code>, <code>floor_in_the_money</code>, <code>cash_coupon = effective_base_rate + spread</code> (or fixed), <code>pik_coupon</code>, <code>total_coupon</code>, <code>pik_share_of_coupon</code>, <code>all_in_yield_at_par = total_coupon + (OID discount + upfront fee)/3</code> (3-year convention), <code>current_yield = total_coupon / price</code>. Portfolio: <code>wa_cash_coupon</code>, <code>wa_total_coupon</code>, <code>wa_all_in_yield_at_par</code>, <code>wa_spread_bps</code>, <code>pct_floors_in_the_money</code>, <code>pik_income_share</code> in <code>gold.credit_portfolio_quarterly</code>.</li>
+<li><strong>(d) Questions</strong> — What yield are we earning and how much is PIK (Q17)? How exposed are coupons to falling base rates / floors (Q25)?</li>
+</ul>
+<h3 id="42-yield-to-maturity-yield-to-worst-yield-to-3-year-spread-to-maturity">4.2 Yield to maturity, yield to worst, yield-to-3-year, spread to maturity</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_positions.fair_value_price</code>, facility maturity, amortisation, <code>call_protection</code> ("102/101").</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_loan_position</code> (price-range expectation), <code>dim_loan_facility</code>.</li>
+<li><strong>(c) Gold</strong> — <code>loan_metrics_quarterly.ytm</code> (solve price = PV of quarterly coupons + amortisation + bullet), <code>ytw</code> (min of YTM and yield to each call date at its call price; freely prepayable loans assume par call next quarter), <code>yield_to_3yr</code>, <code>spread_to_maturity_bps = ytm − base_rate</code>. Code: <code>credit.yield_from_price</code>, <code>yield_to_worst</code>, <code>credit_yield_frame</code> via <code>mapInPandas</code>. FV-weighted <code>wa_ytm</code>, <code>wa_ytw</code>, <code>wa_yield_to_3yr</code> in <code>credit_portfolio_quarterly</code>.</li>
+<li><strong>(d) Questions</strong> — What is the market-implied yield of the book vs its contractual yield (Q17)? Where is call risk compressing yields (YTW &lt; YTM)?</li>
+</ul>
+<h3 id="43-duration-and-weighted-average-life">4.3 Duration and weighted-average life</h3>
+<ul>
+<li><strong>(c) Gold</strong> — <code>macaulay_duration</code>, <code>modified_duration</code> (spread duration for floaters), <code>wal_years</code>, <code>years_to_maturity</code>, <code>years_since_origination</code>; <code>wa_spread_duration</code>, <code>wa_wal_years</code>, <code>wa_remaining_life_years</code> at portfolio level. Code: <code>credit.durations</code>.</li>
+<li><strong>(d) Questions</strong> — How sensitive is the book's value to spread widening (Q25)? When will capital come back (WAL)?</li>
+</ul>
+<h3 id="44-borrower-credit-statistics-leverage-coverage-ltv">4.4 Borrower credit statistics: leverage, coverage, LTV</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_servicing/borrower_financials</code> (LTM revenue, EBITDA, total &amp; senior debt, cash, interest expense, capex, EV estimate).</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_borrower_financials</code>: <code>net_debt</code>, <code>net_leverage = net_debt/EBITDA</code>, <code>senior_leverage</code>, <code>interest_coverage = EBITDA/interest</code>, <code>fixed_charge_coverage = (EBITDA − capex)/interest</code>, <code>loan_to_value = total debt / EV</code> (<code>ebitda_positive</code> expectation, warn).</li>
+<li><strong>(c) Gold</strong> — carried onto each loan in <code>loan_metrics_quarterly</code> (+ <code>leverage_change_vs_entry</code>); par-weighted <code>wa_net_leverage</code>, <code>wa_senior_leverage</code>, <code>wa_interest_coverage</code>, <code>wa_fixed_charge_coverage</code>, <code>wa_ltv</code> in <code>credit_portfolio_quarterly</code> and metric view <code>semantic.credit_portfolio_metrics</code>.</li>
+<li><strong>(d) Questions</strong> — How levered is the book and how has interest coverage moved through the rate cycle (Q17, Q18)? Which borrowers have levered up since close?</li>
+</ul>
+<h3 id="45-covenant-headroom-breaches-and-waivers">4.5 Covenant headroom, breaches and waivers</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_servicing/covenant_tests</code> (<code>covenant_type, threshold, actual_value, direction, test_result, waiver_granted</code>), facility covenant levels.</li>
+<li><strong>(b) Silver</strong> — <code>silver.fact_covenant_test</code>: <code>headroom_pct = (threshold − actual)/threshold</code> for MAX covenants, <code>(actual − threshold)/threshold</code> for MIN; <code>is_breach</code>.</li>
+<li><strong>(c) Gold</strong> — <code>gold.covenant_monitoring</code> (latest per loan &amp; covenant): <code>headroom_pct</code>, <code>headroom_change</code>, <code>breaches_last_4</code>, <code>waivers_last_4</code>, <code>early_warning</code> (headroom &lt; 10% and not breached), <code>deteriorating</code> (headroom −5 pts q/q). Loan level <code>min_covenant_headroom</code>, <code>covenant_breach_flag</code>; portfolio <code>pct_in_covenant_breach</code>, <code>pct_covenant_lite</code>.</li>
+<li><strong>(d) Questions</strong> — Who is closest to breaching and getting worse (Q19)? How often do we waive breaches?</li>
+</ul>
+<h3 id="46-internal-ratings-downgrades-and-migration-matrix">4.6 Internal ratings, downgrades and migration matrix</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_positions.internal_risk_rating</code>, <code>loan_status</code>.</li>
+<li><strong>(b) Silver</strong> — <code>fact_loan_position</code> (<code>rating_present_when_open</code> expectation; nullable-int parsing handles "3.0").</li>
+<li><strong>(c) Gold</strong> — loan level <code>prev_rating</code>, <code>rating_4q_ago</code>, <code>rating_change_qoq</code>, <code>is_downgrade</code>; portfolio <code>wa_risk_rating</code>, <code>pct_rated_4_or_5</code>, <code>pct_downgraded_qoq</code>; <code>gold.credit_rating_migration</code> — 1-year transition matrix from each year-end rating to the state 4 quarters later (1–5, DEFAULT, REPAID): <code>loan_count</code>, <code>par</code>, <code>transition_probability</code>, by year and pooled.</li>
+<li><strong>(d) Questions</strong> — How stable are ratings and how predictive is a rating of default (Q22)?</li>
+</ul>
+<h3 id="47-pd-lgd-ead-and-expected-loss-rule-based-and-ml">4.7 PD, LGD, EAD and expected loss (rule-based and ML)</h3>
+<ul>
+<li><strong>(a) Raw</strong> — ratings, status, principal, unfunded commitments, seniority.</li>
+<li><strong>(b) Silver</strong> — <code>fact_loan_position</code>, <code>dim_loan_facility</code>.</li>
+<li><strong>(c) Gold</strong> — rule-based in <code>loan_metrics_quarterly</code>: <code>pd_1y</code> (rating table <code>credit.RATING_PD</code>; 100% once non-accrual), <code>lgd</code> (by seniority, <code>credit.SENIORITY_LGD</code>), <code>ead = principal + 50%·undrawn</code>, <code>expected_loss_1y = PD·LGD·EAD</code>, <code>expected_loss_pct</code>; portfolio <code>expected_loss_1y</code>, <code>expected_loss_rate</code>. ML (<code>notebooks/31_ml_credit_default_model.py</code>): gradient-boosted P(non-accrual within 4 quarters) on leverage, coverage, LTV, headroom, rating momentum, pricing, seniority, sector; out-of-time validation (AUC ≈ 0.88 on the synthetic data); UC model <code>ml.loan_default_pd_model@champion</code>; scores in <code>gold.loan_pd_predictions</code> (<code>model_pd_4q</code>, <code>model_expected_loss</code>, realised label) monitored by Lakehouse Monitoring.</li>
+<li><strong>(d) Questions</strong> — Where is expected loss concentrated (Q23)? Does the ML model flag loans the rating system misses? Is realised default experience consistent with modelled PD?</li>
+</ul>
+<h3 id="48-non-accrual-watchlist-default-loss-recovery-and-prepayment-rates">4.8 Non-accrual, watchlist, default, loss, recovery and prepayment rates</h3>
+<ul>
+<li><strong>(a) Raw</strong> — <code>loan_positions</code> (status, non-accrual flag, days past due), <code>loan_transactions</code> (RECOVERY, WRITE_OFF, PREPAYMENT).</li>
+<li><strong>(b) Silver</strong> — <code>fact_loan_position</code> (<code>lifecycle_bucket</code>), <code>fact_loan_transaction</code>.</li>
+<li><strong>(c) Gold</strong> — <code>credit_portfolio_quarterly</code>: <code>non_accrual_rate_cost</code>, <code>non_accrual_rate_fv</code>, <code>watchlist_rate</code>, <code>defaulted_par_in_quarter</code>, <code>default_rate_ltm = Σ 4q defaulted par / avg par</code>, <code>net_loss_rate_ltm</code>, <code>prepayment_rate_ltm</code>, <code>realized_losses_in_quarter</code>, <code>recoveries_in_quarter</code>. <code>gold.credit_default_events</code> (one row per default): <code>par_at_default</code>, <code>recovery_amount</code>, <code>write_off_amount</code>, <code>recovery_rate</code>, <code>realized_lgd</code>, <code>months_to_resolution</code>, <code>leverage_at_default</code>, <code>icr_at_default</code>.</li>
+<li><strong>(d) Questions</strong> — How did non-accruals and defaults trend through COVID and the 2022–23 rate shock (Q18)? What do recoveries look like by seniority vs our LGD assumptions (Q20)?</li>
+</ul>
+<h3 id="49-vintage-loss-curves">4.9 Vintage loss curves</h3>
+<ul>
+<li><strong>(c) Gold</strong> — <code>gold.credit_vintage_loss_curve</code> by <code>sub_strategy × origination_vintage × quarters_since_origination</code>: <code>cumulative_default_rate</code>, <code>cumulative_net_loss_rate</code> (as % of originated commitment), <code>cumulative_defaults</code>, truncated at each vintage's observed age.</li>
+<li><strong>(d) Questions</strong> — Are recent vintages defaulting faster than older ones at the same age (Q21)?</li>
+</ul>
+<h3 id="410-portfolio-composition-and-concentration">4.10 Portfolio composition and concentration</h3>
+<ul>
+<li><strong>(c) Gold</strong> — <code>credit_portfolio_quarterly</code>: <code>pct_first_lien</code>, <code>pct_floating_rate</code>, <code>pct_covenant_lite</code>, <code>pct_sponsor_backed</code>, <code>pct_par_with_pik</code>, <code>top10_obligor_concentration</code>, <code>obligor_hhi</code>, <code>sector_hhi</code>, <code>largest_sector_weight</code>, <code>open_loan_count</code>, <code>borrower_count</code>, <code>unrealized_gain_loss</code>.</li>
+<li><strong>(d) Questions</strong> — How diversified is each credit fund and how much is first-lien, sponsor-backed and covenant-protected?</li>
+</ul>
+<h3 id="411-income-vs-capital-return-attribution">4.11 Income vs capital return attribution</h3>
+<ul>
+<li><strong>(a) Raw</strong> — loan transactions &amp; positions.</li>
+<li><strong>(c) Gold</strong> — <code>gold.credit_return_attribution_quarterly</code>: Modified Dietz on beginning fair value — <code>income_return = income / avg capital</code>, <code>capital_return = (ΔFV − fundings + principal returned)/avg capital</code>, <code>total_gross_return</code>, and geometric LTM versions.</li>
+<li><strong>(d) Questions</strong> — How much of credit returns came from coupons vs mark-to-market (Q24)?</li>
+</ul>
+<h3 id="412-loan-level-irr-moic">4.12 Loan-level IRR / MOIC</h3>
+<ul>
+<li><strong>(c) Gold</strong> — <code>gold.loan_performance_quarterly</code> (engine on loan cash flows + FV + accrued): <code>loan_irr</code>, <code>moic</code>, <code>funded_amount</code>, <code>cash_received</code>, <code>ks_pme</code>, <code>direct_alpha</code> vs the fund benchmark (leveraged loan / HY index).</li>
+<li><strong>(d) Questions</strong> — Which loans delivered the best risk-adjusted returns, and did the fund beat the leveraged loan index?</li>
+</ul>
+<hr />
+<h2 id="5-data-quality-reporting-controls-metrics-about-the-data">5. Data quality &amp; reporting controls (metrics about the data)</h2>
+<ul>
+<li><strong>(a) Raw</strong> — all feeds; injected defects documented in <code>data/raw/_manifest/data_quality_defects.json</code> (duplicates, null amounts, US date formats, orphan fund ids, units errors, sign errors, restated valuations, NAV estimates &amp; restatements, missing index days).</li>
+<li><strong>(b) Silver</strong> — expectations (drop / warn / fail), quarantine table, auto-corrections with flags, reconciliation control, NAV report history.</li>
+<li><strong>(c) Gold</strong> — <code>gold.nav_restatement_analysis</code> (<code>estimate_vs_final_pct</code>, <code>restatement_pct</code>, <code>days_to_final</code>), <code>gold.dq_expectation_results</code> (from the pipeline event log), <code>gold.dq_scorecard</code> (PASS/FAIL per control per run), Lakehouse Monitoring profiles on <code>credit_portfolio_quarterly</code> and <code>loan_pd_predictions</code>.</li>
+<li><strong>(d) Questions</strong> — How reliable are preliminary NAV estimates (Q26)? Did any control fail this quarter? Which source system produces the most quarantined records?</li>
+</ul>
+<hr />
+<h3 id="where-each-metric-surfaces">Where each metric surfaces</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Experience</th>
+<th>Reads</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI/BI dashboard (<code>src/dashboards/…lvdash.json</code>)</td>
+<td><code>consumption.*</code></td>
+<td>UC permissions</td>
+</tr>
+<tr>
+<td>Genie space (<code>notebooks/70_genie_space.py</code>)</td>
+<td><code>consumption.*</code>, <code>semantic.*</code> metric views</td>
+<td>row filters &amp; masks apply</td>
+</tr>
+<tr>
+<td>Databricks Apps (<code>src/apps/pm_platform</code>: LP portal + GP workbench)</td>
+<td><code>consumption.*</code> with on-behalf-of-user auth</td>
+<td>per-viewer row filters</td>
+</tr>
+<tr>
+<td>Delta Sharing to LPs (<code>notebooks/60_delta_sharing.py</code>)</td>
+<td><code>consumption.shared_lp_*</code></td>
+<td><code>current_recipient('investor_id')</code></td>
+</tr>
+<tr>
+<td>SQL / notebooks / BI tools</td>
+<td><code>semantic.*</code> with <code>MEASURE()</code></td>
+<td>UC permissions</td>
+</tr>
+</tbody>
+</table></div>

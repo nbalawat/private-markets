@@ -1,0 +1,2 @@
+financing_id,fund_id,facility_type,lender_name,currency,commitment_amount,spread_bps,reference_rate,origination_date,maturity_date,advance_rate,max_ltv
+FF-GB01-SL,GB01,SUBSCRIPTION_LINE,Quarry Hill Bank (fictional),USD,20000000.0,175.0,USD_TERM_SOFR_3M,2021-03-31,2024-03-31,0.85,

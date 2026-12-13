@@ -1,0 +1,42 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-011-T005,INV-F003-011,F003,2026-03-09,DIVIDEND,10831678.17,USD,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F004-006-T002,INV-F004-006,F004,2026-02-25,DIVIDEND,101022136.07,USD,Dividend recapitalisation (re-levered to 5.1x EBITDA)
+INV-F005-006-T002,INV-F005-006,F005,2026-02-25,DIVIDEND,16124515.82,EUR,Dividend recapitalisation (re-levered to 5.1x EBITDA)
+INV-F007-004-T002,INV-F007-004,F007,2026-02-25,DIVIDEND,24420411.3,USD,Dividend recapitalisation (re-levered to 5.1x EBITDA)
+INV-F004-008-T002,INV-F004-008,F004,2026-03-30,FULL_REALIZATION,181667587.78,USD,Sale to strategic acquirer Brookvale Systems
+INV-F005-008-T002,INV-F005-008,F005,2026-03-30,FULL_REALIZATION,28843425.29,EUR,Sale to strategic acquirer Brookvale Systems
+INV-F004-014-T003,INV-F004-014,F004,2026-01-19,FULL_REALIZATION,318047962.17,USD,Sale to strategic acquirer Oskarsen Group
+INV-F005-014-T003,INV-F005-014,F005,2026-01-19,FULL_REALIZATION,51856053.19,EUR,Sale to strategic acquirer Oskarsen Group
+INV-F007-007-T003,INV-F007-007,F007,2026-01-19,FULL_REALIZATION,76882773.92,USD,Sale to strategic acquirer Oskarsen Group
+INV-F004-015-T002,INV-F004-015,F004,2026-02-26,DIVIDEND,3415645.33,USD,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F005-015-T002,INV-F005-015,F005,2026-02-26,DIVIDEND,545183.75,EUR,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F006-002-T001,INV-F006-002,F006,2026-03-17,INITIAL_INVESTMENT,328868507.36,USD,Initial investment (control buyout)
+INV-F006-006-T004,INV-F006-006,F006,2026-01-16,FOLLOW_ON_INVESTMENT,10464550.23,USD,Add-on acquisition of Pioneermont Environmental at 9.9x EBITDA
+INV-F011-014-T003,INV-F011-014,F011,2026-03-16,FULL_REALIZATION,60369403.37,USD,Sale to strategic acquirer Kelmscott Brands
+INV-F013-012-T003,INV-F013-012,F013,2026-02-02,FULL_REALIZATION,25830202.46,USD,Sale to strategic acquirer Brookvale Systems
+INV-F013-018-T003,INV-F013-018,F013,2026-03-06,PARTIAL_REALIZATION,5038825.51,USD,IPO: secondary shares sold at listing
+INV-F014-010-T002,INV-F014-010,F014,2026-01-16,FOLLOW_ON_INVESTMENT,9712548.63,USD,"Series C (pre-money 160m, pro-rata plus)"
+INV-F014-019-T002,INV-F014-019,F014,2026-03-10,WRITE_OFF,656588.03,USD,Written off: company wound down after failing to raise
+INV-F016-001-T002,INV-F016-001,F016,2026-02-26,FULL_REALIZATION,124406554.81,EUR,Sale to strategic acquirer Meridale Group
+INV-F017-004-T003,INV-F017-004,F017,2026-01-21,FOLLOW_ON_INVESTMENT,8836402.81,EUR,Add-on acquisition of Talonpoint Veterinary Group at 8.3x EBITDA
+INV-F018-008-T021,INV-F018-008,F018,2026-01-29,FULL_REALIZATION,23178552.79,USD,Tail-end interest sold in the secondary market
+INV-F018-008-T022,INV-F018-008,F018,2026-02-27,PARTIAL_REALIZATION,857443.54,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-014-T021,INV-F018-014,F018,2026-02-04,PARTIAL_REALIZATION,1914535.0,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F019-001-T007,INV-F019-001,F019,2026-03-04,PARTIAL_REALIZATION,2614830.6,USD,Distribution from Halverson Gate Capital Fund IX (underlying realisations)
+INV-F019-004-T015,INV-F019-004,F019,2026-03-06,PARTIAL_REALIZATION,3392075.96,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T009,INV-F019-005,F019,2026-03-10,PARTIAL_REALIZATION,1751395.49,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T012,INV-F019-006,F019,2026-03-17,PARTIAL_REALIZATION,739522.58,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-007-T002,INV-F019-007,F019,2026-03-04,PARTIAL_REALIZATION,3043467.94,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F019-008-T006,INV-F019-008,F019,2026-02-16,PARTIAL_REALIZATION,3002911.72,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-009-T006,INV-F019-009,F019,2026-03-19,PARTIAL_REALIZATION,7579518.94,USD,Distribution from Whitlock Square Capital Fund VII (underlying realisations)
+INV-F019-010-T013,INV-F019-010,F019,2026-01-29,PARTIAL_REALIZATION,5557782.4,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-010-T014,INV-F019-010,F019,2026-02-09,FULL_REALIZATION,133155463.41,USD,Tail-end interest sold in the secondary market
+INV-F019-011-T006,INV-F019-011,F019,2026-02-02,PARTIAL_REALIZATION,3897656.61,USD,Distribution from Calloway Ridge Capital Fund VI (underlying realisations)
+INV-F019-012-T014,INV-F019-012,F019,2026-02-16,PARTIAL_REALIZATION,1049308.75,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T012,INV-F019-013,F019,2026-03-02,PARTIAL_REALIZATION,8404611.31,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T015,INV-F019-014,F019,2026-03-06,PARTIAL_REALIZATION,1180621.95,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-016-T004,INV-F019-016,F019,2026-03-06,PARTIAL_REALIZATION,472264.03,USD,Distribution from Starling Brook Partners Fund VIII (underlying realisations)
+INV-F019-017-T006,INV-F019-017,F019,2026-02-16,PARTIAL_REALIZATION,1597861.9,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-018-T008,INV-F019-018,F019,2026-01-23,PARTIAL_REALIZATION,1917730.47,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-019-T006,INV-F019-019,F019,2026-01-19,PARTIAL_REALIZATION,3550861.44,USD,Distribution from Linden Vale Capital Fund VII (underlying realisations)
+INV-F019-020-T009,INV-F019-020,F019,2026-03-12,PARTIAL_REALIZATION,1639556.85,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

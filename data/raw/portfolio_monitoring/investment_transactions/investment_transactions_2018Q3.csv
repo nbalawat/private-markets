@@ -1,0 +1,16 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-001-T002,INV-F001-001,F001,2018-08-10,FULL_REALIZATION,59247614.55,USD,Sale to Whitlock Square Capital (sponsor-to-sponsor)
+INV-F002-002-T001,INV-F002-002,F002,2018-08-06,INITIAL_INVESTMENT,80160112.97,USD,Initial investment (platform acquisition)
+INV-F002-013-T003,INV-F002-013,F002,2018-08-21,DIVIDEND,26886296.17,USD,Dividend recapitalisation (re-levered to 5.8x EBITDA)
+INV-F003-006-T001,INV-F003-006,F003,2018-08-15,INITIAL_INVESTMENT,183896844.41,USD,Initial investment (platform acquisition)
+INV-F003-007-T001,INV-F003-007,F003,2018-09-17,INITIAL_INVESTMENT,226959738.25,USD,Initial investment (control buyout)
+INV-F003-012-T001,INV-F003-012,F003,2018-09-03,INITIAL_INVESTMENT,122808657.15,USD,Initial investment (platform acquisition)
+INV-F010-009-T002,INV-F010-009,F010,2018-08-13,FULL_REALIZATION,110282781.94,USD,Sale to Ravensmoor Capital (sponsor-to-sponsor)
+INV-F013-006-T002,INV-F013-006,F013,2018-08-29,FOLLOW_ON_INVESTMENT,4339252.07,USD,"Series C (pre-money 75m, pro-rata plus)"
+INV-F013-007-T002,INV-F013-007,F013,2018-09-10,WRITE_OFF,1471919.66,USD,Written off: company wound down after failing to raise
+INV-F013-011-T001,INV-F013-011,F013,2018-09-21,INITIAL_INVESTMENT,4375031.35,USD,Initial investment (Series A/B preferred)
+INV-F015-003-T002,INV-F015-003,F015,2018-08-24,DIVIDEND,72209254.88,EUR,Dividend recapitalisation (re-levered to 4.9x EBITDA)
+INV-F018-001-T003,INV-F018-001,F018,2018-07-27,PARTIAL_REALIZATION,2373973.77,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-006-T003,INV-F018-006,F018,2018-08-31,PARTIAL_REALIZATION,1106921.04,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-011-T001,INV-F018-011,F018,2018-09-24,INITIAL_INVESTMENT,56229150.79,USD,Secondary purchase of LP interest at 93% of reference NAV
+INV-F018-012-T003,INV-F018-012,F018,2018-07-20,PARTIAL_REALIZATION,5736567.84,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)

@@ -1,0 +1,14 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-004-T003,INV-F001-004,F001,2018-11-08,FOLLOW_ON_INVESTMENT,6899097.86,USD,Add-on acquisition of Larchpath Flow Controls at 9.7x EBITDA
+INV-F002-005-T002,INV-F002-005,F002,2018-10-01,PARTIAL_REALIZATION,77391182.96,USD,IPO: secondary shares sold at listing
+INV-F002-010-T004,INV-F002-010,F002,2018-10-16,FOLLOW_ON_INVESTMENT,6695945.38,USD,Add-on acquisition of Lumenline Environmental at 7.7x EBITDA
+INV-F002-012-T003,INV-F002-012,F002,2018-12-05,FOLLOW_ON_INVESTMENT,5876553.6,USD,Add-on acquisition of Willowdale Physician Partners at 7.9x EBITDA
+INV-F003-009-T001,INV-F003-009,F003,2018-11-01,INITIAL_INVESTMENT,204707230.88,USD,Initial investment (platform acquisition)
+INV-F003-013-T001,INV-F003-013,F003,2018-10-15,INITIAL_INVESTMENT,69243041.93,USD,Initial investment (platform acquisition)
+INV-F013-002-T002,INV-F013-002,F013,2018-12-17,FOLLOW_ON_INVESTMENT,1294534.97,USD,"Series C (pre-money 66m, pro-rata plus)"
+INV-F016-010-T001,INV-F016-010,F016,2018-12-10,INITIAL_INVESTMENT,54398672.62,EUR,Initial investment (control buyout)
+INV-F018-001-T004,INV-F018-001,F018,2018-11-08,PARTIAL_REALIZATION,878340.13,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-004-T001,INV-F018-004,F018,2018-10-29,INITIAL_INVESTMENT,11875464.64,USD,Secondary purchase of LP interest at 95% of reference NAV
+INV-F018-006-T004,INV-F018-006,F018,2018-12-10,PARTIAL_REALIZATION,482758.33,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-010-T001,INV-F018-010,F018,2018-10-01,INITIAL_INVESTMENT,7882939.11,USD,Secondary purchase of LP interest at 99% of reference NAV
+INV-F018-012-T004,INV-F018-012,F018,2018-11-12,PARTIAL_REALIZATION,1840283.11,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)

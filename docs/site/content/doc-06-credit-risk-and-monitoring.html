@@ -1,0 +1,286 @@
+<h1 id="module-06-credit-risk-and-portfolio-monitoring">Module 06 — Credit Risk and Portfolio Monitoring</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Level: intermediate → advanced · Reading time: ~60 min
+Prerequisite: <a href="#doc-05-loan-economics-and-terms">Module 05</a>. Next: <a href="#doc-07-valuation-and-accounting">Module 07 — Valuation and accounting</a></p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Explain internal risk ratings, watchlists and non-accrual status, and how they are used in monitoring.</li>
+<li>Distinguish default from loss, and relate recovery to seniority and documentation.</li>
+<li>Compute PD × LGD × EAD expected loss and annualised default rates, and interpret vintage loss curves and rating-migration matrices.</li>
+<li>Use covenant headroom and trend signals as early-warning indicators.</li>
+<li>Measure concentration (top-N, HHI) and run a simple stress test.</li>
+<li>Discuss the current (2025–2026) credit cycle in private credit — defaults, PIK, liability management, liquidity of evergreen vehicles — with dated sources, and explain why published default rates disagree.</li>
+<li>Find all of this in <code>gold.loan_metrics_quarterly</code>, <code>gold.credit_portfolio_quarterly</code>, <code>gold.covenant_monitoring</code>, <code>gold.credit_default_events</code>, <code>gold.credit_vintage_loss_curve</code> and <code>gold.credit_rating_migration</code>.</li>
+</ol>
+<hr />
+<h2 id="1-the-monitoring-cycle">1. The monitoring cycle</h2>
+<div class="scroll"><pre class="mermaid">flowchart LR
+    CC[Quarterly compliance certificate&lt;br/&gt;&amp; management accounts] --&gt; FIN[Borrower financials&lt;br/&gt;leverage, ICR, FCCR, LTV]
+    FIN --&gt; COV[Covenant tests&lt;br/&gt;headroom, breaches]
+    FIN --&gt; RAT[Internal rating review]
+    COV --&gt; RAT
+    RAT --&gt; WL{Watchlist?}
+    WL --&gt;|yes| WO[Enhanced monitoring /&lt;br/&gt;workout team]
+    WO --&gt; NA{Non-accrual?}
+    NA --&gt;|yes| RES[Restructuring, recovery,&lt;br/&gt;write-off]
+    RAT --&gt; VAL[Valuation / mark]
+    RAT --&gt; EL[&quot;PD x LGD x EAD = expected loss&quot;]
+</pre></div>
+<p>Private lenders, unlike bond investors, receive <strong>private information</strong> (monthly or quarterly financials, budgets, board access) and hold maintenance covenants. Good monitoring turns that information advantage into early action.</p>
+<h2 id="2-internal-ratings-watchlist-and-non-accrual">2. Internal ratings, watchlist and non-accrual</h2>
+<p><strong>Internal risk ratings</strong> summarise a borrower's credit quality on the manager's own scale. Scales vary (1–5, 1–10, letter grades); BDCs typically disclose a 1–4 or 1–5 scale where 1 = performing above expectations and the worst grade = non-accrual / expected loss of principal. Ratings combine quantitative factors (leverage, coverage, liquidity, trend vs plan) and qualitative judgement (sponsor support, market position).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>Typical triggers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Performing</strong></td>
+<td>Paying as agreed</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Watchlist</strong></td>
+<td>Performing but under heightened monitoring</td>
+<td>Rating 4+, covenant headroom &lt; 10%, missed budget, liquidity squeeze, sponsor fatigue</td>
+</tr>
+<tr>
+<td><strong>Non-accrual</strong></td>
+<td>Interest income no longer recognised because collection is doubtful; often ≥ 90 days past due or a specific judgement</td>
+<td>Payment default, restructuring, bankruptcy</td>
+</tr>
+<tr>
+<td><strong>Resolved</strong></td>
+<td>Default worked out: restructured (lender may own equity) or loss realised</td>
+<td>Workout complete</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> <code>loan_position.internal_risk_rating</code> (integer, scale 1–5 in our data), <code>loan_status</code> (<code>PERFORMING</code>, <code>WATCHLIST</code>, <code>NON_ACCRUAL</code>, <code>REPAID</code>, <code>RESOLVED_RESTRUCTURED</code>, <code>RESOLVED_LOSS</code>), <code>non_accrual_flag</code>, <code>days_past_due</code> → <code>silver.fact_loan_position</code> (<code>lifecycle_bucket</code>, <code>is_open</code>). Loan level in <code>gold.loan_metrics_quarterly</code>: <code>prev_rating</code>, <code>rating_4q_ago</code>, <code>rating_change_qoq</code>, <code>is_downgrade</code>. Portfolio in <code>gold.credit_portfolio_quarterly</code>: <code>wa_risk_rating</code>, <code>pct_rated_4_or_5</code>, <code>pct_downgraded_qoq</code>, <code>watchlist_rate</code>, <code>non_accrual_rate_cost</code>, <code>non_accrual_rate_fv</code>. Q18.</p>
+<p><strong>Pitfall — non-accrual at cost vs at fair value:</strong> a non-accrual rate of 2% at cost may be 0.8% at fair value because the loans are marked down. Both are legitimate; BDC disclosures often show both. Always label which (<code>non_accrual_rate_cost</code> vs <code>non_accrual_rate_fv</code>).</p>
+</blockquote>
+<h2 id="3-default-vs-loss-recovery-by-seniority">3. Default vs loss; recovery by seniority</h2>
+<p><strong>Default</strong> is an event (missed payment, bankruptcy, distressed exchange, or — depending on the definition — a covenant breach or a PIK switch to avoid a payment default). <strong>Loss</strong> is what you ultimately do not get back:</p>
+<p>$$\text{Loss} = \text{EAD} \times \text{LGD}, \qquad \text{LGD} = 1 - \text{recovery rate}$$</p>
+<p>Recoveries depend on <strong>seniority</strong>, <strong>collateral</strong>, <strong>documentation</strong> (covenants, lien protections) and <strong>time</strong> to resolution. Rating-agency studies show first-lien loans recovering much more than unsecured or subordinated debt, and covenanted loans more than cov-lite: Moody's data reported in 2025 show first-lien recoveries of 57% for cov-lite vs 66% for covenanted loans over 2023–mid-2025, below post-GFC averages of 64% and 75% respectively [63]. KBRA DLD reports an implied direct-lending recovery of roughly 54% in its September 2026 data [55]. (Long-run Moody's/S&amp;P recovery tables by seniority sit behind paywalls; we did not verify them for this curriculum — ask Risk for the licensed study.)</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>credit.SENIORITY_LGD</code> (illustrative modelling assumptions): <code>REVOLVER</code> 30%, <code>FIRST_LIEN</code> 35%, <code>UNITRANCHE</code> 40%, <code>SECOND_LIEN</code> 60%, <code>MEZZANINE</code> / <code>SUBORDINATED</code> 75%. Realised outcomes per default in <code>gold.credit_default_events</code>: <code>default_date</code>, <code>par_at_default</code>, <code>recovery_amount</code>, <code>write_off_amount</code>, <code>recovery_rate</code>, <code>realized_lgd</code>, <code>modelled_lgd</code>, <code>months_to_resolution</code>, <code>leverage_at_default</code>, <code>icr_at_default</code>, <code>rating_before_default</code>. Q20 compares realised with modelled LGD by seniority — a key back-test.</p>
+</blockquote>
+<h2 id="4-pd-lgd-ead-and-expected-loss">4. PD, LGD, EAD and expected loss</h2>
+<ul>
+<li><strong>PD</strong> — probability of default over a horizon (usually 1 year).</li>
+<li><strong>LGD</strong> — loss given default, as a fraction of exposure.</li>
+<li><strong>EAD</strong> — exposure at default: drawn principal plus the part of undrawn commitments likely to be drawn before default (revolvers and DDTLs are drawn as borrowers weaken).</li>
+<li><strong>Expected loss</strong> EL = PD × LGD × EAD.</li>
+</ul>
+<p><strong>Worked example.</strong> A unitranche loan rated 3 has $40m drawn and $10m undrawn DDTL.</p>
+<ul>
+<li>PD (rating 3) = 4.0% (our <code>RATING_PD</code> table); LGD (unitranche) = 40%</li>
+<li>EAD = 40 + 50% × 10 = <strong>$45m</strong></li>
+<li>EL (1 year) = 0.04 × 0.40 × 45 = <strong>$0.72m</strong> (1.6% of EAD)</li>
+<li>Over 3 years, cumulative PD = 1 − (1 − 0.04)³ = <strong>11.5%</strong></li>
+</ul>
+<blockquote>
+<p><strong>In our platform:</strong> <code>pm_analytics.credit.RATING_PD</code> = {1: 0.5%, 2: 1.5%, 3: 4%, 4: 12%, 5: 35%} (illustrative through-the-cycle PDs; PD = 100% once non-accrual), <code>expected_loss(pd, lgd, ead, horizon)</code>. In <code>gold.loan_metrics_quarterly</code>: <code>pd_1y</code>, <code>lgd</code>, <code>ead = principal + 50% × undrawn</code>, <code>expected_loss_1y</code>, <code>expected_loss_pct</code>; portfolio <code>expected_loss_1y</code>, <code>expected_loss_rate</code> in <code>gold.credit_portfolio_quarterly</code>. An ML alternative — gradient-boosted P(non-accrual within 4 quarters) — writes <code>model_pd_4q</code>, <code>model_expected_loss</code> to <code>gold.loan_pd_predictions</code> (<code>notebooks/31_ml_credit_default_model.py</code>). Q23.</p>
+<p><strong>Stakeholder lens (Risk / Finance):</strong> EL here is a monitoring metric, not an accounting allowance. Banks and insurers holding loans at amortised cost compute CECL / IFRS 9 allowances with lifetime or 12-month ECL and forward-looking scenarios — similar building blocks, different rules.</p>
+</blockquote>
+<h2 id="5-default-rates-loss-rates-and-vintage-curves">5. Default rates, loss rates and vintage curves</h2>
+<p><strong>Default rate</strong> = defaulted par in a period / average par outstanding. To annualise a multi-period figure: 1 − (1 − cumulative rate)^(1/years). Example: $6m defaulted on $200m average par in one year → <strong>3.0%</strong>; $9m over two years → 1 − (1 − 0.045)^0.5 = <strong>2.28%</strong> a year (<code>credit.annualised_default_rate</code>).</p>
+<p><strong>Net loss rate</strong> = (write-offs − recoveries) / average par — what matters for returns. Default rates can be high while loss rates stay low if recoveries are strong.</p>
+<p><strong>Vintage (static-pool) loss curves</strong> group loans by origination year and track cumulative defaults and losses by age. Comparing vintages <em>at the same age</em> avoids the illusion that young portfolios are safe simply because loans have not had time to default.</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>gold.credit_portfolio_quarterly</code>: <code>defaulted_par_in_quarter</code>, <code>default_rate_ltm</code> (Σ 4 quarters' defaulted par / average par), <code>net_loss_rate_ltm</code>, <code>prepayment_rate_ltm</code>, <code>realized_losses_in_quarter</code>, <code>recoveries_in_quarter</code>. <code>gold.credit_vintage_loss_curve</code>: by <code>sub_strategy × origination_vintage × quarters_since_origination</code> — <code>cumulative_default_rate</code>, <code>cumulative_net_loss_rate</code> (% of originated commitment), <code>cumulative_defaults</code>, truncated at each vintage's observed age. Q21 compares vintages at 8, 12 and 20 quarters.</p>
+</blockquote>
+<h2 id="6-rating-migration">6. Rating migration</h2>
+<p>A <strong>migration (transition) matrix</strong> shows, for loans in rating <em>i</em> at the start of a year, the share in each state a year later (ratings 1–5, DEFAULT, REPAID). Good rating systems show high diagonal stability for good ratings, monotonic default probabilities by rating, and few "jump to default" from good grades. Illustrative row:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>From \ to</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>DEFAULT</th>
+<th>REPAID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>2%</td>
+<td>10%</td>
+<td>55%</td>
+<td>12%</td>
+<td>3%</td>
+<td>4%</td>
+<td>14%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> <code>gold.credit_rating_migration</code>: <code>from_rating</code>, <code>to_state</code>, <code>loan_count</code>, <code>par</code>, <code>transition_probability</code>, by year (<code>from_year</code>) and pooled (<code>is_pooled_all_years</code>). Q22. If the observed DEFAULT column for rating 3 differs materially from <code>RATING_PD[3]</code> = 4%, the PD table needs recalibration.</p>
+</blockquote>
+<h2 id="7-covenant-early-warning">7. Covenant early warning</h2>
+<p>Covenants are the private lender's smoke detectors. Signals ranked roughly by lead time:</p>
+<ol>
+<li><strong>Shrinking headroom</strong> quarter after quarter (even while passing).</li>
+<li><strong>Headroom &lt; 10%</strong> (our <code>early_warning</code>).</li>
+<li><strong>Waivers and resets</strong> — each one buys time but may signal a structural problem.</li>
+<li><strong>Breach</strong> (<code>is_breach</code>) → negotiation: equity cure, fee, repricing, tighter terms, or default.</li>
+<li><strong>PIK toggle / amendment</strong> and <strong>maturity extension</strong> to avoid payment default.</li>
+</ol>
+<blockquote>
+<p><strong>In our platform:</strong> <code>gold.covenant_monitoring</code> (latest per loan and covenant): <code>headroom_pct</code>, <code>headroom_change</code>, <code>breaches_last_4</code>, <code>waivers_last_4</code>, <code>early_warning</code>, <code>deteriorating</code>; loan level <code>min_covenant_headroom</code>, <code>covenant_breach_flag</code>, <code>covenant_waiver_flag</code>; portfolio <code>pct_in_covenant_breach</code>. Q19. Board-commentary signals (<code>gold.company_commentary_insights</code>, <code>ai_extract</code> of <code>liquidity_or_covenant_concerns</code>) can flag issues before numbers do.</p>
+<p><strong>Pitfall — cov-lite blind spot:</strong> cov-lite loans (<code>covenant_lite = true</code>) have no maintenance tests, so <code>covenant_monitoring</code> is silent for them. Monitor leverage and coverage trends directly (<code>leverage_change_vs_entry</code>, <code>interest_coverage</code> in <code>gold.loan_metrics_quarterly</code>).</p>
+</blockquote>
+<h2 id="8-concentration">8. Concentration</h2>
+<ul>
+<li><strong>Top-N obligor share:</strong> share of par in the largest N borrowers (<code>top10_obligor_concentration</code>).</li>
+<li><strong>Herfindahl-Hirschman Index (HHI)</strong> = Σ wᵢ² of portfolio weights. Its inverse is the "effective number" of exposures. Example: ten loans weighted 20, 15, 15, 10, 10, 10, 5, 5, 5, 5% → HHI = <strong>0.125</strong> → effective number = 8 (an equal-weighted 10-loan book has HHI 0.10).</li>
+<li><strong>Sector HHI and largest sector weight</strong> — software concentration has become a market-wide topic in 2026 (Section 10).</li>
+</ul>
+<blockquote>
+<p><strong>In our platform:</strong> <code>credit.herfindahl</code>; <code>obligor_hhi</code>, <code>sector_hhi</code>, <code>largest_sector_weight</code>, <code>top10_obligor_concentration</code> in <code>gold.credit_portfolio_quarterly</code>; PE equivalents <code>nav_hhi</code>, <code>top5_nav_concentration</code> in <code>gold.fund_portfolio_risk</code>.</p>
+</blockquote>
+<h2 id="9-stress-testing">9. Stress testing</h2>
+<p>A simple, transparent stress test re-computes expected loss under shocked PDs, LGDs and ratings. Example: a $1,000m first-lien book (LGD 35%) with par by rating 1: 100, 2: 300, 3: 400, 4: 150, 5: 50 (using <code>RATING_PD</code>):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Assumption</th>
+<th style="text-align: right;">1-year EL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>PDs as tabled, LGD 35%</td>
+<td style="text-align: right;"><strong>$19.8m</strong> (2.0%)</td>
+</tr>
+<tr>
+<td>One-notch downgrade</td>
+<td>Every loan moves down one grade (5 stays 5), LGD 35%</td>
+<td style="text-align: right;"><strong>$46.0m</strong> (4.6%)</td>
+</tr>
+<tr>
+<td>Severe</td>
+<td>PDs × 2 (cap 100%), LGD 45%</td>
+<td style="text-align: right;"><strong>$50.9m</strong> (5.1%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Official-sector stress exercises use similar building blocks: the ECB's May 2026 analysis applied 10% PD / 50% LGD generally and 30% PD / 80% LGD to software exposures [36]; the Bank of England is running a system-wide exploratory scenario on private markets (launched December 2025, scenario published June 2026, final report expected early 2027) [37]. Add rate shocks too: higher base rates lower interest coverage for floating-rate borrowers; lower base rates cut lender income (watch floors, <code>floor_in_the_money</code>).</p>
+<h2 id="10-the-current-credit-cycle-as-of-december-2026">10. The current credit cycle (as of December 2026)</h2>
+<blockquote>
+<p>Everything in this section is time-sensitive. Figures are quoted with the date and source; several come from secondary reporting of paywalled research and are flagged.</p>
+</blockquote>
+<h3 id="101-why-published-default-rates-disagree">10.1 Why published default rates disagree</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Measure (latest seen)</th>
+<th style="text-align: right;">Value</th>
+<th>As of</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fitch U.S. Private Credit Default Rate (PCDR)</td>
+<td style="text-align: right;"><strong>6.2%</strong> (Sep: 6.3%)</td>
+<td>TTM Oct 2026</td>
+<td>Broad: ~49% of events were interest deferral / PIK in place of cash, 38% stressed maturity extensions, only ~13% payment defaults or bankruptcies; small borrowers (EBITDA &lt; $25m) 10.7% [61] <em>(secondary)</em></td>
+</tr>
+<tr>
+<td>Moody's (MM CLO borrowers)</td>
+<td style="text-align: right;"><strong>4.0%</strong> reported; <strong>5.8%</strong> incl. PIK amendments and distressed extensions</td>
+<td>12 months to Jun 2026</td>
+<td>Shows the definitional gap directly [62] <em>(secondary)</em></td>
+</tr>
+<tr>
+<td>Proskauer Private Credit Default Index</td>
+<td style="text-align: right;"><strong>2.41%</strong> (Q2: 2.51%; Q4 2025: 2.46%)</td>
+<td>Q3 2026</td>
+<td>Senior secured/unitranche loans of participating lenders [57, 58]</td>
+</tr>
+<tr>
+<td>KBRA DLD direct lending</td>
+<td style="text-align: right;"><strong>2.2%</strong></td>
+<td>Sep 2026</td>
+<td>Closer to payment default; LGD ~1% of par, implied recovery ~54% [55]</td>
+</tr>
+<tr>
+<td>KBRA Middle Market Default Monitor</td>
+<td style="text-align: right;">3.6% by count / 2.4% by debt</td>
+<td>LTM Sep 2026</td>
+<td>Forward-looking, includes imminent defaults [56]</td>
+</tr>
+<tr>
+<td>Lincoln International covenant default rate</td>
+<td style="text-align: right;">2.7% (Q1: 3.1%)</td>
+<td>Q2 2026</td>
+<td>Covenant defaults in Lincoln's valued portfolio [59]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lesson for the data team:</strong> a "default rate" is meaningless without its definition (payment vs covenant vs PIK/extension), weighting (issuer count vs par), universe (borrower size, sponsor vs non-sponsored) and window. Our <code>default_rate_ltm</code> counts <strong>par entering non-accrual</strong> — closest to the narrower measures — so it will not match Fitch's PCDR, and should not be expected to.</p>
+<h3 id="102-pik-and-shadow-defaults">10.2 PIK and "shadow defaults"</h3>
+<ul>
+<li>Lincoln: PIK present in <strong>11.1%</strong> of loans in Q2 2026; PIK <strong>11.3%</strong> of interest income; "bad PIK" (PIK added after closing) <strong>55.4%</strong> of PIK loans = <strong>6.2%</strong> of all loans — Lincoln calls this a "shadow default rate" [59].</li>
+<li>Boston Fed: share of BDC loans with PIK rose from about 6% (early 2022) to about 10% (early 2026) [34].</li>
+<li>The Fed's November 2026 Financial Stability Report: "elevated usage of PIK indicates some degree of potential repayment difficulties"; it describes the private credit default rate as at the upper end of its short historical distribution [32].</li>
+<li>The Alternative Credit Council, using a different denominator, puts amended PIK at 1.6% of total interest dollars in Q2 2026 [60].</li>
+</ul>
+<blockquote>
+<p><strong>In our platform:</strong> separate PIK by origin — <code>pik_rate &gt; 0</code> at origination on <code>dim_loan_facility</code> vs <code>facility_amendment.amendment_type = 'PIK_TOGGLE'</code> later. <code>pik_income_share</code> and <code>pct_par_with_pik</code> give the portfolio view; a "bad PIK" share is a natural new gold metric.</p>
+</blockquote>
+<h3 id="103-liability-management-and-amendments">10.3 Liability management and amendments</h3>
+<p>In the broadly syndicated market, liability-management exercises (LMEs: distressed exchanges, drop-downs, uptiers) became a major default type; PitchBook LCD's issuer-count default rate including LMEs was about 3.0% versus a payment-only rate near 0.6% by principal (late 2026, as summarised secondarily) [64]. In private credit the equivalent is quieter: PIK amendments and maturity extensions negotiated in a small lender group, which is why the Fitch and Moody's adjusted figures above are higher than payment-based indices.</p>
+<h3 id="104-software-ai-disruption-and-marks">10.4 Software, AI disruption and marks</h3>
+<p>The BIS estimates SaaS loans by private credit at more than $500bn at end-2025, 19% of direct loans, and noted software equities fell ~30% and BDCs ~10% between October 2025 and February 2026 [39]. The IMF (April 2026) estimates about one-fifth of direct-lending loans are to software companies and warned selective-default rates could rise two to three times under stress [28]. Lincoln reported software loans with LTV above 50% marked at 87.1% of par in Q2 2026 [59].</p>
+<h3 id="105-liquidity-of-evergreen-vehicles">10.5 Liquidity of evergreen vehicles</h3>
+<p>In 2026 several large non-traded BDCs received redemption requests above their 5%-of-NAV quarterly caps and pro-rated withdrawals (e.g. requests of 11.2% at one large fund in Q1 2026 [67]; about $5.4bn of requests across two funds at another manager [68]); Fitch reported average requests of 9.8% of shares at 13 of 15 perpetual non-traded BDCs in Q3 2026, down from 10.3% in Q2 [66]. The IMF estimated some perpetual BDCs could meet 5% quarterly redemptions for 9–11 quarters under mild stress [28].</p>
+<h3 id="106-episodes-and-system-links">10.6 Episodes and system links</h3>
+<p>The September–October 2025 failures of subprime auto lender Tricolor and auto-parts maker First Brands prompted public warnings about hidden credit risk ("when you see one cockroach, there are probably more", J.P. Morgan's CEO, October 2025), although commentators noted most First Brands debt sat with banks and public markets rather than private credit funds [69]. Regulators increasingly focus on interconnections: the Fed reports bank commitments to non-banks above $2.8tn [32]; the IMF reports US bank loans to non-bank financial institutions up 18% in 2026 [29]; the FSB published a dedicated report on private credit vulnerabilities in May 2026 [35].</p>
+<h3 id="107-rates">10.7 Rates</h3>
+<p>After cutting rates in 2024 and 2025 (to a 3.50–3.75% target range by December 2025), the Federal Reserve <strong>raised</strong> the federal funds target range in September 2026 and again on 9–10 December 2026 to <strong>4.00–4.25%</strong> [33]. For floating-rate borrowers this reverses some of the interest-coverage relief of 2024–25; for lenders it supports income. Check the latest decision before relying on this.</p>
+<blockquote>
+<p><strong>Stakeholder lens (IR / Investment committee):</strong> expect questions like "What is our default rate on Fitch's definition?" Prepare a reconciliation: payment defaults (non-accrual), plus PIK amendments, plus distressed maturity extensions — all derivable from <code>loan_position</code> and <code>facility_amendment</code>.</p>
+</blockquote>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>Ratings, watchlists and non-accrual are the manager's judgement layer; track their changes (downgrades, migration) not just levels.</li>
+<li>Default ≠ loss: loss = EAD × LGD; recovery depends on seniority, covenants and time.</li>
+<li>EL = PD × LGD × EAD; EAD includes expected drawing of undrawn commitments.</li>
+<li>Compare vintages at equal age; back-test modelled PD/LGD against realised outcomes.</li>
+<li>Covenant headroom trends and amendments (waivers, PIK toggles, extensions) are the earliest warnings.</li>
+<li>As of late 2026, private credit default rates range from ~2% to ~6%+ depending on definition; PIK usage and amendments are elevated; software concentration and evergreen-vehicle liquidity are the market's main debates.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>A first-lien loan rated 4 has $25m drawn and no undrawn commitment. What is its 1-year EL in our model?</li>
+<li>Why can <code>non_accrual_rate_fv</code> be lower than <code>non_accrual_rate_cost</code>?</li>
+<li>A vintage shows 1.5% cumulative defaults after 8 quarters, an older vintage 2.5% after 20 quarters. Which is worse?</li>
+<li>Compute HHI for four loans weighted 40/30/20/10%. What is the effective number of names?</li>
+<li>Why does Fitch's PCDR exceed Proskauer's index by a factor of ~2.5?</li>
+<li>Which table and columns would you use to test whether our LGD assumptions are too optimistic?</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. 0.12 × 0.35 × 25 = **$1.05m**.
+2. Non-accrual loans are marked well below cost, so their share of total fair value is smaller than their share of cost.
+3. Cannot tell from these numbers — compare at the same age (e.g. both at 8 quarters, Q21). If the older vintage was 0.8% at quarter 8, the newer one is worse.
+4. 0.16 + 0.09 + 0.04 + 0.01 = **0.30**; effective number ≈ 3.3.
+5. Fitch counts PIK switches/deferrals and stressed maturity extensions (~87% of its events) as defaults and its universe skews to smaller borrowers; Proskauer is closer to payment/bankruptcy defaults of larger senior loans.
+6. `gold.credit_default_events`: `realized_lgd` vs `modelled_lgd` by `seniority` (Q20), plus `months_to_resolution`.
+</details>

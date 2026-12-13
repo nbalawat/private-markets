@@ -1,0 +1,5 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-003-T004,INV-F001-003,F001,2016-04-13,FOLLOW_ON_INVESTMENT,8886234.26,USD,Add-on acquisition of Vectorwave Physician Partners at 9.0x EBITDA
+INV-F001-003-T005,INV-F001-003,F001,2016-06-09,FOLLOW_ON_INVESTMENT,8163004.21,USD,Add-on acquisition of Silvermont Behavioral Health at 9.1x EBITDA
+INV-F010-001-T001,INV-F010-001,F010,2016-06-20,INITIAL_INVESTMENT,29425761.76,USD,Initial investment (minority growth equity)
+INV-F010-004-T001,INV-F010-004,F010,2016-04-12,INITIAL_INVESTMENT,30595442.04,USD,Initial investment (minority growth equity)

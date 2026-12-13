@@ -1,0 +1,2094 @@
+version: 1.0.0
+description: >-
+  Business glossary for the private markets (private equity + private credit) data platform.
+  Defines every column name used in the raw feeds, bronze/silver and gold layers. A column
+  resolves to an exact entry under `terms`; otherwise the first entry under `patterns` whose
+  regex matches and whose captured `base` itself resolves (recursively, max depth 4) supplies
+  the definition. In pattern text, {base} is the captured stem and {base_definition} its
+  resolved definition. A pattern without `unit` inherits the unit of its resolved base.
+  Formulas reference other column names and describe the computation in this codebase
+  (src/pm_analytics, src/pipelines, notebooks).
+
+conventions:
+  - "Sign convention (LP / investor perspective): contributions (capital called / invested / funded) are cash out of the investor and distributions (capital returned, proceeds, income) are cash in. Tables store contribution and distribution as separate non-negative magnitudes; signed columns such as net_cash_flow = distribution - contribution are negative when cash flows out. Return engines (XIRR, PME) apply -contribution and +distribution and treat nav at the as-of date as a final positive flow."
+  - "Raw transaction amounts (amount) are non-negative magnitudes; their economic direction comes from direction, transaction_type or cash_flow_class."
+  - "Currency basis: amounts are in the local (transaction / fund / facility) currency named by currency or fund_currency unless the column ends in _usd or the row has currency_basis = 'USD'. currency_basis = 'LOCAL' means fund currency."
+  - "FX rules: rates are monthly series to USD (USD itself = 1.0). Cash flows convert at the average_rate of the flow's calendar month (fx_rate_to_usd). Balances, valuations, positions, capital account balances and LTM operating KPIs convert at the month-end spot_rate of the period / valuation / position date (fx_spot_to_usd). Commitments convert at the spot of the commitment month (LP programme commitments included); unfunded commitments are balances and convert at the as-of spot. Fund commitment (fund_size) in USD performance uses the as-of spot. LP cash-flow forecasts use the latest available spot of the fund currency."
+  - "As-of semantics: since-inception metrics are recomputed at every quarter end (as_of_date) using all flows dated on or before as_of_date and the residual value (NAV / fair value) at as_of_date. Quarter-level flow aggregates use quarter_end = last day of the calendar quarter containing flow_date."
+  - "'_ltm' means last twelve months. Source operating KPIs (revenue_ltm, ebitda_ltm, capex_ltm, interest_expense_ltm) are trailing-twelve-month values as reported. Platform-computed *_ltm measures use the four calendar quarters ending at the row's quarter (a range over a quarter index, not four rows, so a missing quarter does not stretch the window): flows are summed, returns are geometrically linked over the rows present in the window."
+  - "Ratios, shares, probabilities, returns, yields, coupons and fee rates are stored as decimals (0.12 = 12%). Columns named *_pct are also decimals unless their definition states otherwise (loan prices are not percentages of anything but points; see below)."
+  - "Basis points (unit basis_points) are plain numbers (525 = 5.25%)."
+  - "Multiples (unit multiple) are stored as plain numbers read as 'x' (1.85 = 1.85x): TVPI, DPI, RVPI, MOIC, KS-PME, leverage and coverage ratios, valuation multiples."
+  - "Loan prices (fair_value_price, oid_price, price_pct, wa_price) are quoted in points of par (98.5 = 98.5% of par) and carry unit index_level, which is used for quoted levels (public index levels and prices in points)."
+  - "Unit score is a dimensionless ordinal or scaled number whose scale is stated in the definition (e.g. internal risk rating 1 = best to 5 = worst; percentile ranks 0-100; rule of 40 in percentage points)."
+  - "Calendar years, quarter numbers and quarter labels are period labels with unit code. Durations use years / months / days / quarters; year fractions are ACT/365 for cash-flow maths and months_between / 12 for ages and tenors."
+  - "IRRs are annualised XIRR (ACT/365, Excel semantics); NULL when the flows do not change sign, and NULL when the only IRRs are below -99% (a degenerate stream, e.g. a tiny residual long after the money went in: not a meaningful return; pm_analytics.cashflows.IRR_FLOOR). All roots in [-99%, +1e6%) are found by a grid scan for NPV sign changes plus bisection; when a stream has several IRRs the root closest to 10% (Excel's default seed; ties to the lower rate) is reported and *_irr_has_multiple_roots is True. Credit yields are nominal annual rates with quarterly compounding; loan cash flows are dated back from maturity (broken first period), marks are clean prices and yields solve clean price + accrued interest = PV."
+  - "LP-to-LP fund transaction subtypes (EQUALIZATION, EQUALIZATION_RETURN, EQUALIZATION_INTEREST from subsequent-close equalisation; TRANSFER_IN, TRANSFER_OUT from secondary transfers of an LP interest; one list, pm_analytics.lakeflow_config.LP_TO_LP_SUBTYPES) reallocate capital between LPs: fund-level metrics exclude them, LP-level metrics include them as real cash for each LP. EQUALIZATION_RETURN is recallable (adds back to LP unfunded). EQUALIZATION_INTEREST is paid outside the commitment: per the ILPA reporting template FAQ it is excluded from LP return calculations (IRR, multiples, PME) but still shown as an LP cash flow (silver fact_investor_cash_flow, lp_liquidity_quarterly). Secondary transfers (buyer convention): the buyer's purchase price (TRANSFER_IN) is the buyer's paid-in for its IRR and multiples (the seller's TRANSFER_OUT proceeds are its distribution), while the transferred commitment, contributions against the commitment, unfunded and NAV follow the capital-account statements (ILPA records the transfer at the NAV acquired); no standard prescribes the buyer's return basis."
+  - "Internal risk rating scale: 1 (lowest risk) to 5 (highest risk); a higher number is a downgrade."
+  - "SCD Type 2 dimensions carry __START_AT / __END_AT validity columns; the current row has __END_AT IS NULL. Gold tables join to current dimension rows."
+  - "Columns prefixed with a single underscore are ingestion lineage columns added by the bronze layer."
+
+terms:
+  # ------------------------------------------------------------------ lineage / SCD / DQ plumbing
+  __START_AT:
+    definition: "SCD Type 2 validity start: the sequence value (source updated_at) from which this version of the dimension row is effective."
+    unit: timestamp
+  __END_AT:
+    definition: "SCD Type 2 validity end: the sequence value (source updated_at) at which this version was superseded; NULL for the current version."
+    unit: timestamp
+  _source_file:
+    definition: "Full path of the landed source file the row was ingested from (Auto Loader file metadata)."
+    unit: text
+  _ingested_at:
+    definition: "Timestamp at which the row was ingested into the bronze layer."
+    unit: timestamp
+  _rescued_data:
+    definition: "Auto Loader rescued-data column holding, as JSON, any source fields that could not be parsed into the expected schema (e.g. unexpected new columns)."
+    unit: json
+  _source_system:
+    definition: "Name of the source system that delivered the feed (fund_admin, portfolio_monitoring, loan_servicing, market_data, reference)."
+    unit: code
+    vocabulary: source_system
+  _file_modified_at:
+    definition: "Modification timestamp of the landed source file the row was read from."
+    unit: timestamp
+  _source_feed:
+    definition: "Client bronze feed the canonical row was mapped from (lineage added by the canonical mapping engine)."
+    unit: code
+  _source_record:
+    definition: "The original client source row as JSON, kept on every canonical row for audit and mapping debugging."
+    unit: text
+  _mapping_version:
+    definition: "Version of the client mapping specification (clients/<client>/mappings) that produced the canonical row."
+    unit: code
+  source_record:
+    definition: "The original client source row as JSON, carried from the canonical layer for audit of rows whose fields could not be parsed."
+    unit: text
+  # ---- private credit: facility amendments (optional canonical entity facility_amendment) ----
+  amendment_id:
+    definition: "Unique identifier of a loan facility amendment, waiver or consent."
+    unit: identifier
+  effective_date:
+    definition: "Date from which an amendment's changed terms apply."
+    unit: date
+  amendment_type:
+    definition: "Kind of facility amendment: covenant reset, waiver, maturity extension (amend & extend), PIK toggle, repricing, incremental facility, etc."
+    unit: code
+    vocabulary: amendment_type
+  old_spread_bps:
+    definition: "Credit spread over the base rate before the amendment, in basis points."
+    unit: basis_points
+  new_spread_bps:
+    definition: "Credit spread over the base rate after the amendment, in basis points; new_spread_bps - old_spread_bps is the repricing."
+    unit: basis_points
+  old_maturity_date:
+    definition: "Facility maturity date before the amendment."
+    unit: date
+  new_maturity_date:
+    definition: "Facility maturity date after the amendment (later than old_maturity_date for an amend & extend)."
+    unit: date
+  pik_toggle:
+    definition: "True when the amendment lets the borrower pay part of the interest in kind (capitalised onto principal) instead of in cash."
+    unit: flag
+  incremental_commitment:
+    definition: "Additional commitment granted by the amendment (incremental / accordion facility), in facility currency; 0 if none."
+    unit: currency_amount
+  amendment_fee:
+    definition: "Fee paid by the borrower to lenders for the amendment or waiver, in facility currency."
+    unit: currency_amount
+  # ---- fund finance (optional canonical entities fund_financing_facility / fund_financing_balance) ----
+  financing_id:
+    definition: "Unique identifier of a fund-level financing facility (subscription line, NAV facility, hybrid)."
+    unit: identifier
+  lender_name:
+    definition: "Bank or lender providing the fund-level financing facility."
+    unit: text
+  advance_rate:
+    definition: "Share of eligible collateral (uncalled commitments of eligible LPs for a subscription line, portfolio NAV for a NAV facility) the lender will advance against."
+    unit: ratio
+  max_ltv:
+    definition: "Maximum loan-to-value permitted under a NAV facility (drawn amount / portfolio NAV) before a cash sweep or default is triggered."
+    unit: ratio
+  drawn_amount:
+    definition: "Amount outstanding under the fund-level financing facility at the period end, in facility currency."
+    unit: currency_amount
+  borrowing_base:
+    definition: "Maximum amount the fund may draw at the period end: eligible collateral x advance_rate, capped at the facility commitment."
+    unit: currency_amount
+  interest_paid:
+    definition: "Interest and fees paid on the fund-level financing facility during the period, in facility currency."
+    unit: currency_amount
+  ltv:
+    definition: "Loan-to-value of a NAV facility at the period end: drawn_amount / portfolio NAV."
+    unit: ratio
+    formula: "drawn_amount / net_asset_value"
+  failed_rules:
+    definition: "Array of the names of the silver data-quality rules the quarantined row failed (amount_present, amount_positive, date_parseable, known_fund, valid_direction)."
+    unit: json
+    vocabulary: dq_rule
+  quarantined_at:
+    definition: "Timestamp at which the row was evaluated and captured in the quarantine table."
+    unit: timestamp
+  fund_known:
+    definition: "True when the row's fund_id exists in the fund master feed; False for orphan transactions."
+    unit: flag
+  transaction_date_raw:
+    definition: "Transaction date exactly as delivered by the source (unparsed string), kept for audit of date-parsing failures."
+    unit: text
+  dq_sign_corrected:
+    definition: "True when the reported principal was negative (a sign error) and was replaced by its absolute value in principal_outstanding."
+    unit: flag
+    formula: "principal_reported < 0"
+  dq_units_error_corrected:
+    definition: "True when reported LTM revenue was at least 100x the adjacent period's value (previous, or next if no previous) and was treated as a thousands-vs-units error and divided by 1,000."
+    unit: flag
+    formula: "revenue_ltm_reported / coalesce(previous revenue_ltm_reported, next revenue_ltm_reported) >= 100"
+  run_at:
+    definition: "Timestamp of the data-quality scorecard run that produced the row."
+    unit: timestamp
+  control:
+    definition: "Name of the data-quality control measured (e.g. fund_cash_flow_quarantined_rows, lp_allocation_reconciliation_breaks, nav_restatement_rate)."
+    unit: code
+    vocabulary: dq_control
+  domain:
+    definition: "Source domain the data-quality control belongs to (fund_admin, portfolio_monitoring, loan_servicing)."
+    unit: code
+    vocabulary: source_system
+  metric:
+    definition: "Measured value of a data-quality control in a scorecard run; a count or a decimal ratio depending on the control."
+    unit: score
+  threshold:
+    definition: "Limit a measured value is compared against. For covenant tests, the covenant level (e.g. maximum net leverage 6.0x or minimum interest coverage 2.0x) interpreted with direction. For data-quality controls, the maximum acceptable metric (status = 'PASS' when metric <= threshold)."
+    unit: multiple
+  status:
+    definition: "Outcome of a data-quality control in a scorecard run: 'PASS' when metric <= threshold, otherwise 'FAIL'."
+    unit: code
+    vocabulary: dq_status
+  detail:
+    definition: "Free-text explanation of a data-quality control result (e.g. the failing rule names or what the control measures)."
+    unit: text
+  difference:
+    definition: "Fund-level transaction amount minus the sum of LP-level allocated amounts for the same transaction (missing sides treated as 0)."
+    unit: currency_amount
+    formula: "coalesce(fund_amount, 0) - coalesce(lp_allocated_amount, 0)"
+  is_break:
+    definition: "True when LP allocations do not reconcile to the fund-level transaction by more than 1.00 currency unit."
+    unit: flag
+    formula: "abs(difference) > 1.0"
+  fund_amount:
+    definition: "Amount of the fund-level cash-flow transaction being reconciled to LP notices."
+    unit: currency_amount
+  lp_allocated_amount:
+    definition: "Sum of LP-level notice amounts allocated from a fund-level transaction."
+    unit: currency_amount
+  lp_count:
+    definition: "Number of distinct LPs (investor_id) that received an allocation of the fund-level transaction."
+    unit: count
+
+  # ------------------------------------------------------------------ identifiers
+  fund_id:
+    definition: "Unique identifier of a fund (investment vehicle) managed by the GP."
+    unit: identifier
+  investor_id:
+    definition: "Unique identifier of a limited partner (investor)."
+    unit: identifier
+  commitment_id:
+    definition: "Unique identifier of an LP commitment to a fund."
+    unit: identifier
+  transaction_id:
+    definition: "Unique identifier of a cash-flow transaction in its source ledger (fund-level, deal-level or loan-level, depending on the table)."
+    unit: identifier
+  fund_transaction_id:
+    definition: "Identifier of the fund-level transaction (transaction_id in fund cash flows) that an LP-level notice is allocated from."
+    unit: identifier
+  investor_transaction_id:
+    definition: "Unique identifier of an LP-level capital call or distribution notice line."
+    unit: identifier
+  statement_id:
+    definition: "Unique identifier of an LP capital account statement."
+    unit: identifier
+  company_id:
+    definition: "Unique identifier of a private equity portfolio company."
+    unit: identifier
+  investment_id:
+    definition: "Unique identifier of a fund's investment (deal) in a portfolio company."
+    unit: identifier
+  borrower_id:
+    definition: "Unique identifier of a private credit borrower."
+    unit: identifier
+  loan_id:
+    definition: "Unique identifier of a loan facility held by a credit fund."
+    unit: identifier
+  test_id:
+    definition: "Unique identifier of a covenant test result."
+    unit: identifier
+  document_id:
+    definition: "Unique identifier of an unstructured document (board update)."
+    unit: identifier
+  peer_fund_id:
+    definition: "Identifier of a fund in the external peer benchmark universe."
+    unit: identifier
+  index_code:
+    definition: "Code of a public market index (e.g. GLOBAL_EQUITY_TR, LEV_LOAN_TR)."
+    unit: code
+    vocabulary: index_code
+  benchmark_code:
+    definition: "index_code of the public market benchmark used for the PME metrics in the row. Fund net performance rows exist for the fund's primary_benchmark and for GLOBAL_EQUITY_TR; deal, loan, LP-in-fund and gross rows use the fund's primary_benchmark; LP portfolio rows use GLOBAL_EQUITY_TR."
+    unit: code
+    vocabulary: index_code
+  rate_code:
+    definition: "Code of a reference (base) interest rate series, e.g. USD_3M_TERM_RATE, EUR_3M_INTERBANK."
+    unit: code
+    vocabulary: reference_rate_code
+  reference_rate:
+    definition: "rate_code of the base rate a floating-rate loan is priced over; NULL for fixed-rate loans."
+    unit: code
+    vocabulary: reference_rate_code
+  model_version:
+    definition: "Version number of the Unity Catalog registered model (alias 'champion') that produced the forecast or score."
+    unit: identifier
+  version:
+    definition: "Version number of a valuation mark for an investment and valuation date; higher numbers supersede lower ones."
+    unit: identifier
+
+  # ------------------------------------------------------------------ names / descriptive text
+  fund_name:
+    definition: "Legal or marketing name of the fund."
+    unit: text
+  general_partner:
+    definition: "Name of the general partner (manager) of the fund."
+    unit: text
+  investor_name:
+    definition: "Name of the limited partner."
+    unit: text
+  company_name:
+    definition: "Name of the portfolio company."
+    unit: text
+  borrower_name:
+    definition: "Name of the borrower."
+    unit: text
+  sponsor_name:
+    definition: "Name of the private equity sponsor that owns the borrower; NULL when not sponsor-backed."
+    unit: text
+  index_name:
+    definition: "Descriptive name of the public market index."
+    unit: text
+  country_name:
+    definition: "Country name for country_code."
+    unit: text
+  business_description:
+    definition: "Short description of the portfolio company's business."
+    unit: text
+  website:
+    definition: "Website URL of the portfolio company."
+    unit: text
+  relationship_manager:
+    definition: "Investor-relations owner of the LP relationship."
+    unit: text
+  contact_email:
+    definition: "Contact email address of the LP (PII; masked in consumption views)."
+    unit: text
+  tax_id:
+    definition: "Tax identification number of the LP (PII; masked in consumption views)."
+    unit: text
+  deal_lead:
+    definition: "Investment professional leading the deal."
+    unit: text
+  description:
+    definition: "Free-text description of a fund cash-flow transaction as provided by the fund administrator."
+    unit: text
+  note:
+    definition: "Free-text note on a deal-level transaction (e.g. exit route)."
+    unit: text
+  author:
+    definition: "Author of the document."
+    unit: text
+  title:
+    definition: "Title of the document."
+    unit: text
+  body:
+    definition: "Full text of the document."
+    unit: text
+  source:
+    definition: "Provider / origin of the peer benchmark data point."
+    unit: text
+  provider:
+    definition: "Provider of the public market index data."
+    unit: text
+
+  # ------------------------------------------------------------------ classifications / codes
+  strategy:
+    definition: "Top-level asset class strategy of the fund: PRIVATE_EQUITY or PRIVATE_CREDIT."
+    unit: code
+    vocabulary: strategy
+  sub_strategy:
+    definition: "Investment sub-strategy of the fund (BUYOUT, GROWTH, VENTURE, SECONDARIES, DIRECT_LENDING, MEZZANINE, OPPORTUNISTIC_CREDIT); for peer data, the sub-strategy of the peer fund."
+    unit: code
+    vocabulary: sub_strategy
+  model_sub_strategy:
+    definition: "sub_strategy whose calibrated cash-flow model parameters were used for the forecast, or '__ALL__' when the pooled calibration across all funds was used."
+    unit: code
+    vocabulary: sub_strategy
+  portfolio_scope:
+    definition: "Subset of an LP's fund interests pooled in the row: ALL, or a single strategy (PRIVATE_EQUITY, PRIVATE_CREDIT)."
+    unit: code
+    vocabulary: portfolio_scope
+  currency_basis:
+    definition: "Currency in which the row's amounts and returns are computed: LOCAL (fund currency) or USD."
+    unit: code
+    vocabulary: currency_basis
+  currency:
+    definition: "ISO 4217 code of the currency in which the row's amounts are denominated (for FX tables, the currency being converted to USD; for index metadata, the index currency)."
+    unit: code
+    vocabulary: currency
+  fund_currency:
+    definition: "ISO 4217 code of the fund's base (reporting) currency."
+    unit: code
+    vocabulary: currency
+  from_currency:
+    definition: "ISO 4217 code of the currency being converted (the 'from' leg of the FX rate)."
+    unit: code
+    vocabulary: currency
+  to_currency:
+    definition: "ISO 4217 code of the currency converted into (USD)."
+    unit: code
+    vocabulary: currency
+  direction:
+    definition: "Direction code. For cash flows: CALL (capital called from investors) or DISTRIBUTION (capital returned to investors). For covenant tests: MAX (actual must not exceed threshold, e.g. leverage) or MIN (actual must not fall below threshold, e.g. interest coverage)."
+    unit: code
+    vocabulary: direction
+  transaction_type:
+    definition: "Type of cash-flow transaction. Fund level: CAPITAL_CALL, MANAGEMENT_FEE, FUND_EXPENSES, DISTRIBUTION. Deal level: INITIAL_INVESTMENT, FOLLOW_ON_INVESTMENT, PARTIAL_REALIZATION, FULL_REALIZATION, WRITE_OFF, DIVIDEND. Loan level: FUNDING, PURCHASE, REVOLVER_DRAW, INTEREST, UPFRONT_FEE_AND_OID, COMMITMENT_FEE, AMENDMENT_FEE, PREPAYMENT_PREMIUM, SCHEDULED_AMORTIZATION, PREPAYMENT, REPAYMENT_AT_MATURITY, REVOLVER_REPAYMENT, RECOVERY, PIK_CAPITALIZATION, WRITE_OFF."
+    unit: code
+    vocabulary: transaction_type
+  transaction_subtype:
+    definition: "Finer classification of a fund-level or LP-level cash flow: INVESTMENT, MANAGEMENT_FEE, FUND_EXPENSES for calls; RETURN_OF_CAPITAL, REALIZED_GAIN, INCOME, DIVIDEND_INCOME for distributions."
+    unit: code
+    vocabulary: transaction_subtype
+  cash_flow_class:
+    definition: "Classification of a loan transaction: FUNDING (FUNDING, PURCHASE, REVOLVER_DRAW), INCOME (INTEREST, UPFRONT_FEE_AND_OID, COMMITMENT_FEE, AMENDMENT_FEE, PREPAYMENT_PREMIUM), PRINCIPAL (SCHEDULED_AMORTIZATION, PREPAYMENT, REPAYMENT_AT_MATURITY, REVOLVER_REPAYMENT, RECOVERY) or NON_CASH (PIK_CAPITALIZATION, WRITE_OFF)."
+    unit: code
+    vocabulary: cash_flow_class
+  report_status:
+    definition: "Status of a fund NAV report version: ESTIMATE, FINAL or RESTATED (precedence RESTATED > FINAL > ESTIMATE)."
+    unit: code
+    vocabulary: report_status
+  status_rank:
+    definition: "Numeric precedence of report_status used to pick the authoritative NAV: 1 = ESTIMATE, 2 = FINAL, 3 = RESTATED, 0 = other."
+    unit: score
+  fund_status:
+    definition: "Lifecycle status of the fund: FUNDRAISING, INVESTING, HOLDING, HARVESTING or LIQUIDATED."
+    unit: code
+    vocabulary: fund_status
+  investor_type:
+    definition: "Type of limited partner (e.g. PUBLIC_PENSION, CORPORATE_PENSION, ENDOWMENT, FOUNDATION, SOVEREIGN_WEALTH, INSURANCE, FAMILY_OFFICE, FUND_OF_FUNDS, WEALTH_PLATFORM)."
+    unit: code
+    vocabulary: investor_type
+  aum_band:
+    definition: "Band of the LP's own assets under management (e.g. <1bn, 1-10bn, 10-50bn, >50bn)."
+    unit: code
+    vocabulary: aum_band
+  kyc_status:
+    definition: "Know-your-customer onboarding status of the LP (e.g. APPROVED)."
+    unit: code
+    vocabulary: kyc_status
+  waterfall_type:
+    definition: "Distribution waterfall type of the fund (e.g. EUROPEAN = whole-of-fund: return of capital, preferred return, GP catch-up, then carry split)."
+    unit: code
+    vocabulary: waterfall_type
+  fee_basis_investment_period:
+    definition: "Base on which the management fee is charged during the investment period: COMMITMENT or INVESTED_CAPITAL."
+    unit: code
+    vocabulary: fee_basis
+  legal_structure:
+    definition: "Legal form of the fund vehicle (e.g. LP, SCSp)."
+    unit: code
+    vocabulary: legal_structure
+  domicile:
+    definition: "Jurisdiction in which the fund vehicle is domiciled (e.g. Delaware, Luxembourg)."
+    unit: text
+  domicile_country:
+    definition: "Country code of the LP's domicile."
+    unit: code
+    vocabulary: country
+  country_code:
+    definition: "ISO 3166-1 alpha-2 country code (of the company's or borrower's headquarters, in reference tables the country being described)."
+    unit: code
+    vocabulary: country
+  region:
+    definition: "Geographic region (e.g. North America, Europe, APAC) of the entity in the row: company, borrower, country or LP."
+    unit: code
+    vocabulary: region
+  primary_region:
+    definition: "Main geographic region of the fund's investment focus."
+    unit: code
+    vocabulary: region
+  primary_benchmark:
+    definition: "index_code of the fund's designated public market benchmark used for PME."
+    unit: code
+    vocabulary: index_code
+  sector:
+    definition: "Industry sector of the portfolio company or borrower (e.g. Technology, Healthcare)."
+    unit: code
+    vocabulary: sector
+  sector_code:
+    definition: "Short code of the sector (e.g. ENT for Energy Transition)."
+    unit: code
+    vocabulary: sector
+  sector_group:
+    definition: "Grouping of sectors by cyclicality: Defensive or Cyclical."
+    unit: code
+    vocabulary: sector_group
+  asset_class:
+    definition: "Asset class of the public market index (e.g. Public Equity, Credit)."
+    unit: code
+    vocabulary: asset_class
+  return_type:
+    definition: "Return convention of the index (e.g. TOTAL_RETURN)."
+    unit: code
+    vocabulary: return_type
+  tenor:
+    definition: "Tenor of the reference rate series (e.g. 3M)."
+    unit: code
+    vocabulary: tenor
+  security_type:
+    definition: "Type of security held in the deal (e.g. COMMON_EQUITY, PREFERRED_EQUITY)."
+    unit: code
+    vocabulary: security_type
+  deal_type:
+    definition: "Type of deal: CONTROL, MINORITY or LP_INTEREST_PURCHASE (secondaries)."
+    unit: code
+    vocabulary: deal_type
+  valuation_basis:
+    definition: "Operating metric the deal is valued on: EBITDA (EV/EBITDA) or REVENUE (EV/Revenue); determines the value-creation bridge formula."
+    unit: code
+    vocabulary: valuation_basis
+  valuation_metric:
+    definition: "Multiple used in the valuation: EV/EBITDA or EV/REVENUE."
+    unit: code
+    vocabulary: valuation_metric
+  valuation_method:
+    definition: "Fair value methodology of the mark (e.g. RECENT_TRANSACTION, MARKET_COMPARABLES, DCF, EXIT_PRICE)."
+    unit: code
+    vocabulary: valuation_method
+  reporting_basis:
+    definition: "Period basis of reported operating KPIs (e.g. LTM)."
+    unit: code
+    vocabulary: reporting_basis
+  document_type:
+    definition: "Type of unstructured document (e.g. BOARD_UPDATE)."
+    unit: code
+    vocabulary: document_type
+  facility_type:
+    definition: "Type of loan facility (e.g. FIRST_LIEN_TERM_LOAN, UNITRANCHE, REVOLVER, SECOND_LIEN_TERM_LOAN, MEZZANINE_NOTE, RESCUE_FINANCING, DISTRESSED_PURCHASE)."
+    unit: code
+    vocabulary: facility_type
+  seniority:
+    definition: "Seniority / lien position of the loan in the borrower's capital structure (FIRST_LIEN, UNITRANCHE, REVOLVER, SECOND_LIEN, MEZZANINE, SUBORDINATED)."
+    unit: code
+    vocabulary: seniority
+  rate_type:
+    definition: "Interest rate type of the loan: FLOATING (base rate + spread) or FIXED."
+    unit: code
+    vocabulary: rate_type
+  loan_status:
+    definition: "Servicing status of the loan at the as-of date: PERFORMING, WATCHLIST, NON_ACCRUAL (treated as default), REPAID, RESOLVED_LOSS or RESOLVED_RESTRUCTURED."
+    unit: code
+    vocabulary: loan_status
+  prev_status:
+    definition: "loan_status of the same loan at its previous position date."
+    unit: code
+    vocabulary: loan_status
+  lifecycle_bucket:
+    definition: "Normalised lifecycle of the loan derived from loan_status: PERFORMING, WATCHLIST, NON_PERFORMING (NON_ACCRUAL), RESOLVED (RESOLVED_*) or REALIZED (anything else, e.g. REPAID)."
+    unit: code
+    vocabulary: lifecycle_bucket
+  covenant_type:
+    definition: "Financial covenant tested (e.g. MAX_NET_LEVERAGE, MIN_INTEREST_COVERAGE)."
+    unit: code
+    vocabulary: covenant_type
+  test_result:
+    definition: "Result of the covenant test as reported: PASS or BREACH."
+    unit: code
+    vocabulary: test_result
+  realization_status:
+    definition: "Realisation status of the deal: WRITTEN_OFF (any WRITE_OFF transaction), REALIZED (a FULL_REALIZATION exit date exists), PARTIALLY_REALIZED (a PARTIAL_REALIZATION but no exit) or UNREALIZED."
+    unit: code
+    vocabulary: realization_status
+  moic_bucket:
+    definition: "Band of the deal's gross_moic: '<0.5x', '0.5-1.0x', '1.0-2.0x', '2.0-3.0x', '3.0-5.0x' or '>5.0x' (lower bound inclusive)."
+    unit: code
+    vocabulary: moic_bucket
+  dimension:
+    definition: "Exposure dimension the row breaks value down by: SECTOR, REGION, COUNTRY or INSTRUMENT_OR_METHOD (valuation method for PE deals, seniority for loans)."
+    unit: code
+    vocabulary: exposure_dimension
+  dimension_value:
+    definition: "Value of the exposure dimension for the row (a sector, region, country code, valuation method or loan seniority)."
+    unit: text
+  from_rating:
+    definition: "Internal risk rating ('1' to '5') of the loan at the start of a one-year rating transition (December position)."
+    unit: code
+    vocabulary: rating_state
+  to_state:
+    definition: "State of the loan four quarterly positions after the start of the transition (or its last known state if fewer remain): a rating '1'-'5', 'DEFAULT' (NON_ACCRUAL, RESOLVED_LOSS or RESOLVED_RESTRUCTURED) or 'REPAID'."
+    unit: code
+    vocabulary: rating_state
+  call_protection:
+    definition: "Call-premium schedule of the loan as call prices in points by year after origination, separated by '/' (e.g. '102/101' = callable at 102 in year 1, 101 in year 2, par thereafter); NULL when there is none."
+    unit: code
+  sentiment:
+    definition: "AI-assessed sentiment of the document text (ai_analyze_sentiment: positive, negative, neutral or mixed)."
+    unit: code
+    vocabulary: sentiment
+  health_classification:
+    definition: "AI classification of the company's health from the document text: on_track, watch or at_risk."
+    unit: code
+    vocabulary: health_classification
+  review_status:
+    definition: "Human review status of AI-drafted commentary (inserted as DRAFT; requires investor-relations review)."
+    unit: code
+    vocabulary: review_status
+  model:
+    definition: "Name of the model serving endpoint used to generate the text."
+    unit: text
+  summary:
+    definition: "AI-generated summary of the document (ai_summarize, about 40 words)."
+    unit: text
+  extracted:
+    definition: "AI-extracted entities from the document as a struct with fields risks, management_changes, liquidity_or_covenant_concerns, growth_drivers."
+    unit: json
+  draft_commentary:
+    definition: "LLM-drafted performance paragraph for the quarterly LP letter, generated from gold metrics only; a draft pending human review."
+    unit: text
+
+  # ------------------------------------------------------------------ dates / time
+  as_of_date:
+    definition: "Date at which the row's positions, balances and since-inception metrics are stated (a quarter end for quarterly tables; for forecasts, the date of the starting state)."
+    unit: date
+  period_start_date:
+    definition: "First day of the reporting period covered by the statement."
+    unit: date
+  period_end_date:
+    definition: "Last day of the reporting period (quarter end) the record refers to."
+    unit: date
+  quarter_end:
+    definition: "Last calendar day of a calendar quarter; for flows, the quarter end of the quarter containing flow_date."
+    unit: date
+  month_end:
+    definition: "Last calendar day of the month the rate observation applies to."
+    unit: date
+  calendar_date:
+    definition: "Calendar day of the gap-filled daily index series."
+    unit: date
+  price_date:
+    definition: "Date of the index level observation as delivered."
+    unit: date
+  rate_date:
+    definition: "Observation date of the FX or reference rate as delivered."
+    unit: date
+  flow_date:
+    definition: "Value date of a cash flow (parsed transaction date)."
+    unit: date
+  transaction_date:
+    definition: "Value date of a cash-flow transaction as delivered by the source (renamed flow_date in silver)."
+    unit: date
+  notice_date:
+    definition: "Date the capital call or distribution notice was issued to investors."
+    unit: date
+  commitment_date:
+    definition: "Date the LP commitment was accepted."
+    unit: date
+  issued_date:
+    definition: "Date the capital account statement was issued to the LP."
+    unit: date
+  payment_date:
+    definition: "Date carried interest was paid to the GP."
+    unit: date
+  first_close_date:
+    definition: "Date of the fund's first closing (start of fund age)."
+    unit: date
+  final_close_date:
+    definition: "Date of the fund's final closing."
+    unit: date
+  investment_period_end_date:
+    definition: "End date of the fund's investment (commitment) period."
+    unit: date
+  term_end_date:
+    definition: "Scheduled end of the fund's term (before extensions)."
+    unit: date
+  investment_date:
+    definition: "Date of the fund's initial investment in the deal."
+    unit: date
+  exit_date:
+    definition: "Date of the deal's latest FULL_REALIZATION or WRITE_OFF transaction; NULL while not fully exited."
+    unit: date
+  valuation_date:
+    definition: "Date (quarter end) of the fair value mark; in deal snapshots, the date of the latest available mark."
+    unit: date
+  origination_date:
+    definition: "Date the loan was originated (or purchased)."
+    unit: date
+  maturity_date:
+    definition: "Contractual final maturity date of the loan."
+    unit: date
+  test_date:
+    definition: "Period end date the covenant test relates to."
+    unit: date
+  reported_date:
+    definition: "Date the financial statements or test results for the period were delivered by the company or borrower."
+    unit: date
+  reported_at:
+    definition: "Timestamp at which the NAV report or valuation version was received; later versions supersede earlier ones."
+    unit: timestamp
+  final_reported_at:
+    definition: "Earliest timestamp at which a FINAL NAV report was received for the fund and period."
+    unit: timestamp
+  updated_at:
+    definition: "Source timestamp of the master-data snapshot; sequences SCD Type 2 versions."
+    unit: timestamp
+  last_modified:
+    definition: "Timestamp the loan facility record was last modified in the servicing system."
+    unit: timestamp
+  generated_at:
+    definition: "Timestamp at which the AI commentary was generated."
+    unit: timestamp
+  processed_at:
+    definition: "Timestamp at which the document was processed by the AI functions."
+    unit: timestamp
+  scored_at:
+    definition: "Timestamp (UTC) at which the model scored the row."
+    unit: timestamp
+  default_date:
+    definition: "as_of_date of the first quarterly position in which the loan moved to NON_ACCRUAL (the default event)."
+    unit: date
+  resolution_date:
+    definition: "Date of the latest RECOVERY or WRITE_OFF transaction on a defaulted loan; NULL while unresolved."
+    unit: date
+  forecast_quarter_end:
+    definition: "Quarter end of the forecast period (as_of_date advanced by horizon_q quarter ends)."
+    unit: date
+  data_as_of:
+    definition: "Latest position date available in the loan data, used to cap observable loan ages."
+    unit: date
+  first_cash_flow_date:
+    definition: "Date of the earliest cash flow included in the since-inception calculation."
+    unit: date
+  trough_date:
+    definition: "Date at which cumulative net cash flow (distributions - contributions) reached its minimum (J-curve trough)."
+    unit: date
+  breakeven_date:
+    definition: "First date on or after the J-curve trough at which cumulative net cash flow is >= 0; NULL if not yet reached (or no negative trough)."
+    unit: date
+  prev_as_of:
+    definition: "as_of_date of the previous NAV period of the same fund (start of the bridge period)."
+    unit: date
+  year:
+    definition: "Calendar year (YYYY)."
+    unit: code
+  quarter:
+    definition: "Calendar quarter number (1-4)."
+    unit: code
+  quarter_label:
+    definition: "Quarter label in the form YYYYQn (e.g. 2024Q3)."
+    unit: code
+  is_year_end:
+    definition: "True for the December quarter end."
+    unit: flag
+  vintage_year:
+    definition: "Vintage year of the fund (year of first close / first investment) as designated by the manager or peer data source."
+    unit: code
+  origination_vintage:
+    definition: "Calendar year of loan origination."
+    unit: code
+    formula: "year(origination_date)"
+  from_year:
+    definition: "Calendar year of the December position at which a rating transition starts; NULL for rows pooled across all years."
+    unit: code
+  founded_year:
+    definition: "Year the portfolio company was founded."
+    unit: code
+
+  # ------------------------------------------------------------------ durations / ages / counts
+  fund_age_years:
+    definition: "Age of the fund at the as-of date in years since first close."
+    unit: years
+    formula: "months_between(as_of_date, first_close_date) / 12"
+  fund_age_quarters:
+    definition: "Age of the fund in quarters at quarter_end, counting the quarter containing the first close as 1."
+    unit: quarters
+    formula: "floor(months_between(quarter_end, first_close_date) / 3) + 1"
+  age_quarters:
+    definition: "Fund age in quarters at the end of the forecast quarter (age at the as-of state plus horizon_q)."
+    unit: quarters
+  horizon_q:
+    definition: "Forecast horizon in quarters ahead of the as-of state (1 = next quarter)."
+    unit: quarters
+  quarters_since_origination:
+    definition: "Loan age bucket in quarters since origination (1-40); bucket q holds ages in (3(q-1), 3q] months, defaults are bucketed at ceil(months_from_origination_to_default / 3). The curve runs to ceil(months_between(data_as_of, 1 January of the vintage year) / 3), the oldest age any loan of the vintage can have reached, so no observed default is cut off (the last buckets are partially observed)."
+    unit: quarters
+  years_since_first_flow:
+    definition: "Years (ACT/365) from first_cash_flow_date to the as-of date."
+    unit: years
+  capital_duration_years:
+    definition: "Capital-weighted average holding period in years: distribution-weighted average flow time minus contribution-weighted average flow time, where the unreturned share of capital (1 - min(distributions, contributions) / contributions) is assumed held to the as-of date; floored at 0."
+    unit: years
+  years_to_breakeven:
+    definition: "Years (ACT/365) from the first cash flow to breakeven_date; NULL if breakeven not reached."
+    unit: years
+  holding_period_years:
+    definition: "Deal holding period in years from investment_date to exit_date, or to the as-of date if not exited."
+    unit: years
+    formula: "months_between(coalesce(exit_date, as_of_date), investment_date) / 12"
+  avg_holding_period_years:
+    definition: "Simple average of holding_period_years across the fund's deals."
+    unit: years
+  original_tenor_years:
+    definition: "Contractual tenor of the loan at origination in years."
+    unit: years
+    formula: "months_between(maturity_date, origination_date) / 12"
+  years_to_maturity:
+    definition: "Remaining time to contractual maturity at the as-of date, in years."
+    unit: years
+    formula: "months_between(maturity_date, as_of_date) / 12"
+  years_since_origination:
+    definition: "Loan age at the as-of date in years."
+    unit: years
+    formula: "months_between(as_of_date, origination_date) / 12"
+  wal_years:
+    definition: "Weighted average life of the loan in years: principal-weighted average time of the projected quarterly repayment schedule (amortisation at amort_rate, bullet at maturity)."
+    unit: years
+    formula: "sum(t * principal_t) / sum(principal_t)"
+  macaulay_duration:
+    definition: "Macaulay duration in years of the projected loan cash flows (total_coupon interest plus amortisation and bullet) discounted at ytm with quarterly compounding."
+    unit: years
+    formula: "sum(t * PV(cf_t)) / sum(PV(cf_t)), PV at (1 + ytm/4)^(-4t)"
+  modified_duration:
+    definition: "Modified duration of the loan: price sensitivity (in years) to a change in yield; for floating-rate loans this is a spread duration."
+    unit: years
+    formula: "macaulay_duration / (1 + ytm / 4)"
+  months_to_resolution:
+    definition: "Months from default_date to resolution_date."
+    unit: months
+    formula: "months_between(resolution_date, default_date)"
+  months_from_origination_to_default:
+    definition: "Months from origination_date to default_date."
+    unit: months
+    formula: "months_between(default_date, origination_date)"
+  days_past_due:
+    definition: "Number of days the loan's scheduled payments are past due at the as-of date."
+    unit: days
+  days_to_final:
+    definition: "Reporting lag in days from period end to the first FINAL NAV report."
+    unit: days
+    formula: "datediff(to_date(final_reported_at), period_end_date)"
+  cash_flow_count:
+    definition: "Number of cash-flow records dated on or before the as-of date included in the since-inception calculation."
+    unit: count
+  deal_count:
+    definition: "Number of deals (investments) in the fund."
+    unit: count
+  realized_deal_count:
+    definition: "Number of deals with realization_status REALIZED or WRITTEN_OFF."
+    unit: count
+  write_off_count:
+    definition: "Number of deals with realization_status WRITTEN_OFF."
+    unit: count
+  fund_count:
+    definition: "Number of distinct funds aggregated in the row."
+    unit: count
+  active_funds:
+    definition: "Number of distinct funds for which the LP has a capital account statement for the period."
+    unit: count
+  open_loan_count:
+    definition: "Number of open loans (loan_status PERFORMING, WATCHLIST or NON_ACCRUAL) in the portfolio."
+    unit: count
+  borrower_count:
+    definition: "Number of distinct borrowers among open loans."
+    unit: count
+  loan_count:
+    definition: "Number of loan-year observations making the rating transition."
+    unit: count
+  loans_originated:
+    definition: "Number of loans originated in the vintage and sub-strategy."
+    unit: count
+  defaults:
+    definition: "Number of loan defaults falling in the vintage, sub-strategy and age bucket."
+    unit: count
+  cumulative_defaults:
+    definition: "Running count of defaults from origination up to and including the age bucket."
+    unit: count
+  peer_count:
+    definition: "Number of peer funds (same sub_strategy, vintage_year and as_of_date) in the comparison."
+    unit: count
+  report_versions:
+    definition: "Number of NAV report versions received for the fund and period."
+    unit: count
+  version_count:
+    definition: "Number of valuation versions received for the investment and valuation date."
+    unit: count
+  breaches_last_4:
+    definition: "Number of breaches in the last four tests (including the current one) of the same loan and covenant."
+    unit: count
+  waivers_last_4:
+    definition: "Number of waivers granted in the last four tests (including the current one) of the same loan and covenant."
+    unit: count
+  employees:
+    definition: "Number of employees of the portfolio company at period end."
+    unit: count
+  close_number:
+    definition: "Sequence number of the fund closing at which the commitment was admitted (1 = first close)."
+    unit: code
+
+  # ------------------------------------------------------------------ flags
+  recallable:
+    definition: "True when the distribution may be recalled (re-called) by the fund, as flagged by the fund administrator (typically return-of-capital distributions made during the investment period). On LP cash flows: the allocated fund distribution is recallable, or the row is an EQUALIZATION_RETURN."
+    unit: flag
+  recallable_distribution:
+    definition: "The distribution amount when the row is recallable, else 0 (adds back to the ILPA unfunded commitment)."
+    unit: currency_amount
+    formula: "distribution if recallable else 0"
+  fund_transaction_known:
+    definition: "True when the LP allocation's fund_transaction_id matches a fund transaction that passed silver data quality (allocations of quarantined / unknown fund transactions are dropped from silver, except LP-to-LP TRANSFER_IN / TRANSFER_OUT rows that have no fund transaction by design)."
+    unit: flag
+  valid_from:
+    definition: "Start (inclusive) of the period in which this version of the loan terms was in force."
+    unit: date
+  valid_to:
+    definition: "End (exclusive) of the period in which this version of the loan terms was in force; 9999-12-31 for the current terms."
+    unit: date
+  is_gp_commitment:
+    definition: "True when the commitment is the general partner's own commitment to the fund."
+    unit: flag
+  recycling_allowed:
+    definition: "True when the fund may reinvest (recycle) distributed proceeds."
+    unit: flag
+  is_fee_or_expense:
+    definition: "True when the fund cash flow is a management fee or fund expense call."
+    unit: flag
+    formula: "transaction_type IN ('MANAGEMENT_FEE', 'FUND_EXPENSES')"
+  is_realization_event:
+    definition: "True for deal transactions that realise value: PARTIAL_REALIZATION, FULL_REALIZATION or WRITE_OFF."
+    unit: flag
+  is_filled:
+    definition: "True when no index level was observed on the calendar day and the level was forward-filled from the latest prior observation."
+    unit: flag
+  was_restated:
+    definition: "True when a value was superseded after first delivery: for valuations, more than one version exists for the investment and valuation date; for fund NAV, a RESTATED report exists for the period."
+    unit: flag
+  sponsor_backed:
+    definition: "True when the borrower is owned by a private equity sponsor."
+    unit: flag
+  covenant_lite:
+    definition: "True when the loan has no maintenance financial covenants (covenant-lite)."
+    unit: flag
+  non_accrual_flag:
+    definition: "True when the loan is on non-accrual (interest no longer accrued)."
+    unit: flag
+  is_open:
+    definition: "True when the loan is outstanding: loan_status PERFORMING, WATCHLIST or NON_ACCRUAL."
+    unit: flag
+  is_floating:
+    definition: "True when rate_type is FLOATING."
+    unit: flag
+  floor_in_the_money:
+    definition: "True when the loan is floating-rate and its base-rate floor exceeds the current base rate (the floor is binding)."
+    unit: flag
+    formula: "is_floating AND floor_bps / 10000 > coalesce(base_rate, 0)"
+  is_downgrade:
+    definition: "True when the internal risk rating worsened versus the previous position (rating_change_qoq > 0)."
+    unit: flag
+  defaulted_this_quarter:
+    definition: "True when the loan is NON_ACCRUAL at the as-of date and was not NON_ACCRUAL at its previous position (new default in the quarter)."
+    unit: flag
+  covenant_breach_flag:
+    definition: "1 when any covenant test of the loan dated at the as-of date is a breach, 0 when tests exist and none breached, NULL when no test."
+    unit: flag
+  covenant_waiver_flag:
+    definition: "1 when a waiver was granted on any covenant test of the loan dated at the as-of date, 0 otherwise, NULL when no test."
+    unit: flag
+  waiver_granted:
+    definition: "True when the lender waived the covenant breach."
+    unit: flag
+  is_breach:
+    definition: "True when the covenant test result is BREACH."
+    unit: flag
+    formula: "test_result = 'BREACH'"
+  early_warning:
+    definition: "True when the latest covenant headroom is below 10% but the test is not (yet) a breach."
+    unit: flag
+    formula: "headroom_pct < 0.10 AND NOT is_breach"
+  deteriorating:
+    definition: "True when covenant headroom fell by more than 5 percentage points versus the prior test."
+    unit: flag
+    formula: "headroom_change < -0.05"
+  is_resolved:
+    definition: "True when the defaulted loan has a recovery or write-off transaction (resolution_date is not NULL)."
+    unit: flag
+  had_follow_on:
+    definition: "True when the deal received at least one FOLLOW_ON_INVESTMENT."
+    unit: flag
+  is_loss:
+    definition: "True when the deal's total value is below invested capital."
+    unit: flag
+    formula: "total_value < invested_capital"
+  is_held:
+    definition: "True when the company has a fair value mark for the period (the position was held at that date)."
+    unit: flag
+  is_labelled:
+    definition: "True when the default outcome over the next four quarters is observable: the four-quarter horizon ends on or before the latest data date, or the loan already defaulted within it."
+    unit: flag
+  default_next_4q:
+    definition: "Model label: 1 when the loan's first NON_ACCRUAL date falls after the as-of date and within the next four quarter ends, else 0."
+    unit: flag
+  is_pooled_all_years:
+    definition: "True for transition rows pooled across all start years (from_year is NULL)."
+    unit: flag
+
+  # ------------------------------------------------------------------ fund terms
+  target_size:
+    definition: "Target fund size (total commitments sought) in fund currency."
+    unit: currency_amount
+  fund_size:
+    definition: "Total committed capital of the fund in fund currency; used as the fund-level commitment."
+    unit: currency_amount
+  management_fee_rate:
+    definition: "Annual management fee rate during the investment period."
+    unit: rate
+  post_ip_management_fee_rate:
+    definition: "Annual management fee rate after the investment period ends."
+    unit: rate
+  carried_interest_rate:
+    definition: "GP share of fund profits (carried interest) under the waterfall."
+    unit: ratio
+  preferred_return_rate:
+    definition: "Annual compounding hurdle (preferred return) LPs receive before carried interest."
+    unit: rate
+  catch_up_rate:
+    definition: "Share of distributions allocated to the GP in the catch-up tier until the GP holds carried_interest_rate of profits (1.0 = full catch-up)."
+    unit: ratio
+  fee_discount_pct:
+    definition: "Management fee discount granted on the commitment (1.0 = fee-free, e.g. GP commitment)."
+    unit: ratio
+
+  # ------------------------------------------------------------------ cash flows & balances (fund / LP)
+  amount:
+    definition: "Absolute (non-negative) amount of a transaction or notice line in its currency; direction is given by direction, transaction_type or cash_flow_class. For LP notices it is the LP's allocated share; quarantined rows may hold invalid values."
+    unit: currency_amount
+  contribution:
+    definition: "Capital paid in, as a non-negative amount: the cash-flow amount when it is a contribution (fund/LP CALL, deal INITIAL_INVESTMENT or FOLLOW_ON_INVESTMENT, loan FUNDING class), else 0. In forecast tables, the projected contribution in the forecast quarter."
+    unit: currency_amount
+  distribution:
+    definition: "Capital returned, as a non-negative amount: the cash-flow amount when it is a distribution (fund/LP DISTRIBUTION, any non-investment deal transaction, loan INCOME or PRINCIPAL class), else 0. In forecast tables, the projected distribution in the forecast quarter."
+    unit: currency_amount
+  net_cash_flow:
+    definition: "Signed net cash flow from the LP perspective (negative = net cash paid in)."
+    unit: currency_amount
+    formula: "distribution - contribution"
+  fx_rate_to_usd:
+    definition: "Average FX rate (USD per unit of currency) of the flow's calendar month, used to convert the flow to USD."
+    unit: rate
+  fx_spot_to_usd:
+    definition: "Month-end spot FX rate (USD per unit of currency) at the period, position or valuation date, used to convert balances to USD."
+    unit: rate
+  spot_rate:
+    definition: "Month-end spot exchange rate: units of USD per one unit of currency (1.0 for USD)."
+    unit: rate
+  average_rate:
+    definition: "Average exchange rate over the month: units of USD per one unit of currency (1.0 for USD)."
+    unit: rate
+  contributions:
+    definition: "Sum of fund-level contributions (calls including management fees and expenses) in the period (quarter)."
+    unit: currency_amount
+  distributions:
+    definition: "Sum of distributions to investors in the period: fund-level distributions per quarter, or the LP's distributions in a capital account statement period."
+    unit: currency_amount
+  management_fees:
+    definition: "Management fees called from investors in the quarter (contributions with transaction_type MANAGEMENT_FEE)."
+    unit: currency_amount
+  fund_expenses:
+    definition: "Fund expenses called from investors in the quarter (contributions with transaction_type FUND_EXPENSES)."
+    unit: currency_amount
+  cumulative_management_fees:
+    definition: "Management fees called since inception up to the as-of date."
+    unit: currency_amount
+  cumulative_fund_expenses:
+    definition: "Fund expenses called since inception up to the as-of date."
+    unit: currency_amount
+  balances:
+    definition: "Nested JSON object of the capital account statement holding beginning_balance, contributions_investments, contributions_management_fees, contributions_expenses, distributions, net_investment_income_and_gains and ending_balance."
+    unit: json
+  beginning_balance:
+    definition: "LP capital account balance at the start of the statement period."
+    unit: currency_amount
+  contributions_investments:
+    definition: "LP contributions for investments in the statement period."
+    unit: currency_amount
+  contributions_management_fees:
+    definition: "LP contributions for management fees in the statement period."
+    unit: currency_amount
+  contributions_expenses:
+    definition: "LP contributions for fund expenses in the statement period."
+    unit: currency_amount
+  contributions_total:
+    definition: "Total LP contributions in the statement period."
+    unit: currency_amount
+    formula: "contributions_investments + contributions_management_fees + contributions_expenses"
+  net_investment_income_and_gains:
+    definition: "LP's share of net investment income and realised / unrealised gains (net of fees and carry) in the statement period."
+    unit: currency_amount
+  ending_balance:
+    definition: "LP capital account balance (the LP's NAV in the fund) at the end of the statement period; expected to equal beginning_balance + contributions_total - distributions + net_investment_income_and_gains."
+    unit: currency_amount
+  commitment:
+    definition: "Committed capital the since-inception metrics are measured against: fund_size for fund rows (times as-of spot in USD rows), the LP's commitment_amount for LP rows (LP portfolios: each fund's latest stated commitment carried forward, converted at the commitment-month spot (blended over closes, per the FX rules) and summed); NULL where no commitment applies (deal rows). In the raw capital account feed, a nested JSON object with commitment_amount, cumulative_contributions and unfunded_commitment."
+    unit: currency_amount
+  commitment_amount:
+    definition: "Total committed amount: an LP's commitment to a fund (commitments, capital accounts) or the lender's total commitment to a loan facility."
+    unit: currency_amount
+  cumulative_contributions:
+    definition: "LP contributions since inception up to the statement period end."
+    unit: currency_amount
+  unfunded_commitment:
+    definition: "Commitment not yet drawn: for LPs, commitment_amount less cumulative contributions (floored at 0) per the statement; for loans, the undrawn facility amount."
+    unit: currency_amount
+  carried_interest_paid:
+    definition: "Carried interest paid to the GP on the payment date."
+    unit: currency_amount
+  net_asset_value:
+    definition: "Fund net asset value at period end as reported by the fund administrator (after accrued carried interest)."
+    unit: currency_amount
+  gross_asset_value:
+    definition: "Fund total asset value (investments at fair value plus cash) before deducting accrued carried interest."
+    unit: currency_amount
+  accrued_carried_interest:
+    definition: "Carried interest accrued to the GP on unrealised gains (hypothetical liquidation) at period end, not yet paid."
+    unit: currency_amount
+  cumulative_carried_interest_paid:
+    definition: "Carried interest paid to the GP since inception up to period end."
+    unit: currency_amount
+  cash_and_equivalents:
+    definition: "Cash and cash equivalents held by the fund at period end."
+    unit: currency_amount
+  investments_at_value:
+    definition: "Fund investments at fair value, i.e. gross asset value excluding cash."
+    unit: currency_amount
+    formula: "gross_asset_value - coalesce(cash_and_equivalents, 0)"
+
+  # ------------------------------------------------------------------ since-inception performance engine (METRIC_FIELDS)
+  paid_in:
+    definition: "Paid-in capital: sum of contributions dated on or before the as-of date. In forecast tables, projected cumulative paid-in at the end of the forecast quarter."
+    unit: currency_amount
+    formula: "sum(contribution where flow_date <= as_of_date)"
+  distributed:
+    definition: "Cumulative distributions: sum of distributions dated on or before the as-of date."
+    unit: currency_amount
+    formula: "sum(distribution where flow_date <= as_of_date)"
+  nav:
+    definition: "Residual (unrealised) value at the as-of date used as the terminal value of the cash-flow stream: fund reported net_asset_value for fund rows, LP capital account ending_balance for LP rows. In forecast tables, projected NAV at the end of the forecast quarter."
+    unit: currency_amount
+    formula: "authoritative net_asset_value at the latest period_end_date <= as_of_date (RESTATED > FINAL > ESTIMATE, then latest reported_at)"
+  total_value:
+    definition: "Total value: cumulative distributions plus residual value."
+    unit: currency_amount
+    formula: "distributed + nav (deal rows: realized_proceeds + unrealized_value)"
+  net_gain:
+    definition: "Total value less paid-in capital."
+    unit: currency_amount
+    formula: "total_value - paid_in"
+  tvpi:
+    definition: "Total value to paid-in multiple (MOIC when computed on deal flows); for peer funds, as reported by the peer data source."
+    unit: multiple
+    formula: "(distributed + nav) / paid_in"
+  dpi:
+    definition: "Distributions to paid-in (realisation) multiple; for peer funds, as reported by the peer data source."
+    unit: multiple
+    formula: "distributed / paid_in"
+  rvpi:
+    definition: "Residual value to paid-in multiple; for peer funds, as reported by the peer data source."
+    unit: multiple
+    formula: "nav / paid_in"
+  pic:
+    definition: "Paid-in capital ratio: share of commitment drawn."
+    unit: ratio
+    formula: "paid_in / commitment"
+  unfunded:
+    definition: "Remaining unfunded commitment (dry powder) per ILPA: commitment less contributions against the commitment plus recallable distributions (which the GP may call again), floored at 0; NULL when commitment is unknown. Contributions against the commitment are paid_in for funds and the capital-account cumulative_contributions for an LP in a fund. Uncalled commitments are released when the fund is wound up: unfunded = 0 from the fund's economic liquidation date, i.e. for a fund whose current status is LIQUIDATED or whose term_end_date has passed, the quarter of its last fund-level cash flow (final distribution) or, if later, the first quarter after its last positive NAV (the SCD2 start of the LIQUIDATED dim_fund version is a snapshot load date, not the economic date); a liquidated fund therefore adds nothing to dry powder, AUM or LP unfunded. LP programme unfunded (lp_portfolio_performance_quarterly ALL = lp_liquidity_quarterly.unfunded_usd, one definition) is the sum over every fund held of its latest LP unfunded carried forward from the latest statement (0 once liquidated) at the as-of spot, never netted across funds. In forecast tables, projected unfunded at the end of the forecast quarter."
+    unit: currency_amount
+    formula: "CASE WHEN as_of_date >= liquidated_from THEN 0 ELSE max(commitment - contributions_against_commitment + recallable_distributions, 0) END"
+  exposure:
+    definition: "Total exposure: residual value plus unfunded commitment (unfunded treated as 0 when unknown)."
+    unit: currency_amount
+    formula: "nav + coalesce(unfunded, 0)"
+  irr:
+    definition: "Since-inception internal rate of return (annualised XIRR, ACT/365) of the cash-flow stream from the investor perspective (contributions negative, distributions positive), with nav at the as-of date as a final inflow; NULL when the flows do not change sign."
+    unit: rate
+    formula: "XIRR({-contribution + distribution at each flow_date} + {+nav at as_of_date})"
+  irr_has_multiple_roots:
+    definition: "True when the since-inception cash-flow stream behind irr has more than one IRR (NPV changes sign more than once); irr then reports the root closest to 10%. UIs should warn that the IRR is ambiguous."
+    unit: flag
+    formula: "count(roots of XNPV(r) = 0, r > -100%) > 1"
+  gross_irr_has_multiple_roots:
+    definition: "True when the deal / fund gross cash-flow stream behind gross_irr has more than one IRR; gross_irr then reports the root closest to 10%."
+    unit: flag
+    formula: "count(roots of XNPV(r) = 0, r > -100%) > 1"
+  loan_irr_has_multiple_roots:
+    definition: "True when the loan cash-flow stream behind loan_irr has more than one IRR; loan_irr then reports the root closest to 10%."
+    unit: flag
+    formula: "count(roots of XNPV(r) = 0, r > -100%) > 1"
+  realized_irr:
+    definition: "Internal rate of return of the realised cash flows only (no terminal value)."
+    unit: rate
+    formula: "XIRR({distribution - contribution at each flow_date})"
+  trough_net_cash_flow:
+    definition: "Most negative cumulative net cash flow (distributions - contributions, by date) since inception: the depth of the J-curve."
+    unit: currency_amount
+    formula: "min over dates of cumsum(distribution - contribution)"
+  ks_pme:
+    definition: "Kaplan-Schoar public market equivalent: index-compounded distributions plus residual value divided by index-compounded contributions; > 1 means outperformance of benchmark_code."
+    unit: multiple
+    formula: "(sum(distribution_t * I_T / I_t) + nav) / sum(contribution_t * I_T / I_t), I = benchmark index level, T = as_of_date"
+  direct_alpha:
+    definition: "Direct Alpha (Gredil, Griffiths, Stucke): annualised IRR of the cash flows future-valued to the as-of date with the benchmark index, plus nav; the annual excess return over the benchmark."
+    unit: rate
+    formula: "XIRR({(distribution_t - contribution_t) * I_T / I_t} + {nav at T})"
+  direct_alpha_continuous:
+    definition: "Direct Alpha expressed as a continuously compounded rate."
+    unit: rate
+    formula: "ln(1 + direct_alpha)"
+  ln_pme_irr:
+    definition: "Long-Nickels PME IRR: IRR of the actual flows with a terminal value equal to the index-replicated NAV (ln_pme_nav); NULL when ln_pme_nav < 0 (the replicating portfolio would be short); with ln_pme_nav = 0 it is the IRR of the realised flows."
+    unit: rate
+    formula: "XIRR({distribution_t - contribution_t} + {ln_pme_nav at T})"
+  ln_pme_nav:
+    definition: "Long-Nickels replicated NAV: value at the as-of date of investing every contribution in the benchmark index and withdrawing every distribution from it."
+    unit: currency_amount
+    formula: "sum(contribution_t * I_T / I_t) - sum(distribution_t * I_T / I_t)"
+  pme_plus_irr:
+    definition: "PME+ (Rouvinez 2003) IRR: IRR of contributions and lambda-scaled distributions with the fund's nav as terminal value, so the index-replicating portfolio ends at the fund NAV. NULL with pme_plus_reliable = False when lambda is outside 0 <= lambda <= 10 (pme_plus_lambda shows the value) or when there are no distributions (lambda undefined, pme_plus_lambda NULL); engine and reference implementation agree."
+    unit: rate
+    formula: "XIRR({pme_plus_lambda * distribution_t - contribution_t} + {nav at T})"
+  pme_plus_lambda:
+    definition: "PME+ distribution scaling factor lambda; NULL when there are no distributions."
+    unit: ratio
+    formula: "(sum(contribution_t * I_T / I_t) - nav) / sum(distribution_t * I_T / I_t)"
+  pme_plus_reliable:
+    definition: "False when PME+ is not meaningful (pme_plus_irr is then NULL): pme_plus_lambda outside the band 0 <= lambda <= 10, or no distributions (lambda undefined, pme_plus_lambda NULL). True otherwise."
+    unit: flag
+    formula: "pme_plus_lambda IS NOT NULL AND 0 <= pme_plus_lambda <= 10"
+  index_irr_equivalent:
+    definition: "IRR an investor would have earned by investing the contributions in the benchmark index and holding to the as-of date. Contributions only: distributions are ignored, so once a fund has distributed it is NOT comparable with the fund IRR (compare irr with ln_pme_irr or pme_plus_irr, or use ks_pme / direct_alpha)."
+    unit: rate
+    formula: "XIRR({-contribution_t} + {sum(contribution_t * I_T / I_t) at T})"
+  irr_excess_vs_ln_pme:
+    definition: "Excess IRR over the Long-Nickels PME (IRR spread vs the benchmark)."
+    unit: rate
+    formula: "irr - ln_pme_irr"
+
+  # ------------------------------------------------------------------ fund-level gross / net / peers / bridge
+  net_irr:
+    definition: "Net (after fees, expenses and carried interest) since-inception IRR of a fund from the LP perspective: for the platform's funds the fund irr (LOCAL basis, primary benchmark row); for peer funds, as reported by the peer data source."
+    unit: rate
+  net_tvpi:
+    definition: "Net TVPI of the fund (LOCAL basis, primary benchmark row of fund performance)."
+    unit: multiple
+  net_paid_in:
+    definition: "Net paid-in capital of the fund: LP contributions including fees and expenses (paid_in of fund performance, LOCAL basis)."
+    unit: currency_amount
+  gross_invested:
+    definition: "Gross invested capital: cumulative deal investments and loan fundings (deal/loan-level contributions) up to the as-of date."
+    unit: currency_amount
+  gross_realized:
+    definition: "Gross realised proceeds: cumulative deal proceeds and loan income and principal received (deal/loan-level distributions) up to the as-of date."
+    unit: currency_amount
+  gross_unrealized_value:
+    definition: "Gross unrealised value at the as-of date: sum of deal fair values and loan fair values plus accrued interest."
+    unit: currency_amount
+  gross_moic:
+    definition: "Gross multiple on invested capital computed on deal/loan-level flows before fund fees, expenses and carry (fund level: (gross_realized + gross_unrealized_value) / gross_invested; deal level: (realized_proceeds + unrealized_value) / invested_capital)."
+    unit: multiple
+    formula: "(gross_realized + gross_unrealized_value) / gross_invested"
+  gross_irr:
+    definition: "Gross IRR: since-inception XIRR (ACT/365) of deal-level (PE) or loan-level (credit) flows - investments negative, proceeds positive - with unrealised value at the as-of date as a terminal inflow; before fund fees, expenses and carried interest."
+    unit: rate
+    formula: "XIRR({-investment + proceeds at each transaction_date} + {+unrealized_value at as_of_date})"
+  irr_quartile:
+    definition: "Quartile of the fund's net IRR within peer funds of the same sub-strategy and vintage year (1 = top quartile), assigned by comparing irr with the published boundaries; NULL when irr is NULL."
+    unit: code
+    formula: "1 if irr >= peer_irr_upper_quartile, 2 if >= peer_irr_median, 3 if >= peer_irr_lower_quartile, else 4"
+  tvpi_quartile:
+    definition: "Quartile of the fund's net TVPI within peer funds of the same sub-strategy and vintage year (1 = top quartile), assigned by comparing tvpi with the published boundaries; NULL when tvpi is NULL."
+    unit: code
+    formula: "1 if tvpi >= peer_tvpi_upper_quartile, 2 if >= peer_tvpi_median, 3 if >= peer_tvpi_lower_quartile, else 4"
+  irr_percentile:
+    definition: "Mid-rank percentile rank (0-100) of the fund's irr within its peer group (same sub_strategy, vintage_year, as_of_date): share of peers with a strictly lower peer-reported net_irr plus half the share of ties, times 100; NULL when the fund's irr is NULL. One implementation (pm_analytics.fund_metrics.peer_rank) for gold and the library."
+    unit: score
+    formula: "(avg(peer net_irr < irr) + 0.5 * avg(peer net_irr = irr)) * 100"
+  peer_irr_median:
+    definition: "Median (50th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported net_irr across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+    unit: rate
+  peer_irr_upper_quartile:
+    definition: "Upper quartile boundary (75th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported net_irr across peer funds with the same sub_strategy and vintage_year at the same as_of_date; the irr_quartile boundary."
+    unit: rate
+  peer_irr_lower_quartile:
+    definition: "Lower quartile boundary (25th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported net_irr across peer funds with the same sub_strategy and vintage_year at the same as_of_date; the irr_quartile boundary."
+    unit: rate
+  tvpi_percentile:
+    definition: "Mid-rank percentile rank (0-100) of the fund's tvpi within its peer group (same sub_strategy, vintage_year, as_of_date): share of peers with a strictly lower peer-reported tvpi plus half the share of ties, times 100; NULL when the fund's tvpi is NULL. One implementation (pm_analytics.fund_metrics.peer_rank) for gold and the library."
+    unit: score
+    formula: "(avg(peer tvpi < tvpi) + 0.5 * avg(peer tvpi = tvpi)) * 100"
+  peer_tvpi_median:
+    definition: "Median (50th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported tvpi across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+    unit: multiple
+  peer_tvpi_upper_quartile:
+    definition: "Upper quartile boundary (75th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported tvpi across peer funds with the same sub_strategy and vintage_year at the same as_of_date; the tvpi_quartile boundary."
+    unit: multiple
+  peer_tvpi_lower_quartile:
+    definition: "Lower quartile boundary (25th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported tvpi across peer funds with the same sub_strategy and vintage_year at the same as_of_date; the tvpi_quartile boundary."
+    unit: multiple
+  dpi_percentile:
+    definition: "Mid-rank percentile rank (0-100) of the fund's dpi within its peer group (same sub_strategy, vintage_year, as_of_date): share of peers with a strictly lower peer-reported dpi plus half the share of ties, times 100; NULL when the fund's dpi is NULL. One implementation (pm_analytics.fund_metrics.peer_rank) for gold and the library."
+    unit: score
+    formula: "(avg(peer dpi < dpi) + 0.5 * avg(peer dpi = dpi)) * 100"
+  peer_dpi_median:
+    definition: "Median (50th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported dpi across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+    unit: multiple
+  dpi_quartile:
+    definition: "Quartile of the fund's DPI within peer funds of the same sub-strategy and vintage year (1 = top quartile), by comparison with the linear-interpolated peer boundaries of peer DPI; NULL when dpi is NULL."
+    unit: code
+    formula: "1 if dpi >= 75th pct of peer dpi, 2 if >= peer_dpi_median, 3 if >= 25th pct, else 4"
+  irr_gross_net_spread:
+    definition: "Gross-to-net IRR spread (fee, expense and carry drag)."
+    unit: rate
+    formula: "gross_irr - net_irr"
+  multiple_gross_net_spread:
+    definition: "Gross-to-net multiple spread."
+    unit: multiple
+    formula: "gross_moic - net_tvpi"
+  total_carry:
+    definition: "Total carried interest: accrued (unpaid) plus cumulative paid."
+    unit: currency_amount
+    formula: "coalesce(accrued_carried_interest, 0) + coalesce(cumulative_carried_interest_paid, 0)"
+  fees_pct_of_commitment:
+    definition: "Cumulative management fees as a share of fund size."
+    unit: ratio
+    formula: "cumulative_management_fees / fund_size"
+  total_cost_pct_of_paid_in:
+    definition: "Total cost of the fund structure (fees, expenses and carry) as a share of net paid-in capital."
+    unit: ratio
+    formula: "(cumulative_management_fees + cumulative_fund_expenses + total_carry) / net_paid_in"
+  begin_nav:
+    definition: "Fund net asset value at the previous NAV period (0 for the first period)."
+    unit: currency_amount
+  end_nav:
+    definition: "Fund net asset value at the as-of date (closing NAV of the bridge)."
+    unit: currency_amount
+    formula: "net_asset_value"
+  begin_cash:
+    definition: "Fund cash and equivalents at the previous NAV period (0 for the first period)."
+    unit: currency_amount
+  begin_accrued_carry:
+    definition: "Accrued carried interest at the previous NAV period (0 for the first period)."
+    unit: currency_amount
+  begin_carry_paid:
+    definition: "Cumulative carried interest paid as at the previous NAV period (0 for the first period)."
+    unit: currency_amount
+  gross_investments:
+    definition: "Deal investments and loan fundings made by the fund in the quarter (deal/loan-level contributions)."
+    unit: currency_amount
+  gross_proceeds:
+    definition: "Deal proceeds and loan income and principal received by the fund in the quarter (deal/loan-level distributions)."
+    unit: currency_amount
+  carry_paid_in_quarter:
+    definition: "Carried interest paid to the GP during the quarter."
+    unit: currency_amount
+    formula: "cumulative_carried_interest_paid - begin_carry_paid"
+  gross_value_change:
+    definition: "Investment value change in the quarter before fees and carry: change in investments at value adjusted for deal investments and proceeds."
+    unit: currency_amount
+    formula: "(investments_at_value - begin_investments_at_value) - gross_investments + gross_proceeds"
+  fees_and_expenses:
+    definition: "NAV bridge component for management fees and fund expenses called in the quarter (negative = reduces NAV)."
+    unit: currency_amount
+    formula: "-(management_fees + fund_expenses)"
+  carried_interest_change:
+    definition: "NAV bridge component for carried interest: negative of the change in accrued carry plus carry paid in the quarter."
+    unit: currency_amount
+    formula: "-((accrued_carried_interest - begin_accrued_carry) + carry_paid_in_quarter)"
+  net_value_change:
+    definition: "Change in fund NAV in the quarter excluding LP contributions and distributions (net investment result)."
+    unit: currency_amount
+    formula: "net_asset_value - begin_nav - contributions + distributions"
+  other:
+    definition: "Reconciling residual of the NAV bridge not explained by gross value change, fees and expenses, and carry."
+    unit: currency_amount
+    formula: "net_value_change - gross_value_change - fees_and_expenses - carried_interest_change"
+  other_pct_of_begin_nav:
+    definition: "NAV bridge residual as a share of beginning NAV."
+    unit: ratio
+    formula: "other / begin_nav"
+  quarterly_net_return_modified_dietz:
+    definition: "Quarterly net fund return by Modified Dietz (GIPS) with day-weighted external flows: each contribution / distribution is weighted by the share of the calendar quarter remaining after its flow_date. NULL when the average capital (denominator) is <= 0 or the fund has no NAV at either end of the quarter (begin_nav = end_nav = 0, e.g. a fee-only quarter before the first investment)."
+    unit: rate
+    formula: "net_value_change / (begin_nav + sum((contribution_i - distribution_i) * W_i)), W_i = days(flow_date_i -> quarter end) / days in quarter"
+  estimate_nav:
+    definition: "NAV reported with status ESTIMATE for the fund and period (max if several)."
+    unit: currency_amount
+  final_nav:
+    definition: "NAV reported with status FINAL for the fund and period (max if several)."
+    unit: currency_amount
+  restated_nav:
+    definition: "NAV reported with status RESTATED for the fund and period (max if several); NULL if never restated."
+    unit: currency_amount
+  authoritative_nav:
+    definition: "NAV of highest precedence for the period."
+    unit: currency_amount
+    formula: "coalesce(restated_nav, final_nav, estimate_nav)"
+  estimate_vs_final_pct:
+    definition: "Relative deviation of the estimated NAV from the final NAV."
+    unit: ratio
+    formula: "estimate_nav / final_nav - 1"
+  restatement_pct:
+    definition: "Relative change of the restated NAV versus the final NAV."
+    unit: ratio
+    formula: "restated_nav / final_nav - 1"
+  aum_usd:
+    definition: "Assets under management in USD: NAV plus unfunded commitments, summed across funds. Liquidated funds contribute nothing (NAV 0, uncalled commitment released)."
+    unit: currency_amount
+    formula: "sum(exposure) on USD currency basis"
+  dry_powder_usd:
+    definition: "Uncalled (unfunded) commitments in USD per ILPA (recallable distributions added back), summed across funds. Excludes the commitments of wound-up funds, released from their liquidation date (see unfunded)."
+    unit: currency_amount
+    formula: "sum(unfunded) on USD currency basis"
+  commitments_usd:
+    definition: "Fund commitments (fund_size converted at as-of spot) in USD, summed across funds."
+    unit: currency_amount
+    formula: "sum(commitment) on USD currency basis"
+
+  # ------------------------------------------------------------------ LP analytics
+  look_through_value_usd:
+    definition: "LP's look-through share of underlying fund fair value in USD: fund exposure fair value times the LP's economic share of the fund at the as-of date = LP capital-account NAV / fund NAV (both fund currency; the knowledge graph's HAS_STAKE_IN share). Reflects closes, fee discounts, transfers and equalisation; no exposure without a statement or when fund NAV <= 0."
+    unit: currency_amount
+    formula: "sum(fair_value_usd * lp_nav / fund_nav) over the LP's funds with a statement at as_of_date"
+  weight:
+    definition: "Share of the total across all values of the same dimension (for the same fund or LP and as-of date)."
+    unit: ratio
+    formula: "value / sum(value) over the dimension (fair_value_usd or look_through_value_usd)"
+  calls_usd:
+    definition: "LP capital calls (contributions) in USD in the quarter."
+    unit: currency_amount
+    formula: "sum(contribution_usd) in quarter"
+  calls_ltm_usd:
+    definition: "LP capital calls in USD over the last twelve months (current and three preceding quarterly rows)."
+    unit: currency_amount
+  distribution_to_call_ratio_ltm:
+    definition: "LTM distributions divided by LTM calls; > 1 means the programme is cash-flow positive over the last twelve months."
+    unit: ratio
+    formula: "distributions_ltm_usd / calls_ltm_usd"
+  total_exposure_usd:
+    definition: "LP total exposure in USD: NAV plus unfunded commitments. unfunded_usd is the programme unfunded of lp_portfolio_performance_quarterly (scope ALL): every fund held, latest LP unfunded carried forward (0 once the fund is liquidated) at the as-of spot."
+    unit: currency_amount
+    formula: "nav_usd + unfunded_usd"
+  unfunded_to_nav_ratio:
+    definition: "Unfunded commitments relative to NAV (over-commitment indicator)."
+    unit: ratio
+    formula: "unfunded_usd / nav_usd"
+  projected_call_usd:
+    definition: "Projected LP capital call in USD for the forecast quarter: fund forecast contribution times the LP's share of the fund, at the latest spot rate."
+    unit: currency_amount
+    formula: "contribution * commitment_amount / fund_size * spot_rate(latest)"
+  projected_distribution_usd:
+    definition: "Projected LP distribution in USD for the forecast quarter: fund forecast distribution times the LP's share of the fund, at the latest spot rate."
+    unit: currency_amount
+    formula: "distribution * commitment_amount / fund_size * spot_rate(latest)"
+  projected_nav_usd:
+    definition: "Projected LP NAV in USD at the end of the forecast quarter: fund forecast NAV times the LP's share of the fund, at the latest spot rate."
+    unit: currency_amount
+    formula: "nav * commitment_amount / fund_size * spot_rate(latest)"
+  projected_unfunded_usd:
+    definition: "Projected LP unfunded commitment in USD at the end of the forecast quarter: fund forecast unfunded times the LP's share of the fund, at the latest spot rate."
+    unit: currency_amount
+    formula: "unfunded * commitment_amount / fund_size * spot_rate(latest)"
+
+  # ------------------------------------------------------------------ private equity deals & companies
+  initial_ownership_pct:
+    definition: "Fund's fully diluted equity ownership of the company at entry."
+    unit: ratio
+  ownership_pct:
+    definition: "Fund's equity ownership of the company at the valuation date."
+    unit: ratio
+  ownership:
+    definition: "Ownership share used in the value-creation bridge: latest ownership_pct, else initial_ownership_pct."
+    unit: ratio
+    formula: "coalesce(ownership_pct, initial_ownership_pct)"
+  entry_multiple:
+    definition: "Valuation multiple paid at entry (EV/EBITDA or EV/Revenue according to valuation_basis)."
+    unit: multiple
+  enterprise_value:
+    definition: "Enterprise value of the company (100% basis) as used in the fair value mark."
+    unit: currency_amount
+  equity_value:
+    definition: "Equity value of the company (100% basis): enterprise value less net debt."
+    unit: currency_amount
+  net_debt:
+    definition: "Total debt less cash. As reported for portfolio companies and valuations; for borrowers computed from the compliance certificate."
+    unit: currency_amount
+    formula: "total_debt - cash_balance (borrowers)"
+  valuation_multiple:
+    definition: "Valuation multiple applied in the mark (EV/EBITDA or EV/Revenue per valuation_metric)."
+    unit: multiple
+  fair_value:
+    definition: "Fair value of the position at the as-of / valuation date: the fund's share of equity for a deal, or the loan's mark (principal x price) for a loan; summed where aggregated."
+    unit: currency_amount
+  cost_basis:
+    definition: "Remaining cost of the open deal position at the valuation date."
+    unit: currency_amount
+  invested_capital:
+    definition: "Gross capital invested in the deal (initial and follow-on investments) up to the as-of date."
+    unit: currency_amount
+  realized_proceeds:
+    definition: "Cumulative proceeds received from the deal (realisations, dividends and write-off proceeds) up to the as-of date."
+    unit: currency_amount
+  unrealized_value:
+    definition: "Fair value of the remaining deal position at the as-of date (0 in an exit quarter without a mark)."
+    unit: currency_amount
+  total_invested:
+    definition: "Sum of invested_capital across the fund's deals."
+    unit: currency_amount
+  value_gain:
+    definition: "Deal gain: total value less invested capital."
+    unit: currency_amount
+    formula: "total_value - invested_capital"
+  actual_value_change:
+    definition: "Actual deal value change explained by the value-creation bridge (equals value_gain)."
+    unit: currency_amount
+    formula: "value_gain"
+  vc_revenue_growth:
+    definition: "Value-creation bridge: value from revenue growth at entry margin and entry multiple, scaled by ownership (summed across deals at fund level)."
+    unit: currency_amount
+    formula: "EBITDA basis: ownership * (revenue_ltm - entry_revenue_ltm) * (entry_ebitda_ltm / entry_revenue_ltm) * entry_multiple; REVENUE basis: ownership * (revenue_ltm - entry_revenue_ltm) * entry_multiple"
+  vc_margin_expansion:
+    definition: "Value-creation bridge: value from EBITDA margin change on current revenue at entry multiple, scaled by ownership; 0 for revenue-valued deals (summed across deals at fund level)."
+    unit: currency_amount
+    formula: "ownership * revenue_ltm * (ebitda_ltm / revenue_ltm - entry_ebitda_ltm / entry_revenue_ltm) * entry_multiple"
+  vc_multiple_expansion:
+    definition: "Value-creation bridge: value from the change in valuation multiple applied to current EBITDA (or revenue for revenue-valued deals), scaled by ownership (summed across deals at fund level)."
+    unit: currency_amount
+    formula: "EBITDA basis: ownership * ebitda_ltm * (valuation_multiple - entry_multiple); REVENUE basis: ownership * revenue_ltm * (valuation_multiple - entry_multiple)"
+  vc_deleveraging:
+    definition: "Value-creation bridge: value from net debt reduction, scaled by ownership (summed across deals at fund level)."
+    unit: currency_amount
+    formula: "ownership * (entry_net_debt - net_debt)"
+  vc_other:
+    definition: "Value-creation bridge residual: actual value change not explained by the four operating drivers (fees, structuring, dividends, FX, dilution, entry vs exit timing)."
+    unit: currency_amount
+    formula: "actual_value_change - (vc_revenue_growth + vc_margin_expansion + vc_multiple_expansion + vc_deleveraging)"
+  vc_total:
+    definition: "Total of the value-creation bridge (equals actual_value_change)."
+    unit: currency_amount
+    formula: "vc_revenue_growth + vc_margin_expansion + vc_multiple_expansion + vc_deleveraging + vc_other"
+  revenue_ltm:
+    definition: "Last-twelve-months revenue at period end (for portfolio companies, after units-error correction)."
+    unit: currency_amount
+  revenue_ltm_reported:
+    definition: "Last-twelve-months revenue exactly as reported, before units-error correction."
+    unit: currency_amount
+  ebitda_ltm:
+    definition: "Last-twelve-months EBITDA at period end as reported (NULL if not reported)."
+    unit: currency_amount
+  capex_ltm:
+    definition: "Last-twelve-months capital expenditure at period end."
+    unit: currency_amount
+  interest_expense_ltm:
+    definition: "Last-twelve-months cash interest expense of the borrower."
+    unit: currency_amount
+  cash_balance:
+    definition: "Cash balance of the company or borrower at period end."
+    unit: currency_amount
+  revenue_growth_yoy:
+    definition: "Year-over-year growth of LTM revenue versus four reported periods earlier."
+    unit: ratio
+    formula: "revenue_ltm / revenue_ltm_prior_year - 1"
+  ebitda_growth_yoy:
+    definition: "Year-over-year growth of LTM EBITDA; NULL when prior-year EBITDA is not positive."
+    unit: ratio
+    formula: "ebitda_ltm / ebitda_ltm_prior_year - 1"
+  ebitda_margin:
+    definition: "LTM EBITDA margin."
+    unit: ratio
+    formula: "ebitda_ltm / revenue_ltm"
+  ebitda_margin_change_yoy_bps:
+    definition: "Change in LTM EBITDA margin versus the prior year, in basis points."
+    unit: basis_points
+    formula: "(ebitda_margin - ebitda_ltm_prior_year / revenue_ltm_prior_year) * 10000"
+  net_leverage:
+    definition: "Net debt to LTM EBITDA (for portfolio companies NULL when EBITDA is not positive; for borrowers NULL when EBITDA is zero)."
+    unit: multiple
+    formula: "net_debt / ebitda_ltm"
+  capex_intensity:
+    definition: "Capital expenditure as a share of revenue (LTM)."
+    unit: ratio
+    formula: "capex_ltm / revenue_ltm"
+  rule_of_40:
+    definition: "Rule of 40 score: revenue growth plus EBITDA margin, in percentage points (>= 40 passes)."
+    unit: score
+    formula: "(revenue_growth_yoy + ebitda_margin) * 100"
+  revenue_per_employee:
+    definition: "LTM revenue per employee."
+    unit: currency_amount
+    formula: "revenue_ltm / employees"
+  ev_to_ebitda:
+    definition: "Enterprise value to LTM EBITDA; NULL when EBITDA is not positive."
+    unit: multiple
+    formula: "enterprise_value / ebitda_ltm"
+  ev_to_revenue:
+    definition: "Enterprise value to LTM revenue."
+    unit: multiple
+    formula: "enterprise_value / revenue_ltm"
+  revenue_cagr_since_entry:
+    definition: "Compound annual growth rate of LTM revenue since deal entry; NULL in the first year after investment."
+    unit: rate
+    formula: "(revenue_ltm / entry_revenue_ltm)^(1 / years_since_investment) - 1, years_since_investment = months_between(period_end_date, investment_date) / 12 >= 1"
+  ebitda_cagr_since_entry:
+    definition: "Compound annual growth rate of LTM EBITDA since deal entry; NULL in the first year or when entry or current EBITDA is not positive."
+    unit: rate
+    formula: "(ebitda_ltm / entry_ebitda_ltm)^(1 / years_since_investment) - 1"
+  multiple_change_since_entry:
+    definition: "Change in valuation multiple since entry."
+    unit: multiple
+    formula: "valuation_multiple - entry_multiple"
+  loss_ratio:
+    definition: "Capital-weighted loss ratio: capital lost on deals valued below cost as a share of total invested capital."
+    unit: ratio
+    formula: "sum(invested_capital - total_value where is_loss) / sum(invested_capital)"
+  impaired_capital_share:
+    definition: "Share of invested capital in deals valued below cost."
+    unit: ratio
+    formula: "sum(invested_capital where is_loss) / sum(invested_capital)"
+  batting_average:
+    definition: "Share of deals (by count) whose total value is at least their invested capital; deals with an unknown outcome are excluded."
+    unit: ratio
+    formula: "count(NOT is_loss) / count(is_loss IS NOT NULL)"
+  home_run_rate:
+    definition: "Share of deals (by count) with gross MOIC of at least 3.0x."
+    unit: ratio
+    formula: "count(gross_moic >= 3) / deal_count"
+  median_deal_moic:
+    definition: "Median gross MOIC across the fund's deals (approximate percentile)."
+    unit: multiple
+  p90_deal_moic:
+    definition: "90th percentile of gross MOIC across the fund's deals (approximate percentile)."
+    unit: multiple
+  deal_moic_stddev:
+    definition: "Sample standard deviation of gross MOIC across the fund's deals (dispersion)."
+    unit: multiple
+  top5_nav_concentration:
+    definition: "Share of the fund's current unrealised value held in its five largest deals."
+    unit: ratio
+    formula: "sum(top 5 unrealized_value) / sum(unrealized_value)"
+  nav_hhi:
+    definition: "Herfindahl-Hirschman index of the fund's current unrealised value across deals (1 = single deal)."
+    unit: ratio
+    formula: "sum((unrealized_value / sum(unrealized_value))^2)"
+
+  # ------------------------------------------------------------------ private credit: loan terms
+  spread_bps:
+    definition: "Contractual credit spread over the base rate, in basis points."
+    unit: basis_points
+  floor_bps:
+    definition: "Base-rate floor of a floating-rate loan, in basis points."
+    unit: basis_points
+  fixed_coupon:
+    definition: "Annual cash coupon of a fixed-rate loan."
+    unit: rate
+  pik_rate:
+    definition: "Annual payment-in-kind interest rate (capitalised into principal)."
+    unit: rate
+  oid_price:
+    definition: "Issue price of the loan in points of par (100 - original issue discount)."
+    unit: index_level
+  upfront_fee_pct:
+    definition: "Upfront (closing) fee as a fraction of par."
+    unit: ratio
+  amortization_pct_annual:
+    definition: "Scheduled annual principal amortisation as a fraction of original principal."
+    unit: ratio
+  amort_rate:
+    definition: "Annual amortisation rate used in yield and duration maths (0 when not set)."
+    unit: ratio
+    formula: "coalesce(amortization_pct_annual, 0)"
+  max_net_leverage_covenant:
+    definition: "Maximum net leverage permitted by the loan's financial covenant; NULL if none."
+    unit: multiple
+  min_interest_coverage_covenant:
+    definition: "Minimum interest coverage required by the loan's financial covenant; NULL if none."
+    unit: multiple
+  entry_total_leverage:
+    definition: "Total debt to EBITDA of the borrower at loan origination."
+    unit: multiple
+  entry_ltv:
+    definition: "Loan-to-value (total debt / enterprise value) of the borrower at loan origination."
+    unit: ratio
+  entry_ev_multiple:
+    definition: "Enterprise value to EBITDA multiple of the borrower at loan origination."
+    unit: multiple
+  internal_rating_at_close:
+    definition: "Internal risk rating (1 best to 5 worst) assigned at loan closing."
+    unit: score
+  ebitda_at_close:
+    definition: "Borrower LTM EBITDA at loan closing."
+    unit: currency_amount
+
+  # ------------------------------------------------------------------ private credit: positions & metrics
+  principal_outstanding:
+    definition: "Drawn principal outstanding (par) of the loan at the as-of date; in silver and gold the absolute value of the reported figure (the raw feed may contain sign errors)."
+    unit: currency_amount
+  principal_reported:
+    definition: "Principal outstanding exactly as reported by the servicer (may carry a sign error)."
+    unit: currency_amount
+  amortized_cost:
+    definition: "Amortised cost of the loan position(s) at the as-of date."
+    unit: currency_amount
+  accrued_interest:
+    definition: "Interest accrued but not yet paid at the as-of date."
+    unit: currency_amount
+  fair_value_price:
+    definition: "Fair value mark of the loan in points of par."
+    unit: index_level
+  fair_value_incl_accrued:
+    definition: "Loan fair value plus accrued interest at the as-of date (terminal value for loan returns)."
+    unit: currency_amount
+    formula: "fair_value + coalesce(accrued_interest, 0)"
+  internal_risk_rating:
+    definition: "Internal credit risk rating of the loan at the as-of date: 1 (lowest risk) to 5 (highest risk)."
+    unit: score
+  prev_rating:
+    definition: "internal_risk_rating of the same loan at its previous position date."
+    unit: score
+  rating_4q_ago:
+    definition: "internal_risk_rating of the same loan four position dates earlier (four quarters when positions are consecutive)."
+    unit: score
+  rating_change_qoq:
+    definition: "Change in internal risk rating versus the previous position (positive = downgrade)."
+    unit: score
+    formula: "internal_risk_rating - prev_rating"
+  rating_before_default:
+    definition: "internal_risk_rating at the position before the default quarter."
+    unit: score
+  base_rate:
+    definition: "Value of the loan's reference rate for the as-of month (NULL for fixed-rate loans)."
+    unit: rate
+  rate:
+    definition: "Reference (base) interest rate value for the month, annualised decimal."
+    unit: rate
+  effective_base_rate:
+    definition: "Base rate actually applied to a floating-rate loan: the higher of the reference rate and the floor; NULL for fixed-rate loans."
+    unit: rate
+    formula: "greatest(coalesce(base_rate, 0), coalesce(floor_bps, 0) / 10000)"
+  cash_coupon:
+    definition: "Current annual cash coupon: effective base rate plus spread for floating-rate loans, fixed_coupon for fixed-rate loans."
+    unit: rate
+    formula: "is_floating ? effective_base_rate + spread_bps / 10000 : fixed_coupon"
+  pik_coupon:
+    definition: "Current annual PIK coupon (0 when none)."
+    unit: rate
+    formula: "coalesce(pik_rate, 0)"
+  total_coupon:
+    definition: "Total annual coupon (cash plus PIK)."
+    unit: rate
+    formula: "cash_coupon + pik_coupon"
+  pik_share_of_coupon:
+    definition: "PIK share of the total coupon."
+    unit: ratio
+    formula: "pik_coupon / total_coupon"
+  all_in_yield_at_par:
+    definition: "Direct-lending all-in yield at par: total coupon plus OID and upfront fee amortised over an assumed 3-year life."
+    unit: rate
+    formula: "total_coupon + ((100 - oid_price) / 100 + upfront_fee_pct) / 3"
+  current_yield:
+    definition: "Current yield: annual cash coupon divided by the current price (as a fraction of par). PIK interest is non-cash and excluded."
+    unit: rate
+    formula: "cash_coupon * 100 / fair_value_price"
+  price_pct:
+    definition: "Price used for yield calculations: fair_value_price for open, accruing loans with a positive price; NULL otherwise (closed or NON_ACCRUAL)."
+    unit: index_level
+  ytm:
+    definition: "Yield to maturity: nominal annual yield (quarterly compounding) that discounts the projected cash flows (total_coupon interest, amortisation at amort_rate, bullet at maturity) to price_pct; NULL when price_pct is NULL."
+    unit: rate
+    formula: "y such that price_pct + accrued = sum_k CF_k / (1 + y/4)^(4 t_k), t_k = years_to_maturity - (n - k)/4, accrued = 100 * total_coupon * (0.25 - t_1)"
+  ytw:
+    definition: "Yield to worst: minimum of ytm and the yields to every remaining quarterly coupon date at least one month away, each at the call price in force on that date (call_protection premium of the contract year, par once protection has expired); loans without call protection are prepayable at par on any such date. A call between coupon dates pays the accrued stub interest."
+    unit: rate
+    formula: "min(ytm, min over call dates c of yield_to_call(c, call_price_c))"
+  yield_to_3yr:
+    definition: "Yield assuming repayment at par after min(3 years, years_to_maturity) (market convention for direct lending)."
+    unit: rate
+  spread_to_maturity_bps:
+    definition: "Yield to maturity in excess of a benchmark rate, in basis points. Floating-rate loans: over the loan's base rate (0 when NULL). Fixed-rate loans: over the same-tenor reference rate of the loan currency from market_reference_rate_monthly at the as-of month (quotes at the same tenor averaged; linear interpolation in tenor at years_to_maturity, flat beyond the shortest / longest quoted tenor); NULL when the currency has no quotes."
+    unit: basis_points
+    formula: "(ytm - (is_floating ? coalesce(base_rate, 0) : reference_rate(currency, years_to_maturity))) * 10000"
+  leverage_change_vs_entry:
+    definition: "Change in borrower net leverage versus total leverage at origination."
+    unit: multiple
+    formula: "net_leverage - entry_total_leverage"
+  lgd:
+    definition: "Modelled loss given default assumption by seniority: FIRST_LIEN 0.35, UNITRANCHE 0.40, REVOLVER 0.30, SECOND_LIEN 0.60, MEZZANINE 0.75, SUBORDINATED 0.75, otherwise 0.45."
+    unit: ratio
+  modelled_lgd:
+    definition: "Modelled lgd of the loan at the default quarter."
+    unit: ratio
+  ead:
+    definition: "Exposure at default: for open loans, drawn principal plus the credit conversion factor (CCF) times any undrawn commitment (revolvers and delayed-draw term loans); 0 for closed loans. CCF is the client parameter undrawn_ccf (clients/<client>/client.yaml), default 40% = the Basel III foundation-IRB / standardised CCF for commitments (CRE32.33, CRE20); 10% for commitments the lender may cancel unconditionally."
+    unit: currency_amount
+    formula: "is_open ? principal_outstanding + undrawn_ccf * coalesce(unfunded_commitment, 0) : 0"
+  pd_1y:
+    definition: "One-year probability of default: 1.0 for NON_ACCRUAL loans, otherwise the through-the-cycle PD for the internal risk rating (1: 0.005, 2: 0.015, 3: 0.04, 4: 0.12, 5: 0.35; 0.04 if unrated)."
+    unit: ratio
+  rating_based_pd_1y:
+    definition: "Rating-based one-year PD (pd_1y) shown alongside the model PD."
+    unit: ratio
+  expected_loss_1y:
+    definition: "One-year expected credit loss (summed across open loans at portfolio level)."
+    unit: currency_amount
+    formula: "pd_1y * lgd * ead"
+  expected_loss_pct:
+    definition: "Expected loss as a share of exposure at default."
+    unit: ratio
+    formula: "expected_loss_1y / ead"
+  expected_loss_rate:
+    definition: "Portfolio expected loss as a share of total exposure at default of open loans."
+    unit: ratio
+    formula: "sum(expected_loss_1y) / sum(ead)"
+  model_pd_4q:
+    definition: "Machine-learning probability (gradient-boosted classifier) that the loan enters NON_ACCRUAL within the next four quarters."
+    unit: ratio
+    formula: "P(non_accrual within 4 quarters | loan features at as_of_date) from the MLflow champion model (time-split validated)"
+  model_expected_loss:
+    definition: "Expected loss using the model PD."
+    unit: currency_amount
+    formula: "model_pd_4q * lgd * ead"
+  min_covenant_headroom:
+    definition: "Lowest covenant headroom across the loan's covenant tests dated at the as-of date."
+    unit: ratio
+    formula: "min(headroom_pct)"
+  actual_value:
+    definition: "Actual covenant metric value at the test date (e.g. net leverage or interest coverage)."
+    unit: multiple
+  headroom_pct:
+    definition: "Covenant headroom as a share of the threshold, direction-aware; negative means the covenant is breached."
+    unit: ratio
+    formula: "direction = 'MAX' ? (threshold - actual_value) / threshold : (actual_value - threshold) / threshold"
+  prev_headroom:
+    definition: "headroom_pct of the previous test of the same loan and covenant."
+    unit: ratio
+  headroom_change:
+    definition: "Change in covenant headroom versus the previous test."
+    unit: ratio
+    formula: "headroom_pct - prev_headroom"
+  total_debt:
+    definition: "Total financial debt of the borrower at period end."
+    unit: currency_amount
+  senior_debt:
+    definition: "Senior debt of the borrower at period end."
+    unit: currency_amount
+  enterprise_value_estimate:
+    definition: "Estimated enterprise value of the borrower at period end."
+    unit: currency_amount
+  senior_leverage:
+    definition: "Senior debt to LTM EBITDA."
+    unit: multiple
+    formula: "senior_debt / ebitda_ltm"
+  interest_coverage:
+    definition: "Interest coverage ratio: LTM EBITDA over LTM interest expense."
+    unit: multiple
+    formula: "ebitda_ltm / interest_expense_ltm"
+  fixed_charge_coverage:
+    definition: "Fixed charge coverage, simplified: LTM EBITDA less capex over LTM interest expense. Credit agreements commonly also deduct cash taxes and add scheduled principal to the denominator; the feeds do not carry them, so this ratio is higher than a covenant-definition FCCR."
+    unit: multiple
+    formula: "(ebitda_ltm - capex_ltm) / interest_expense_ltm"
+  loan_to_value:
+    definition: "Borrower total debt over estimated enterprise value."
+    unit: ratio
+    formula: "total_debt / enterprise_value_estimate"
+  leverage_at_default:
+    definition: "Borrower net_leverage at the default quarter."
+    unit: multiple
+  icr_at_default:
+    definition: "Borrower interest_coverage at the default quarter."
+    unit: multiple
+  funded_amount:
+    definition: "Cumulative amount funded into the loan (FUNDING-class transactions: fundings, purchases, revolver draws) up to the as-of date."
+    unit: currency_amount
+  cash_received:
+    definition: "Cumulative cash received from the loan (INCOME and PRINCIPAL classes) up to the as-of date."
+    unit: currency_amount
+  moic:
+    definition: "Loan multiple on invested capital."
+    unit: multiple
+    formula: "(cash_received + fair_value_incl_accrued) / funded_amount"
+  loan_irr:
+    definition: "Since-inception IRR of the loan's cash flows with fair value plus accrued interest as terminal value."
+    unit: rate
+
+  # ------------------------------------------------------------------ private credit: portfolio KPIs
+  par_outstanding:
+    definition: "Total principal outstanding (par) of open loans."
+    unit: currency_amount
+    formula: "sum(principal_outstanding)"
+  unfunded_commitments:
+    definition: "Total undrawn commitments of open loans."
+    unit: currency_amount
+    formula: "sum(unfunded_commitment)"
+  wa_price:
+    definition: "Portfolio price in points of par: aggregate fair value over aggregate par of open loans."
+    unit: index_level
+    formula: "sum(fair_value) / sum(principal_outstanding) * 100"
+  wa_spread_duration:
+    definition: "Fair-value-weighted average modified (spread) duration of open loans."
+    unit: years
+    formula: "sum(modified_duration * fair_value) / sum(fair_value)"
+  wa_remaining_life_years:
+    definition: "Par-weighted average years_to_maturity of open loans."
+    unit: years
+  wa_ltv:
+    definition: "Par-weighted average loan_to_value of open loans."
+    unit: ratio
+  wa_risk_rating:
+    definition: "Par-weighted average internal risk rating of open loans (1 best to 5 worst)."
+    unit: score
+  pct_first_lien:
+    definition: "Share of open-loan par with first-lien-equivalent seniority (FIRST_LIEN, UNITRANCHE or REVOLVER)."
+    unit: ratio
+  pct_floating_rate:
+    definition: "Share of open-loan par that is floating-rate."
+    unit: ratio
+  pct_par_with_pik:
+    definition: "Share of open-loan par carrying a PIK coupon (pik_coupon > 0)."
+    unit: ratio
+  pik_income_share:
+    definition: "Par-weighted PIK coupon as a share of par-weighted total coupon (share of contractual income paid in kind)."
+    unit: ratio
+    formula: "sum(principal_outstanding * pik_coupon) / sum(principal_outstanding * total_coupon)"
+  pct_floors_in_the_money:
+    definition: "Share of floating-rate open-loan par whose base-rate floor is binding."
+    unit: ratio
+    formula: "sum(principal_outstanding where floor_in_the_money) / sum(principal_outstanding where is_floating)"
+  non_accrual_rate_cost:
+    definition: "Share of open-loan amortised cost on NON_ACCRUAL."
+    unit: ratio
+    formula: "sum(amortized_cost where loan_status = 'NON_ACCRUAL') / sum(amortized_cost) over open loans"
+  non_accrual_rate_fv:
+    definition: "Share of open-loan fair value on NON_ACCRUAL."
+    unit: ratio
+  watchlist_rate:
+    definition: "Share of open-loan par on WATCHLIST."
+    unit: ratio
+  pct_rated_4_or_5:
+    definition: "Share of open-loan par with internal risk rating 4 or 5."
+    unit: ratio
+  pct_in_covenant_breach:
+    definition: "Share of open-loan par with a covenant breach at the as-of date (covenant_breach_flag = 1)."
+    unit: ratio
+  pct_downgraded_qoq:
+    definition: "Share of open-loan par downgraded versus the previous quarter (is_downgrade)."
+    unit: ratio
+  defaulted_par_in_quarter:
+    definition: "Par of loans that newly defaulted (defaulted_this_quarter) in the quarter."
+    unit: currency_amount
+  defaulted_par:
+    definition: "Par at default of loans defaulting in the vintage, sub-strategy and age bucket."
+    unit: currency_amount
+  net_loss:
+    definition: "Write-off amounts of loans defaulting in the vintage, sub-strategy and age bucket (attributed to the default age, not the write-off date)."
+    unit: currency_amount
+  par:
+    definition: "Total principal outstanding of the loans making the rating transition, at the start date."
+    unit: currency_amount
+  par_at_default:
+    definition: "Principal outstanding of the loan at the default quarter."
+    unit: currency_amount
+  recovery_amount:
+    definition: "Total RECOVERY cash received on the loan."
+    unit: currency_amount
+  write_off_amount:
+    definition: "Total principal written off on the loan (WRITE_OFF transactions)."
+    unit: currency_amount
+  recovery_rate:
+    definition: "Recovery as a share of par at default, for resolved defaults: nominal and undiscounted (no discounting for the workout period, workout costs not deducted), so it is higher than a Basel-style economic recovery."
+    unit: ratio
+    formula: "recovery_amount / par_at_default"
+  realized_lgd:
+    definition: "Realised loss given default of a resolved default: 1 - nominal undiscounted recovery_rate (not a Basel economic LGD, which discounts recoveries and deducts workout costs)."
+    unit: ratio
+    formula: "1 - recovery_rate"
+  originated_commitment:
+    definition: "Total facility commitments originated in the vintage and sub-strategy."
+    unit: currency_amount
+  cumulative_default_rate:
+    definition: "Cumulative defaulted par from origination to the age bucket as a share of originated commitment."
+    unit: ratio
+    formula: "running sum(defaulted_par) / originated_commitment"
+  cumulative_net_loss_rate:
+    definition: "Cumulative net loss from origination to the age bucket as a share of originated commitment."
+    unit: ratio
+    formula: "running sum(net_loss) / originated_commitment"
+  transition_probability:
+    definition: "Share of loans starting in from_rating that are in to_state one year later (count-weighted)."
+    unit: ratio
+    formula: "loan_count / sum(loan_count) over (from_year, from_rating)"
+  top10_obligor_concentration:
+    definition: "Share of open-loan par owed by the ten largest obligors (borrowers; all facilities of a borrower aggregated)."
+    unit: ratio
+    formula: "sum(par of the 10 largest borrowers) / sum(principal_outstanding)"
+  obligor_hhi:
+    definition: "Herfindahl-Hirschman index of open-loan par across obligors (borrowers); 1/HHI is the effective number of obligors."
+    unit: ratio
+    formula: "sum over borrowers of (borrower_par / par_outstanding)^2"
+  sector_hhi:
+    definition: "Herfindahl-Hirschman index of open-loan par across borrower sectors."
+    unit: ratio
+    formula: "sum(sector_weight^2), sector_weight = sector par / total par"
+  largest_sector_weight:
+    definition: "Share of open-loan par in the largest borrower sector."
+    unit: ratio
+  realized_losses_in_quarter:
+    definition: "Loan principal written off (WRITE_OFF transactions) in the quarter."
+    unit: currency_amount
+  recoveries_in_quarter:
+    definition: "Recovery cash (RECOVERY transactions) received in the quarter."
+    unit: currency_amount
+  income_received_in_quarter:
+    definition: "Interest and fee income (INCOME class) received in the quarter."
+    unit: currency_amount
+  new_fundings_in_quarter:
+    definition: "Loan fundings, purchases and revolver draws (FUNDING class) in the quarter."
+    unit: currency_amount
+  prepayments_in_quarter:
+    definition: "Voluntary prepayments (PREPAYMENT transactions) received in the quarter."
+    unit: currency_amount
+  avg_par_ltm:
+    definition: "Average par outstanding over the rows in the four calendar quarters ending at the row's quarter."
+    unit: currency_amount
+  default_rate_ltm:
+    definition: "LTM default rate: par newly defaulted over the last twelve months divided by average par."
+    unit: ratio
+    formula: "sum(defaulted_par_in_quarter over 4 quarters) / avg_par_ltm"
+  net_loss_rate_ltm:
+    definition: "LTM net loss rate: principal written off over the last twelve months divided by average par."
+    unit: ratio
+    formula: "sum(realized_losses_in_quarter over 4 quarters) / avg_par_ltm"
+  prepayment_rate_ltm:
+    definition: "LTM prepayment rate: voluntary prepayments over the last twelve months divided by average par."
+    unit: ratio
+    formula: "sum(prepayments_in_quarter over 4 quarters) / avg_par_ltm"
+  unrealized_gain_loss:
+    definition: "Unrealised gain (loss) of open loans: fair value less amortised cost."
+    unit: currency_amount
+    formula: "fair_value - amortized_cost"
+
+  # ------------------------------------------------------------------ private credit: return attribution
+  fv:
+    definition: "Total fair value of the fund's loan positions at the quarter end."
+    unit: currency_amount
+  cost:
+    definition: "Total amortised cost of the fund's loan positions at the quarter end."
+    unit: currency_amount
+  income:
+    definition: "Interest and fee income (INCOME class) received in the quarter."
+    unit: currency_amount
+  fundings:
+    definition: "Loan fundings (FUNDING class) in the quarter."
+    unit: currency_amount
+  principal_back:
+    definition: "Principal received (PRINCIPAL class: amortisation, prepayments, repayments, recoveries) in the quarter."
+    unit: currency_amount
+  avg_capital:
+    definition: "Modified Dietz average capital with GIPS day weights (as the fund NAV bridge): beginning fair value plus each funding less each principal receipt weighted by the share of the calendar quarter remaining after its flow_date."
+    unit: currency_amount
+    formula: "begin_fv + sum((funding_i - principal_i) * W_i), W_i = days(flow_date_i -> quarter end) / days in quarter"
+  capital_gain_loss:
+    definition: "Change in loan fair value in the quarter net of fundings, principal received and capitalised PIK interest (realised and unrealised price movement)."
+    unit: currency_amount
+    formula: "fv - begin_fv - fundings + principal_back - pik_income"
+  pik_income:
+    definition: "PIK interest capitalised onto loan principal in the quarter (non-cash income under GAAP / ILPA; part of income_return, not of capital_return)."
+    unit: currency_amount
+    formula: "sum(amount) of PIK_CAPITALIZATION loan transactions in the quarter"
+  income_return:
+    definition: "Quarterly gross income return on average capital: cash interest and fees plus capitalised PIK interest."
+    unit: rate
+    formula: "(income + pik_income) / avg_capital"
+  capital_return:
+    definition: "Quarterly gross capital (price) return on average capital."
+    unit: rate
+    formula: "capital_gain_loss / avg_capital"
+  total_gross_return:
+    definition: "Quarterly gross total return of the credit portfolio."
+    unit: rate
+    formula: "income_return + capital_return"
+  income_return_ltm:
+    definition: "Income return geometrically linked over the rows in the four calendar quarters ending at the row's quarter."
+    unit: rate
+    formula: "exp(sum(ln(1 + income_return))) - 1"
+  capital_return_ltm:
+    definition: "Capital return geometrically linked over the rows in the four calendar quarters ending at the row's quarter."
+    unit: rate
+    formula: "exp(sum(ln(1 + capital_return))) - 1"
+  total_gross_return_ltm:
+    definition: "Total gross return geometrically linked over the rows in the four calendar quarters ending at the row's quarter."
+    unit: rate
+    formula: "exp(sum(ln(1 + total_gross_return))) - 1"
+
+  # ------------------------------------------------------------------ market data
+  index_level:
+    definition: "Level of the public market index (total return series) on the date; forward-filled on non-observation days in the daily series."
+    unit: index_level
+
+patterns:
+  - match: '^(?P<base>.+)_usd$'
+    definition: "{base_definition} Expressed in US dollars per the platform FX rules (flows at the monthly average rate, balances / valuations / LTM KPIs at month-end spot; see conventions); sums of USD amounts where aggregated."
+    unit: currency_amount
+  - match: '^wa_(?P<base>ytm|ytw|yield_to_3yr)$'
+    definition: "Fair-value-weighted average of {base} across open loans in the portfolio (loans with NULL {base} excluded from numerator and denominator). {base_definition}"
+    formula: "sum({base} * fair_value) / sum(fair_value)"
+  - match: '^wa_(?P<base>.+)$'
+    definition: "Par-weighted (principal_outstanding) average of {base} across open loans in the portfolio (loans with NULL {base} excluded from numerator and denominator). {base_definition}"
+    formula: "sum({base} * principal_outstanding) / sum(principal_outstanding)"
+  - match: '^peer_(?P<base>.+)_median$'
+    definition: "Median (50th percentile, linear interpolation) of the peer-reported {base} (net_irr for irr) across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+  - match: '^peer_(?P<base>.+)_upper_quartile$'
+    definition: "Upper-quartile boundary (75th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported {base} (net_irr for irr) across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+  - match: '^peer_(?P<base>.+)_lower_quartile$'
+    definition: "Lower-quartile boundary (25th percentile, linear interpolation as numpy / Excel PERCENTILE.INC) of the peer-reported {base} (net_irr for irr) across peer funds with the same sub_strategy and vintage_year at the same as_of_date."
+  - match: '^(?P<base>.+)_percentile$'
+    definition: "Mid-rank percentile rank (0-100) of the fund's net {base} within its peer group (same sub_strategy, vintage_year, as_of_date): share of peers with a strictly lower peer-reported {base} (net_irr for irr) plus half the share of ties, times 100; NULL when the fund's {base} is NULL."
+    unit: score
+    formula: "(avg(peer {base} < fund {base}) + 0.5 * avg(peer {base} = fund {base})) * 100"
+  - match: '^(?P<base>.+)_quartile$'
+    definition: "Peer quartile of the fund's {base} (1 = top quartile) by comparison with the linear-interpolated peer boundaries: 1 if >= upper quartile, 2 if >= median, 3 if >= lower quartile, else 4; NULL when the fund's {base} is NULL."
+    unit: score
+  - match: '^(?P<base>.+)_vs_median$'
+    definition: "Fund net {base} minus the peer-group median {base} (positive = above median)."
+    formula: "{base} - peer_{base}_median"
+  - match: '^cum_(?P<base>.+)_pct$'
+    definition: "Cumulative {base} since inception up to the period, as a fraction of fund_size (commitment)."
+    unit: ratio
+    formula: "cum_{base} / fund_size"
+  - match: '^cum_(?P<base>.+)$'
+    definition: "Running total since inception, up to and including the period, of: {base_definition}"
+  - match: '^entry_(?P<base>.+)$'
+    definition: "Value at entry (deal investment date or loan origination), as supplied by the source system, of: {base_definition}"
+  - match: '^begin_(?P<base>.+)$'
+    definition: "Value at the beginning of the period (the previous as-of date of the same entity) of: {base_definition}"
+  - match: '^prev_(?P<base>.+)$'
+    definition: "Value at the previous observation (prior quarter or prior test) of the same entity of: {base_definition}"
+  - match: '^(?P<base>.+)_prior_year$'
+    definition: "Value four reported periods earlier (the prior year for quarterly data) of: {base_definition}"
+  - match: '^gross_(?P<base>.+)$'
+    definition: "{base_definition} Computed gross: on deal / loan-level cash flows and unrealised values, before fund management fees, fund expenses and carried interest."
+  - match: '^pct_(?P<base>.+)$'
+    definition: "Share of open-loan par outstanding (principal_outstanding) for which the following holds: {base_definition}"
+    unit: ratio
+    formula: "sum(principal_outstanding where {base}) / sum(principal_outstanding)"
+  - match: '^(?P<base>.+)_ltm$'
+    definition: "{base_definition} Measured over the last twelve months (sum over the rows in the four calendar quarters ending at the row's quarter)."

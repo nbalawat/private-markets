@@ -1,0 +1,4 @@
+company_id,period_end_date,reported_date,revenue_ltm,ebitda_ltm,net_debt,cash_balance,capex_ltm,employees,currency,reporting_basis
+GC-BIR,2023-09-30,2023-10-30,59000000.0,14200000.0,36000000.0,5000000.0,2360000.0,590,USD,LTM
+GC-DOG,2023-09-30,2023-10-30,19000000.0,2000000.0,0.0,5000000.0,760000.0,115,USD,LTM
+GC-MIS,2023-09-30,2023-10-30,16000000.0,1000000.0,8000000.0,5000000.0,640000.0,80,EUR,LTM

@@ -1,0 +1,22 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-012-T005,INV-F002-012,F002,2020-02-04,FOLLOW_ON_INVESTMENT,15742091.04,USD,Add-on acquisition of Echowell Behavioral Health at 9.5x EBITDA
+INV-F003-003-T002,INV-F003-003,F003,2020-02-07,FOLLOW_ON_INVESTMENT,23671958.81,USD,Add-on acquisition of Rookmont Charge at 9.5x EBITDA
+INV-F003-013-T002,INV-F003-013,F003,2020-01-15,FOLLOW_ON_INVESTMENT,8076914.33,USD,Add-on acquisition of Silverport Distribution at 9.6x EBITDA
+INV-F010-007-T002,INV-F010-007,F010,2020-02-06,FULL_REALIZATION,36624170.33,USD,Sale to strategic acquirer Corvane Holdings
+INV-F013-003-T002,INV-F013-003,F013,2020-01-30,FOLLOW_ON_INVESTMENT,8725527.9,USD,"Series C (pre-money 346m, pro-rata plus)"
+INV-F013-013-T001,INV-F013-013,F013,2020-01-29,INITIAL_INVESTMENT,9565171.9,USD,Initial investment (Series A/B preferred)
+INV-F015-002-T002,INV-F015-002,F015,2020-01-02,FULL_REALIZATION,21900269.3,EUR,Sale to Thornfield Equity Partners (sponsor-to-sponsor)
+INV-F015-003-T003,INV-F015-003,F015,2020-01-13,FULL_REALIZATION,269602788.82,EUR,Sale to Coldwater Bay Partners (sponsor-to-sponsor)
+INV-F015-008-T005,INV-F015-008,F015,2020-02-28,FOLLOW_ON_INVESTMENT,11081875.31,EUR,Add-on acquisition of Willowworks Pay Systems at 8.5x EBITDA
+INV-F018-001-T009,INV-F018-001,F018,2020-02-17,PARTIAL_REALIZATION,2405009.74,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-003-T003,INV-F018-003,F018,2020-03-04,PARTIAL_REALIZATION,6272490.97,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T004,INV-F018-004,F018,2020-01-27,PARTIAL_REALIZATION,587048.23,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-006-T009,INV-F018-006,F018,2020-01-29,PARTIAL_REALIZATION,1264042.82,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-007-T003,INV-F018-007,F018,2020-02-03,PARTIAL_REALIZATION,3465239.84,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-009-T003,INV-F018-009,F018,2020-01-27,PARTIAL_REALIZATION,1861963.71,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-010-T004,INV-F018-010,F018,2020-03-11,PARTIAL_REALIZATION,222154.27,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-011-T005,INV-F018-011,F018,2020-03-09,PARTIAL_REALIZATION,1449058.63,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T009,INV-F018-012,F018,2020-01-31,PARTIAL_REALIZATION,3705700.05,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-016-T003,INV-F018-016,F018,2020-02-17,PARTIAL_REALIZATION,910600.05,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T006,INV-F018-017,F018,2020-03-18,PARTIAL_REALIZATION,2174177.1,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T003,INV-F018-018,F018,2020-03-06,PARTIAL_REALIZATION,3721242.02,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)

@@ -1,0 +1,1499 @@
+<h1 id="knowledge-graph-curation-for-private-markets-process-ontology-guidance-and-gap-analysis">Knowledge graph curation for private markets: process, ontology guidance and gap analysis</h1>
+<p><strong>Status:</strong> research note, for review · <strong>Date:</strong> 2026-12-13 · <strong>Scope:</strong> PM-ONT (<code>model/ontology.yaml</code>), PM-CDM (<code>model/canonical/*.yaml</code>), KG hydration (<code>src/pm_canonical/graph.py</code>, <code>src/pipelines/kg/build_graph.py</code>)</p>
+<p><strong>How to read the citations.</strong> <code>[Rn]</code> refers to the reference list in section 12. Every URL was accessed on 2026-12-13.
+- <strong>(verified)</strong> means the claim was checked this session against the primary artifact. For example, FIBO class IRIs were read from the ontology source files in <code>edmcouncil/fibo</code> on branch <code>master</code>. The latest release tag there is <code>master_2026Q3</code>, published 2026-10-20.
+- <strong>(background)</strong> means the claim comes from well-established literature that was not re-fetched this session.
+- <strong>Uncertain</strong> marks a claim that is uncertain or time-sensitive.</p>
+<hr />
+<h2 id="1-executive-summary">1. Executive summary</h2>
+<ol>
+<li><strong>The industry process is stable, and our design already follows its core.</strong> The process is: competency questions, then ontology, then declarative source-to-graph mapping, then identity resolution, then provenance and time, then validation, then human curation, then versioned release. Our design already has several of these pieces:
+   - a declarative ontology with SQL mappings (comparable to R2RML/RML in intent);
+   - stable <code>'&lt;Class&gt;:&lt;key&gt;'</code> node IDs;
+   - per-element provenance (<code>source</code>, <code>method</code>, <code>confidence</code>, <code>hydrated_at</code>);
+   - valid-time on edges;
+   - a structural quality view (<code>kg.graph_quality</code>).</li>
+</ol>
+<p>The main missing pieces are:
+   - written competency questions with tests;
+   - external identifiers such as LEI, with LEI Level 2 parent edges;
+   - transaction time (bitemporality);
+   - a real entity-resolution and curation loop, beyond exact normalised-name matching;
+   - shape constraints, meaning cardinality, ranges and temporal rules;
+   - ontology and graph versioning.
+2. <strong>Keep a labeled property graph (LPG) on Delta as the system of record, and treat FIBO as an alignment target rather than a runtime schema.</strong> Publish an optional RDF projection when you need OWL or SHACL tooling or interoperability. GQL (ISO/IEC 39075:2024) and SQL/PGQ (ISO/IEC 9075-16:2023) are now the standard LPG query languages. Engine support is uneven, and Databricks has no native SQL/PGQ that I could confirm (<strong>uncertain</strong>; see section 3).
+3. <strong>Three of our <code>fibo_ref</code> IRIs do not exist in current FIBO, and one has moved (verified).</strong> See section 8.1:
+   - <code>fibo-fbc-fct-fse:Investor</code> does not exist.
+   - <code>fibo-sec-fund-fund:Fund</code> does not exist.
+   - <code>fibo-be-le-lp:GeneralPartner</code> does not exist.
+   - <code>fibo-be-le-lp:LegalPerson</code> is now <code>cmns-org:LegalPerson</code>, in OMG Commons.</p>
+<p>FIBO now has <code>fibo-sec-fund-fund:PrivateEquityFund</code> and <code>fibo-sec-fund-fund:PrivateCreditFund</code>, both subclasses of <code>fibo-sec-sec-pls:PrivateFund</code>. These are better targets for our <code>Fund</code> class.
+4. <strong>No private-markets ontology is published as a standard.</strong> The relevant data standards are:
+   - ILPA templates: Reporting Template v2.0 and Performance Template v1.1 (2025), and the Capital Call &amp; Distribution Template (Sept 2025).
+   - ILPA's ESG Data Convergence Initiative (EDCI) metric set.
+   - GLEIF Level 2 relationship data, which includes fund relationship types (<code>IS_FUND-MANAGED_BY</code>, <code>IS_SUBFUND_OF</code>, <code>IS_FEEDER_TO</code>).</p>
+<p>Open Protocol (OPERA) is a hedge-fund risk-aggregation template. It has little relevance to PE or private credit (<strong>uncertain</strong>: I found no private-markets variant).
+5. <strong>LLM extraction should be schema-guided, evidence-bearing and gated by review.</strong> Each extracted assertion should carry a span of evidence, the model and prompt version, and a confidence score. Assertions should enter the graph only through a review queue with confidence bands. The main failure modes are hallucinated relations, entity conflation (the same name for different entities), stale facts with no time qualifier, schema drift, and uncalibrated confidence scores.</p>
+<hr />
+<h2 id="2-the-canonical-kg-construction-lifecycle-industry-practice">2. The canonical KG construction lifecycle (industry practice)</h2>
+<h3 id="21-ontology-design-start-from-competency-questions">2.1 Ontology design: start from competency questions</h3>
+<ul>
+<li><strong>Competency questions (CQs)</strong> are natural-language questions the ontology must be able to answer. They define the scope and are the acceptance tests for the ontology. The practice originates with Grüninger &amp; Fox (1995) [R1] (background). It is used in the NeOn methodology and in LOT (Linked Open Terms), an industrial methodology [R2] (background).</li>
+<li>LOT's loop is: requirements as CQs, then implementation, then publication, then maintenance.</li>
+<li>Each CQ is formalised as a query (SPARQL, Cypher/GQL or SQL), and the query is kept as a regression test.</li>
+<li><strong>Reuse before inventing.</strong> Align with an upper or domain ontology (FIBO, and OMG Commons for parties, locations and documents) through annotations or mapping axioms. Keep the operational model pragmatic.</li>
+<li><strong>Separate T-box from A-box.</strong> The T-box is the schema: classes, relations and constraints. The A-box is the instance data. Version them independently.</li>
+<li>Hogan et al.'s survey [R3] (background) is the standard reference for the following definitions: KG data models (RDF vs property graph), identity, context (time and provenance), quality dimensions, and refinement.</li>
+</ul>
+<h3 id="22-source-to-graph-mapping">2.2 Source-to-graph mapping</h3>
+<ul>
+<li><strong>R2RML</strong> is the W3C Recommendation (2012) for declarative relational-to-RDF mappings [R4]. <strong>Direct Mapping</strong> is its schema-derived default.</li>
+<li><strong>RML</strong> generalises R2RML to CSV, JSON, XML and other sources. It is maintained by the W3C Knowledge Graph Construction Community Group:</li>
+<li>RML-Core reached Final Community Group Report on 2025-10-31.</li>
+<li>A proposed W3C Working Group charter aims to take RML to Recommendation. The move from Community Group to Working Group was announced in January 2026 [R5][R6].</li>
+<li>RML is <strong>not yet</strong> a W3C standard (verified; <strong>uncertain</strong> whether the Working Group has formally started).</li>
+<li><strong>OBDA / virtual knowledge graphs (VKG).</strong> The ontology plus mappings are exposed as a graph, and queries are rewritten to SQL against the sources.</li>
+<li>Ontop is the reference open-source VKG engine. It accepts R2RML or its native mappings. Its documentation lists Databricks as a supported database since v5.0.0 and Apache Spark as a federator since v4.2.0 [R7] (verified via the Ontop guide).</li>
+<li>Commercial equivalents are Stardog Virtual Graphs (R2RML or SMS2 mappings, with a bundled Databricks driver) [R8] and Neo4j Virtual Graph (Cypher translated to SQL on Databricks or Snowflake, governed by Unity Catalog) [R9].</li>
+<li><strong>Materialised vs virtual graphs:</strong></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Materialised (ETL to graph store or Delta node/edge tables)</th>
+<th>Virtual (VKG/OBDA, query rewriting)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Freshness</td>
+<td>Depends on the refresh cadence</td>
+<td>Live</td>
+</tr>
+<tr>
+<td>Query performance</td>
+<td>Fast multi-hop traversal and graph algorithms</td>
+<td>Bounded by SQL plans; deep traversals are expensive</td>
+</tr>
+<tr>
+<td>Reasoning / ER / curation</td>
+<td>Easy to add derived edges, ER links and curated assertions</td>
+<td>Hard: you cannot store curated facts without a writable layer</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Duplicate copy that needs its own access control</td>
+<td>Inherits source access control (for example, Unity Catalog)</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Analytics, graph data science, GraphRAG, look-through</td>
+<td>Semantic access layer and federated lookups</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most enterprise designs are <strong>hybrid</strong>. They materialise the curated core, which includes ER links, derived exposures and extracted facts. They virtualise high-volume or volatile facts such as transactions and prices. Our design is materialised in Delta (<code>kg.nodes</code>/<code>kg.edges</code>), which suits a curated, quarterly look-through graph.</p>
+<h3 id="23-entity-resolution-and-identity">2.3 Entity resolution and identity</h3>
+<ul>
+<li><strong>Stable internal IDs.</strong> Mint an opaque, never-reused ID per real-world entity, and keep source keys as identifiers that point to it. The IRI or <code>node_id</code> should not embed mutable attributes such as names.</li>
+<li><strong>External identifiers, in order of authority for legal entities:</strong></li>
+<li><strong>LEI</strong> (ISO 17442). GLEIF Level 1 answers "who is who" and Level 2 answers "who owns whom". Level 2 has direct and ultimate accounting-consolidation parents, international branches, and since RR-CDF 2.1 fund relationships: <code>IS_FUND-MANAGED_BY</code>, <code>IS_SUBFUND_OF</code>, <code>IS_FEEDER_TO</code> [R10][R11] (verified).<ul>
+<li>Relationship records carry <code>RelationshipPeriod</code> types: <code>ACCOUNTING_PERIOD</code>, <code>RELATIONSHIP_PERIOD</code> and <code>DOCUMENT_FILING_PERIOD</code>.</li>
+<li>Where no parent is reported, Level 2 publishes <strong>reporting exceptions</strong> instead.</li>
+<li>GLEIF also publishes L1 and L2 OWL ontologies [R12].</li>
+</ul>
+</li>
+<li><strong>PermID</strong> (LSEG, open identifiers for organisations, instruments and people) [R13] (background).</li>
+<li><strong>FIGI / OpenFIGI</strong> (instrument identifier, OMG standard; mapping API) [R14] (background). This identifier applies to securities only; most private loans and LP interests have none.</li>
+<li><strong>Matching:</strong> follow this order:
+  1. Deterministic matching on shared identifiers.
+  2. Probabilistic record linkage (Fellegi–Sunter, for example Splink [R15], background).<ul>
+<li>Block on cheap keys such as country or a name prefix.</li>
+<li>Score similarity across name, address, sector, website/domain and LEI parents.</li>
+<li>Put scores into bands: auto-merge, review, or reject.
+  3. Human adjudication of the review band.
+  4. Persist the decisions, including "do-not-merge" decisions, so that rebuilds are deterministic.</li>
+</ul>
+</li>
+</ul>
+<h3 id="24-provenance-prov-o">2.4 Provenance (PROV-O)</h3>
+<ul>
+<li><strong>W3C PROV-O</strong> (Recommendation, 2013) [R16] models provenance as follows:</li>
+<li><code>prov:Entity</code> is the data;</li>
+<li><code>prov:Activity</code> is the pipeline run, extraction or review;</li>
+<li><code>prov:Agent</code> is a system, model or person;</li>
+<li>the relations are <code>wasGeneratedBy</code>, <code>wasDerivedFrom</code>, <code>wasAttributedTo</code> and <code>used</code>.</li>
+<li>In an LPG, apply PROV-O as <strong>properties on every node and edge</strong>: source system, source record key, run ID, method, agent and confidence. For a richer trail, add <strong>Activity nodes</strong>, especially for LLM extraction and human review.</li>
+<li>RDF 1.2 adds triple terms ("RDF-star"), which let you annotate statements without classic reification. RDF 1.2 Concepts and Semantics reached Candidate Recommendation on 2026-04-07 [R17] (verified; final Recommendation status is <strong>uncertain</strong> as of today).</li>
+</ul>
+<h3 id="25-temporal-modelling">2.5 Temporal modelling</h3>
+<ul>
+<li><strong>Valid time</strong> is when the fact is true in the world, for example a commitment from 2021-03-31.</li>
+<li><strong>Transaction time</strong> is when the system knew or recorded the fact, for example a NAV restated on 2026-05-15.</li>
+<li>Systems that support both are <strong>bitemporal</strong>. Bitemporality matters in private markets because valuations and NAVs are restated. Our canonical model already versions valuations (<code>version</code>) and NAV reports (<code>report_status</code>, <code>reported_at</code>).</li>
+<li><strong>Representation options:</strong></li>
+<li><strong>Edge properties</strong> (<code>valid_from</code>, <code>valid_to</code>, <code>as_of_date</code>). This is idiomatic in an LPG and is what we use.</li>
+<li><strong>Reification or event nodes</strong>, where the relationship becomes a node: a Commitment, Valuation or CovenantTest. Use this when the relationship has its own identity, many attributes, documents or lifecycle events.</li>
+<li><strong>Named graphs or snapshots per period.</strong> This is idiomatic in RDF.</li>
+<li><strong>RDF 1.2 triple terms.</strong></li>
+<li><strong>Rules of thumb:</strong></li>
+<li>Reify when a relationship is referenced by other facts. Examples: a commitment has a side letter; a covenant test belongs to a covenant on a loan.</li>
+<li>Keep high-frequency measures as edge properties or as lakehouse facts referenced by key.</li>
+<li>W3C OWL-Time [R18] (background) is the alignment target for time intervals.</li>
+</ul>
+<h3 id="26-validation-shacl-and-equivalents">2.6 Validation (SHACL and equivalents)</h3>
+<ul>
+<li><strong>SHACL</strong> (W3C Recommendation, 2017) [R19] validates RDF graphs against shapes, covering cardinality, datatypes, value ranges, class of target and SPARQL constraints. SHACL 1.2 (Core, SPARQL, Rules, Profiling) is still at Working Draft as of mid-2026 [R20] (verified; <strong>uncertain</strong> whether it has advanced since).</li>
+<li><strong>LPG equivalents:</strong></li>
+<li>Neo4j constraints (uniqueness, existence, property type, key);</li>
+<li>GQL graph types;</li>
+<li>or, in our case, <strong>declarative constraints compiled to SQL checks</strong>. This extends <code>kg.graph_quality</code>, which currently checks dangling endpoints and domain/range only.</li>
+<li><strong>Validate at two levels:</strong></li>
+<li><em>structural</em>: types, cardinality, dangling references;</li>
+<li><em>business</em>: shares sum to 1, <code>valid_from &lt;= valid_to</code>, a loan has exactly one obligor, an open loan is not past maturity.</li>
+</ul>
+<h3 id="27-curation-human-in-the-loop">2.7 Curation / human-in-the-loop</h3>
+<ul>
+<li>Curated assertions are first-class. They are stored separately from machine-generated data, carry author and timestamp, and override machine assertions by precedence (curated &gt; deterministic &gt; probabilistic &gt; LLM).</li>
+<li>Typical queues are:</li>
+<li>ER review (merge or split);</li>
+<li>LLM-extracted relation review;</li>
+<li>ontology change requests;</li>
+<li>data-quality exceptions.</li>
+<li>Reviewer decisions become training data for the matchers and extractors.</li>
+</ul>
+<h3 id="28-versioning-and-release">2.8 Versioning and release</h3>
+<ul>
+<li><strong>Ontology:</strong></li>
+<li>semantic versioning (major = breaking rename or removal);</li>
+<li>a changelog;</li>
+<li>deprecation instead of deletion (<code>deprecated: true</code>, <code>replaced_by</code>);</li>
+<li>owl:versionIRI if an RDF projection is published.</li>
+<li><strong>Graph:</strong></li>
+<li>immutable, dated releases: Delta table versions or tags; for RDF, named graphs per release;</li>
+<li>a release manifest recording the ontology version, source snapshot versions, ER decision-set version and extraction model versions;</li>
+<li>consumers and LLM agents pin to a release.</li>
+</ul>
+<hr />
+<h2 id="3-rdfowl-vs-labeled-property-graph-lpg-for-enterprise-analytics-and-llm-agents">3. RDF/OWL vs labeled property graph (LPG) for enterprise analytics and LLM agents</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>RDF / OWL (+SPARQL, SHACL)</th>
+<th>LPG (+Cypher/GQL, SQL/PGQ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Global IRIs, so cross-dataset linking is native</td>
+<td>Local IDs; global identity is up to you</td>
+</tr>
+<tr>
+<td>Schema and semantics</td>
+<td>OWL classes and properties, formal semantics and reasoning (subclass, inverse, transitivity)</td>
+<td>Labels and properties; GQL graph types; no standard reasoning</td>
+</tr>
+<tr>
+<td>Edge attributes</td>
+<td>Reification, named graphs, RDF 1.2 triple terms</td>
+<td>Native edge properties (amounts, dates, shares), which suits measured exposures</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>SHACL (W3C)</td>
+<td>Engine constraints, GQL graph types, custom checks</td>
+</tr>
+<tr>
+<td>Standards alignment</td>
+<td>FIBO, GLEIF L1/L2, PROV-O, SKOS, DCAT, OWL-Time are all RDF/OWL</td>
+<td>Alignment through annotations or an RDF export</td>
+</tr>
+<tr>
+<td>Analytics and graph algorithms</td>
+<td>Weaker; depends on the store</td>
+<td>Strong (centrality, paths, community detection)</td>
+</tr>
+<tr>
+<td>Lakehouse fit</td>
+<td>Through R2RML/RML or VKG (Ontop, Stardog)</td>
+<td>Through node/edge tables, the Spark connector, or SQL/PGQ over tables</td>
+</tr>
+<tr>
+<td>LLM agents</td>
+<td>SPARQL is harder for LLMs to generate; the explicit schema helps grounding</td>
+<td>Cypher/GQL and SQL generation are mature; NL2GQL is offered by Microsoft Fabric [R21]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Standards status:</strong>
+- <strong>GQL (ISO/IEC 39075:2024)</strong> was published on 2024-04-12. It is the first ISO database language since SQL and is largely Cypher-derived. A technical corrigendum (Cor 1:2026) has since been published [R22] (verified).
+- <strong>SQL/PGQ (ISO/IEC 9075-16, part of SQL:2023)</strong> defines property graphs as views over tables (<code>CREATE PROPERTY GRAPH</code>) and queries them with <code>GRAPH_TABLE(... MATCH ...)</code> inside SQL. This is the most natural fit for lakehouse tables.</p>
+<p><strong>Which engines support SQL/PGQ or GQL (as of 2026-12-13):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle Database 23ai / 26ai</td>
+<td>SQL/PGQ supported [R23]</td>
+<td>Some restrictions compared with the full standard</td>
+</tr>
+<tr>
+<td>Google Spanner Graph</td>
+<td>GQL and SQL/PGQ (<code>GRAPH_TABLE</code>, feature G900) over Spanner tables via <code>CREATE PROPERTY GRAPH</code> [R24]</td>
+<td>Does not support GQL <code>CREATE GRAPH TYPE</code></td>
+</tr>
+<tr>
+<td>Google BigQuery Graph</td>
+<td>Lists SQL/PGQ and <code>GRAPH_TABLE</code> as supported; can span Iceberg tables in Unity Catalog, Glue or Snowflake [R25]</td>
+<td>Not verified in depth (<strong>uncertain</strong> on GA status)</td>
+</tr>
+<tr>
+<td>DuckDB (DuckPGQ community extension)</td>
+<td>SQL/PGQ (research prototype, CWI, PVLDB 2023) [R26]</td>
+<td>Version-pinned and incomplete</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>SQL/PGQ was committed for v19 and then <strong>reverted on 2026-09-07</strong> before release. Earliest return is v20 (~Sept 2027) [R27] (verified)</td>
+<td>Not available in released PG 19 (2026-11-19)</td>
+</tr>
+<tr>
+<td>Microsoft Fabric Graph</td>
+<td>GQL (ISO/IEC 39075) over <strong>lakehouse tables</strong>, plus NL2GQL [R21]</td>
+<td>Public preview; 10 graphs per workspace; schema-enabled lakehouses not supported</td>
+</tr>
+<tr>
+<td>Neo4j</td>
+<td>Cypher, converging on GQL; Virtual Graph over Databricks/Snowflake [R9]</td>
+<td>Virtual Graph GA on Aura GCP per Neo4j's blog, but docs still say "preview" (<strong>uncertain</strong>)</td>
+</tr>
+<tr>
+<td>Databricks</td>
+<td>No native SQL/PGQ or GQL found [R28]</td>
+<td>Graph through partners: Neo4j Virtual Graph, PuppyGraph, Stardog, Ontop (<strong>uncertain</strong>; re-check 2026 release notes)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recommendation:</strong>
+- Keep the Delta LPG (<code>kg.nodes</code>/<code>kg.edges</code>) as the governed system of record. It is queried with SQL and recursive CTEs or GraphFrames today.
+- Write the ontology so it can be <strong>compiled</strong> to:
+  - a SQL/PGQ or GQL graph definition, when an engine is adopted;
+  - an RDF/OWL projection, generated from <code>fibo_ref</code> and the mappings, for FIBO alignment, SHACL and external exchange.
+- Do not run two systems of record.</p>
+<hr />
+<h2 id="4-financial-and-private-markets-ontologies-and-standards">4. Financial and private-markets ontologies and standards</h2>
+<h3 id="41-fibo-edm-council-also-omg-standard">4.1 FIBO (EDM Council; also OMG standard)</h3>
+<ul>
+<li>FIBO is an MIT-licensed set of OWL ontologies with quarterly releases on GitHub. The latest tag is <code>master_2026Q3</code>, published 2026-10-20 [R29] (verified).</li>
+<li>Ontologies have a maturity of Release, Provisional or Informative. Since 2024–25, many foundational concepts (organisations, legal persons, locations, documents, identifiers, classifiers) have moved to the <strong>OMG Commons Ontology Library</strong> (<code>cmns-*</code> prefixes, <code>https://www.omg.org/spec/Commons/...</code>) [R30] (verified from imports).</li>
+<li><strong>Modules relevant to us</strong> (all verified as Release unless marked):</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>FIBO module (prefix)</th>
+<th>Key classes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Funds</td>
+<td>SEC/Funds/Funds (<code>fibo-sec-fund-fund</code>)</td>
+<td><code>PrivateEquityFund</code>, <code>PrivateCreditFund</code> (both ⊑ <code>fibo-sec-sec-pls:PrivateFund</code>), <code>CollectiveInvestmentVehicle</code>, <code>FundManager</code>, <code>FundAdministrator</code>, <code>FundHolder</code>, <code>FundHolding</code>, <code>FundPosition</code>, <code>FundOfFunds</code>, <code>PensionFund</code>, <code>SovereignWealthFund</code>, <code>ClosedEndInvestment</code></td>
+</tr>
+<tr>
+<td>Fund performance (temporal)</td>
+<td>MD/CIVTemporal/FundsTemporal (<code>fibo-md-civx-fun</code>), <strong>Provisional</strong></td>
+<td><code>MoneyWeightedRateOfReturnPerformanceDeterminationMethod</code>, <code>TimeWeightedRate…</code>, <code>FundUnitPerformance</code>, <code>AccruedFees</code></td>
+</tr>
+<tr>
+<td>Partnerships</td>
+<td>BE/Partnerships/Partnerships (<code>fibo-be-ptr-ptr</code>)</td>
+<td><code>LimitedPartnership</code>, <code>GeneralPartner</code>, <code>LimitedPartner</code>, <code>PartnershipAgreement</code></td>
+</tr>
+<tr>
+<td>Legal entities and LEI</td>
+<td>BE/LegalEntities/LegalPersons, CorporateBodies, LEIEntities (<code>fibo-be-le-lp</code>, <code>-cb</code>, <code>-lei</code>) and <code>cmns-org</code></td>
+<td><code>cmns-org:LegalPerson</code>, <code>cmns-org:LegalEntity</code>, <code>fibo-be-le-cb:PrivatelyHeldCompany</code>, <code>fibo-be-le-lp:SpecialPurposeVehicle</code>, <code>fibo-be-le-lei:LegalEntityIdentifier</code>, <code>LEIRegisteredEntity</code>, <code>RelationshipRecord</code></td>
+</tr>
+<tr>
+<td>Ownership and control</td>
+<td>BE/OwnershipAndControl (<code>fibo-be-oac-opty</code>, <code>-cown</code>, <code>-cpty</code>)</td>
+<td><code>Investor</code>, <code>InvestmentEquity</code>, <code>EntityOwner</code>, <code>Shareholder</code>, <code>Shareholding</code>, <code>BeneficialOwner</code>, <code>EntityControllingParty</code>, <code>MajorityControllingParty</code>, <code>ControlledParty</code></td>
+</tr>
+<tr>
+<td>Debt</td>
+<td>FBC/DebtAndEquities/Debt (<code>fibo-fbc-dae-dbt</code>)</td>
+<td><code>Borrower</code>, <code>Lender</code>, <code>Creditor</code>, <code>Debtor</code>, <code>CreditAgreement</code>, <code>CreditFacility</code>, <code>CommittedCreditFacility</code>, <code>RevolvingLineOfCredit</code>, <code>Collateral</code>, <code>FloatingInterestRate</code>, <code>InterestRateReset</code></td>
+</tr>
+<tr>
+<td>Loans</td>
+<td>LOAN/LoansGeneral/Loans (<code>fibo-loan-ln-ln</code>), LOAN/LoansSpecific/CommercialLoans (<code>fibo-loan-spc-com</code>), LOAN/LoansGeneral/LoanEvents (<strong>Provisional</strong>)</td>
+<td><code>Loan</code>, <code>SecuredLoan</code>, <code>CommercialLoan</code>, <code>LenderLienPosition</code>, <code>LoanToValueRatio</code>, <code>Servicer</code>; <code>Prepayment</code>, <code>LoanDefaultProceeding</code></td>
+</tr>
+<tr>
+<td>Syndication</td>
+<td>SEC/Debt/DistributedLoans (<code>fibo-sec-dbt-dln</code>)</td>
+<td><code>SyndicatedLoan</code>, <code>FinanceSyndicate</code>, <code>AdministrativeAgent</code>, <code>LeadArranger</code></td>
+</tr>
+<tr>
+<td>Ratings</td>
+<td>FBC/DebtAndEquities/CreditRatings (<code>fibo-fbc-dae-crt</code>), <strong>Provisional</strong></td>
+<td><code>CreditRating</code>, <code>CreditRatingScale</code>, <code>OrganizationCreditRating</code></td>
+</tr>
+<tr>
+<td>Contracts and covenants</td>
+<td>FND/Agreements/Contracts (<code>fibo-fnd-agr-ctr</code>)</td>
+<td><code>Contract</code>, <code>ContractualCommitment</code>, <code>BreachOfCovenant</code>, <code>Representation</code>, <code>ExtensionProvision</code> (no dedicated financial-covenant class found; <strong>uncertain</strong>)</td>
+</tr>
+<tr>
+<td>Classifiers</td>
+<td>FND/Arrangements/ClassificationSchemes (<code>fibo-fnd-arr-cls</code>)</td>
+<td><code>IndustrySectorClassifier</code>, <code>IndustrySectorClassificationScheme</code></td>
+</tr>
+<tr>
+<td>Indices</td>
+<td>IND/MarketIndices/BasketIndices (<code>fibo-ind-mkt-bas</code>)</td>
+<td><code>EquityIndex</code>, <code>ReferenceIndex</code>, <code>CreditIndex</code></td>
+</tr>
+<tr>
+<td>Securities IDs</td>
+<td>SEC/Securities/SecuritiesIdentification</td>
+<td><code>SecurityIdentifier</code>, <code>InternationalSecuritiesIdentificationNumber</code></td>
+</tr>
+<tr>
+<td>Equity instruments</td>
+<td>SEC/Equities/EquityInstruments (<code>fibo-sec-eq-eq</code>)</td>
+<td><code>LimitedPartnershipUnit</code>, <code>PreferredShare</code>, <code>CommonShare</code>, <code>PrivatelyHeldShare</code></td>
+</tr>
+<tr>
+<td>Family offices (investor type)</td>
+<td>BE/FunctionalEntities/FunctionalEntities (<code>fibo-be-fct-fct</code>)</td>
+<td><code>FamilyOffice</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>FIBO models roles separately from the entities that play them.</strong> For example, <code>Borrower</code> is a subclass of <code>Debtor</code> and of <code>ContractParty</code>, and a <code>GeneralPartner</code> is a <code>Partner</code> with liability capacity. In FIBO the <em>same</em> legal entity plays many roles: GP of one fund, sponsor of a borrower, lender in another deal. This is the main modelling lesson for us (see section 8.2).</li>
+</ul>
+<h3 id="42-gleif-lei-level-1-and-level-2">4.2 GLEIF (LEI Level 1 and Level 2)</h3>
+<ul>
+<li><strong>Level 1</strong> holds legal name, other names, legal form (ISO 20275 ELF), legal and HQ address, registration authority and ID, status, and registration status.</li>
+<li><strong>Level 2</strong> holds the direct and ultimate accounting-consolidation parent relationships, <code>IS_INTERNATIONAL_BRANCH_OF</code>, and the fund relationships <code>IS_FUND-MANAGED_BY</code>, <code>IS_SUBFUND_OF</code> and <code>IS_FEEDER_TO</code>. It also publishes reporting exceptions where no parent is reported [R10][R11] (verified).</li>
+<li>A GLEIF snapshot from mid-2026 showed about 654k relationship records and about 6.0M reporting exceptions [R31]. Coverage of private-company parents is therefore thin.</li>
+<li>Use Level 2 where it exists, but expect most PE portfolio companies to resolve only through their fund or HoldCo, or not at all.</li>
+<li><strong>Practitioner pattern:</strong></li>
+<li>Resolve every legal entity to an LEI where one exists.</li>
+<li>Hydrate <code>PARENT_OF</code> edges from Level 2 with <code>relationship_period</code> and <code>relationship_status</code>.</li>
+<li>Hydrate <code>MANAGED_BY</code> and <code>FEEDER_TO</code> from fund relationships.</li>
+<li>Use the parent chain for credit "group exposure" aggregation.</li>
+<li>GLEIF's ontologies [R12] give the RDF vocabulary if you export.</li>
+</ul>
+<h3 id="43-private-markets-data-standards-not-ontologies">4.3 Private-markets data standards (not ontologies)</h3>
+<ul>
+<li><strong>ILPA Reporting Template v2.0</strong> (January 2025) and <strong>ILPA Performance Template</strong> (v1.0 January 2025, v1.1 April 2025, gross/net and granular methodologies) [R32][R33][R34].</li>
+<li>Implementation timing differs by source: data capture from Q1 2026 for new funds, and Performance Template delivery "after Q1 2027" in the FAQ (<strong>uncertain</strong>; check ILPA).</li>
+<li><strong>Capital Call &amp; Distribution Template</strong> refreshed September 2025.</li>
+<li><strong>Portfolio Company Metrics Template</strong> being refreshed [R35].</li>
+<li>These templates define the <em>line items and definitions</em> LPs expect: fees, expenses, carried interest, offsets, contributions and distributions by type, and performance metrics. Treat them as a <strong>vocabulary source</strong> for cash-flow types and metric definitions, and map our <code>fund_transaction_type</code> and <code>fund_transaction_subtype</code> vocabularies to ILPA line items.</li>
+<li><strong>ESG Data Convergence Initiative (EDCI).</strong></li>
+<li>A standard portfolio-company ESG metric set with ILPA as Secretariat since 2022.</li>
+<li>Infrastructure was added in 2024 and private credit in 2025.</li>
+<li>The metric set is reviewed annually [R36].</li>
+<li>Model this as <code>EsgMetricObservation</code> (company × metric × year) keyed by EDCI metric code.</li>
+<li><strong>Open Protocol (OPERA).</strong></li>
+<li>Albourne and Thomson Reuters, 2011.</li>
+<li>A risk-aggregation template designed for <strong>hedge funds</strong> [R37].</li>
+<li>I found no PE or private-credit variant (<strong>uncertain</strong>). It has low relevance to us.</li>
+<li><strong>Other identifiers used in practice:</strong> SEC Form ADV / Form PF fund IDs (<code>805-</code> private fund IDs), CIK, company registry numbers, and vendor IDs (PitchBook, Preqin, Burgiss). These are commercial and licence-restricted, so store them as identifiers with a source and licence flag.</li>
+<li>(Background; not re-verified this session.)</li>
+</ul>
+<h3 id="44-how-practitioners-align-a-pragmatic-lpg-to-fibo">4.4 How practitioners align a pragmatic LPG to FIBO</h3>
+<p>The pattern I recommend, which is also what vendors such as Stardog and Neo4j's neosemantics/n10s describe:
+1. Keep LPG class and edge names business-friendly (<code>Fund</code>, <code>HOLDS_LOAN</code>).
+2. Annotate each class and relation with one or more FIBO/Commons IRIs and a <strong>match type</strong>, borrowed from SKOS:
+   - <code>exact</code> (<code>owl:equivalentClass</code> or <code>skos:exactMatch</code>);
+   - <code>narrower</code> (our class ⊑ FIBO class);
+   - <code>close</code> (<code>skos:closeMatch</code>, similar but not logically safe).
+   Most of our mappings are <code>narrower</code> or <code>close</code>.
+3. Map <strong>roles</strong> explicitly. A node that is an entity, like our <code>Borrower</code>, should map to <code>cmns-org:LegalEntity</code> and declare which FIBO role it plays (<code>fibo-fbc-dae-dbt:Borrower</code>).
+4. Generate the RDF projection mechanically from <code>ontology.yaml</code>. Node IRI = <code>&lt;base&gt;/&lt;Class&gt;/&lt;key&gt;</code>. <code>rdf:type</code> comes from <code>fibo_ref</code> only when the match type is exact or narrower. Edges map to object properties. Edge properties map to RDF 1.2 annotations or reified statements.
+5. Validate the projection with SHACL shapes derived from the same constraints you check in SQL.
+6. Re-check the IRIs against each FIBO quarterly release in CI, because IRIs do move (see section 8.1).</p>
+<hr />
+<h2 id="5-llm-assisted-kg-construction-from-documents">5. LLM-assisted KG construction from documents</h2>
+<p><strong>Recommended pipeline:</strong>
+1. <strong>Schema-guided extraction.</strong> Give the model the <em>closed</em> target schema: allowed entity types, relation types, required arguments and value types, taken from <code>ontology.yaml</code>. Use structured output (JSON schema). Schema-constrained extraction is more precise and consistent than open IE [R38][R39].
+   - Pattern: Extract → Define → Canonicalise (EDC) [R40], meaning extract, then map to the canonical schema, then refine.
+2. <strong>Entity linking to existing nodes.</strong> Candidate generation comes from the graph: name, alias, LEI, and context such as the fund, period or borrower. The LLM or a matcher chooses among candidates, or proposes "new entity", which goes to review. Never mint a new business node directly from an LLM output.
+3. <strong>Evidence and provenance.</strong> Every assertion stores:
+   - document ID, page and character span, and the quoted evidence;
+   - model ID and version, prompt or template version, and extraction run ID;
+   - extraction timestamp;
+   - the document's period (valid time).
+4. <strong>Confidence.</strong> Combine signals:
+   - model self-reported confidence, which is poorly calibrated, so do not use it alone;
+   - agreement across samples or models (self-consistency);
+   - linker match score;
+   - constraint checks, for example whether the relation is consistent with structured data.
+   Calibrate thresholds on a labelled set. Repeated-run stability is a known issue [R41].
+5. <strong>Review queue with bands:</strong>
+   - ≥ τ_high and passes constraints: auto-accept (still marked <code>method=ai_extraction</code>);
+   - between τ_low and τ_high: human review;
+   - below τ_low: discard but log.
+   Precedence is curated &gt; structured &gt; LLM.
+6. <strong>Feedback.</strong> Reviewer decisions become gold labels for regression evaluation of prompts and models (precision and recall per relation type).</p>
+<p><strong>Known failure modes:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Failure mode</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hallucinated or over-inferred relations, for example "X acquired Y" read from speculation</td>
+<td>Require an evidence span</td>
+</tr>
+<tr>
+<td>Entity conflation or splitting ("Apex Holdings" vs "Apex Group"; subsidiaries vs parents)</td>
+<td>Linker with context features and LEI</td>
+</tr>
+<tr>
+<td>Missing temporal qualification (facts true in Q2 asserted forever)</td>
+<td>Require the period</td>
+</tr>
+<tr>
+<td>Negation, hedging and modality ("may breach covenant")</td>
+<td>Add a <code>modality</code> attribute</td>
+</tr>
+<tr>
+<td>Coreference errors across long documents</td>
+<td>Chunk overlap and doc-level coreference [R39]</td>
+</tr>
+<tr>
+<td>Schema drift, where the model invents relation types</td>
+<td>Closed schema and validator</td>
+</tr>
+<tr>
+<td>Number and unit errors (thousands vs millions, currency, LTM vs quarter)</td>
+<td>Typed values and unit fields, cross-checks against structured financials</td>
+</tr>
+<tr>
+<td>Prompt injection from document text</td>
+<td>Treat document text as data, sandbox the tool, no tool execution</td>
+</tr>
+<tr>
+<td>Non-determinism across runs or models</td>
+<td>Pin model versions, use temperature 0, run regression suites</td>
+</tr>
+<tr>
+<td>Duplicated assertions across re-runs</td>
+<td>Idempotent assertion keys: hash of (subject, predicate, object, period, doc)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-vendor-reference-architectures-for-hydrating-from-a-lakehouse">6. Vendor reference architectures for hydrating from a lakehouse</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vendor</th>
+<th>Mechanism</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neo4j</td>
+<td>(a) <strong>Spark Connector</strong>: write DataFrames from Delta/Databricks as nodes and relationships, batch or streaming. (b) <strong>Virtual Graph</strong>: Cypher translated to SQL on Databricks/Snowflake, zero-copy, Unity Catalog permissions</td>
+<td>[R9][R42]</td>
+</tr>
+<tr>
+<td>Stardog</td>
+<td><strong>Virtual Graphs</strong> over Databricks (bundled driver) using R2RML or SMS2 mappings. Can <strong>materialise</strong> virtual graphs</td>
+<td>[R8]</td>
+</tr>
+<tr>
+<td>TigerGraph</td>
+<td><strong>Spark Connector</strong> reads Delta, Iceberg or Hudi and writes through predefined loading jobs (batch, streaming, Delta change data feed). Iceberg via Kafka Connect (<code>DATA_SOURCE</code> and loading jobs), v4.3</td>
+<td>[R43]</td>
+</tr>
+<tr>
+<td>AWS Neptune</td>
+<td>Export node and edge CSVs (openCypher or Gremlin format) or RDF to S3, then <strong>bulk loader</strong>. Neptune Analytics imports CSV, Parquet or N-Triples from S3 (<code>CreateGraphUsingImportTask</code>), with incremental <code>neptune.load</code> / <code>neptune.read()</code></td>
+<td>[R44]</td>
+</tr>
+<tr>
+<td>Microsoft Fabric Graph</td>
+<td>Define node and edge types <strong>mapped to lakehouse tables in OneLake</strong>. Ingested on model save. Queried with GQL or NL2GQL (preview)</td>
+<td>[R21]</td>
+</tr>
+<tr>
+<td>Google Spanner Graph / BigQuery Graph</td>
+<td><code>CREATE PROPERTY GRAPH</code> over tables or views (SQL/PGQ DDL). Queried with GQL or <code>GRAPH_TABLE</code>. BigQuery Graph can span Iceberg tables in external catalogues</td>
+<td>[R24][R25]</td>
+</tr>
+<tr>
+<td>Ontop (open source)</td>
+<td>VKG over Databricks or Spark through R2RML; SPARQL rewritten to SQL</td>
+<td>[R7]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common steps across vendors:</strong>
+1. Model the graph schema: node and edge types, keys, properties, mapped to tables.
+2. Prepare <strong>node tables and edge tables</strong> in the lakehouse with stable keys. Use one row per node or edge (per period for measured edges). Use typed columns, deduplicate, and conform IDs.
+3. Choose <strong>copy</strong> (bulk load, then incremental via change data feed or streaming) or <strong>virtualise</strong> (query rewriting), or both.
+4. Enforce constraints: uniqueness and existence on load, and validation after load.
+5. Govern: map lakehouse permissions (Unity Catalog) to the graph, mask PII, and keep lineage.
+6. Serve: graph query language, graph algorithms, and GraphRAG or NL-to-query for LLM agents.
+7. Operate: monitor freshness and counts, and run regression competency queries after each load.</p>
+<p>Our pipeline already matches steps 1–3 and partly 4. The gaps are 4 (business constraints), 5 (graph-level PII and row-filter policy) and 7 (CQ regression).</p>
+<hr />
+<h2 id="7-recommended-end-to-end-curation-process">7. Recommended end-to-end curation process</h2>
+<p>Roles:
+- <strong>Ontology steward</strong>: data architect who owns <code>ontology.yaml</code> and the FIBO alignment.
+- <strong>Domain SMEs</strong>: fund finance/IR, PE portfolio monitoring, credit risk.
+- <strong>Data engineering</strong>: pipelines.
+- <strong>Data governance/DQ</strong>: rules, access control, PII.
+- <strong>AI/ML engineering</strong>: extraction and matchers.
+- <strong>Curators</strong>: operations analysts who review queues.
+- <strong>Consumers</strong>: analysts, agents, IR.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>Owner (R = responsible / A = approves)</th>
+<th>Exit criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Scope and competency questions</strong></td>
+<td>Use cases (LP look-through, credit risk, IR), section 9 CQ list, ILPA/EDCI requirements</td>
+<td>Versioned CQ catalogue (<code>model/competency_questions.yaml</code>, proposed) with an owner, priority and expected answer shape for each CQ</td>
+<td>R: domain SMEs; A: ontology steward</td>
+<td>Each priority CQ maps to classes and relations</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Ontology design and alignment</strong></td>
+<td>CQs, PM-CDM, FIBO/Commons/GLEIF/PROV-O/SKOS</td>
+<td><code>ontology.yaml</code> change: classes, relations, properties, constraints, <code>fibo_ref</code> with match type; changelog entry; semver bump</td>
+<td>R: ontology steward; A: architecture review</td>
+<td>IRIs resolve in the pinned FIBO release; no breaking change without a major version bump</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Source inventory and conformance</strong></td>
+<td>Client feeds, PM-CDM contracts</td>
+<td>Conformed silver/gold tables with keys, valid-time and record-time columns, data contracts</td>
+<td>R: data engineering; A: data governance</td>
+<td>Contracts pass; keys unique</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Declarative mapping</strong></td>
+<td>Ontology, conformed tables</td>
+<td>Node and edge SQL per class and relation (current approach), optionally R2RML/RML for an RDF projection</td>
+<td>R: data engineering; A: ontology steward</td>
+<td>Every relation has a mapping or is explicitly derived or curated</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Identity and entity resolution</strong></td>
+<td>Nodes of party classes, external IDs (LEI L1/L2, PermID, registry IDs), curated decisions table</td>
+<td>Identifier nodes and edges; <code>SAME_AS</code> links with score and method; cluster IDs (golden records); review-band candidates</td>
+<td>R: data engineering + ML; A: curators</td>
+<td>Precision ≥ target on a labelled pair set; all decisions persisted</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Document ingestion and LLM extraction</strong></td>
+<td>Board packs, credit memos, compliance certificates, LPAs and side letters</td>
+<td>Candidate assertions with evidence spans, model and prompt versions, confidence, and linked entity candidates</td>
+<td>R: AI/ML; A: domain SMEs (schema)</td>
+<td>Schema-valid; evidence present</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Curation (human-in-the-loop)</strong></td>
+<td>ER review band, extraction review band, DQ exceptions</td>
+<td>Accepted, rejected or edited assertions in <code>kg.curated_assertions</code> (author, timestamp, reason)</td>
+<td>R: curators; A: domain SMEs</td>
+<td>Queue SLA met (for example, review before quarter-end LP reporting)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Assembly and provenance stamping</strong></td>
+<td>Outputs of 4–7</td>
+<td><code>kg.nodes</code> / <code>kg.edges</code> with source, source record key, run ID, method, agent, confidence, valid time and record time; precedence applied</td>
+<td>R: data engineering</td>
+<td>Deterministic rebuild from the same inputs</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Validation</strong></td>
+<td>Assembled graph, constraint set</td>
+<td><code>kg.graph_quality</code> (structural) plus <code>kg.constraint_violations</code> (business shapes); optional SHACL report on the RDF projection</td>
+<td>R: data governance; A: ontology steward</td>
+<td>Zero blocking violations; warnings triaged</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>CQ regression and release</strong></td>
+<td>Validated graph, CQ queries with expected results on fixtures</td>
+<td>Release manifest (ontology version, source table versions, ER decision version, model versions); Delta tag <code>kg_release=YYYYQn.r</code></td>
+<td>R: data engineering; A: domain SMEs</td>
+<td>All priority CQs pass</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Serve and govern</strong></td>
+<td>Release</td>
+<td>Graph views or SQL/PGQ definitions, agent tools (Genie / MCP), row and column policy, PII masking</td>
+<td>R: platform; A: data governance</td>
+<td>Access policy applied; consumers pinned to a release</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Monitor and feed back</strong></td>
+<td>Usage, agent errors, user feedback, new FIBO/ILPA/EDCI releases</td>
+<td>Change requests, new CQs, retraining sets, deprecations</td>
+<td>R: ontology steward; A: architecture review</td>
+<td>Quarterly ontology review aligned to the FIBO release cadence</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cadence:</strong>
+- Structured stages 3–5 and 8–10 run on every pipeline refresh.
+- Extraction and curation (6–7) run continuously, with a <strong>quarter-end freeze</strong>. Freeze the LP-reporting release after NAV finalisation, and record restatements as new record-time versions; do not overwrite.</p>
+<hr />
+<h2 id="8-ontology-guidance-specific-to-private-markets">8. Ontology guidance specific to private markets</h2>
+<h3 id="81-fibo-mappings-for-each-pm-ont-class-verified-against-edmcouncilfibo-master-2026q3">8.1 FIBO mappings for each PM-ONT class (verified against <code>edmcouncil/fibo</code> master, 2026Q3)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>PM-ONT class</th>
+<th>Current <code>fibo_ref</code></th>
+<th>Verified?</th>
+<th>Recommended mapping (match type)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Investor</code></td>
+<td><code>fibo-fbc-fct-fse:Investor</code></td>
+<td><strong>No such class.</strong> FSE only references <code>fibo-be-oac-opty:Investor</code></td>
+<td><code>fibo-be-oac-opty:Investor</code> (close); role in fund: <code>fibo-be-ptr-ptr:LimitedPartner</code> and <code>fibo-sec-fund-fund:FundHolder</code> (narrower)</td>
+<td>Map <code>investor_type</code> values to subtypes: PUBLIC/CORPORATE_PENSION → <code>fibo-sec-fund-fund:PensionFund</code>; SOVEREIGN_WEALTH → <code>fibo-sec-fund-fund:SovereignWealthFund</code>; INSURANCE → <code>fibo-fbc-fct-fse:InsuranceCompany</code>; family office → <code>fibo-be-fct-fct:FamilyOffice</code>; fund of funds → <code>fibo-sec-fund-fund:FundOfFunds</code></td>
+</tr>
+<tr>
+<td><code>Fund</code></td>
+<td><code>fibo-sec-fund-fund:Fund</code></td>
+<td><strong>Not declared</strong> in Funds.rdf</td>
+<td><code>fibo-sec-fund-fund:PrivateEquityFund</code> / <code>fibo-sec-fund-fund:PrivateCreditFund</code> by <code>strategy</code> (narrower); both ⊑ <code>fibo-sec-sec-pls:PrivateFund</code>; legal form <code>fibo-be-ptr-ptr:LimitedPartnership</code></td>
+<td>Use a per-strategy <code>fibo_ref</code> (map keyed by strategy). Consider <code>fibo-sec-fund-fund:ClosedEndInvestment</code> for term structure</td>
+</tr>
+<tr>
+<td><code>GeneralPartner</code></td>
+<td><code>fibo-be-le-lp:GeneralPartner</code></td>
+<td><strong>No such IRI.</strong> Class is <code>fibo-be-ptr-ptr:GeneralPartner</code></td>
+<td>The firm we model is the <strong>manager</strong>, so the role is <code>fibo-sec-fund-fund:FundManager</code> (close), played by a <code>cmns-org:LegalEntity</code>. The fund-level GP entity is <code>fibo-be-ptr-ptr:GeneralPartner</code> (narrower)</td>
+<td>FIBO's GeneralPartner is a partner in one partnership (a DeJureControllingInterestParty), not the sponsor firm. GLEIF uses <code>IS_FUND-MANAGED_BY</code></td>
+</tr>
+<tr>
+<td><code>Company</code></td>
+<td><code>fibo-be-le-lp:LegalPerson</code></td>
+<td><strong>Moved</strong> to <code>cmns-org:LegalPerson</code> (FIBO re-declares a restriction on it)</td>
+<td><code>fibo-be-le-cb:PrivatelyHeldCompany</code> (close) or <code>cmns-org:LegalEntity</code> (broader); control role <code>fibo-be-oac-cpty:ControlledParty</code></td>
+<td>Note <code>fibo-be-le-lp:SpecialPurposeVehicle</code> for HoldCo/BidCo</td>
+</tr>
+<tr>
+<td><code>Borrower</code></td>
+<td><code>fibo-fbc-dae-dbt:Borrower</code></td>
+<td>Yes (Release; ⊑ <code>Debtor</code>, <code>ContractParty</code>)</td>
+<td>Keep, but note it is a <strong>role</strong>. The entity is <code>cmns-org:LegalEntity</code></td>
+<td>Same entity may also be a <code>Company</code> (our <code>SAME_ENTITY_AS</code>)</td>
+</tr>
+<tr>
+<td><code>Loan</code></td>
+<td><code>fibo-loan-ln-ln:Loan</code></td>
+<td>Yes (Release)</td>
+<td>Our grain is the <em>facility</em>: <code>fibo-fbc-dae-dbt:CreditFacility</code> / <code>CommittedCreditFacility</code> (close); revolvers <code>fibo-fbc-dae-dbt:RevolvingLineOfCredit</code>; term loans <code>fibo-loan-spc-com:CommercialLoan</code>; syndicated or club <code>fibo-sec-dbt-dln:SyndicatedLoan</code></td>
+<td>Map <code>facility_type</code> vocabulary to these; <code>seniority</code> to <code>fibo-loan-ln-ln:LenderLienPosition</code></td>
+</tr>
+<tr>
+<td><code>Sponsor</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>fibo-be-oac-cpty:EntityControllingParty</code> (close, a role) played by the same firm entity as a <code>FundManager</code></td>
+<td>No FIBO "financial sponsor" class found (<strong>uncertain</strong>)</td>
+</tr>
+<tr>
+<td><code>Sector</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>fibo-fnd-arr-cls:IndustrySectorClassifier</code> within an <code>IndustrySectorClassificationScheme</code> (narrower)</td>
+<td>Record the scheme (platform taxonomy vs GICS/NAICS/NACE) and the code</td>
+</tr>
+<tr>
+<td><code>Country</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>cmns-loc:Country</code> (exact)</td>
+<td>Key on ISO 3166-1 alpha-2 (already)</td>
+</tr>
+<tr>
+<td><code>Region</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>cmns-loc:GeographicRegion</code> (close)</td>
+<td>Platform-defined grouping</td>
+</tr>
+<tr>
+<td><code>Index</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>fibo-ind-mkt-bas:EquityIndex</code> (narrower) or <code>ReferenceIndex</code></td>
+<td>IND maturity not checked (<strong>uncertain</strong>)</td>
+</tr>
+<tr>
+<td><code>Document</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>cmns-doc:Record</code> / <code>cmns-doc:LegalDocument</code> (close) for LPAs and credit agreements; <code>prov:Entity</code></td>
+<td><code>DESCRIBES</code> aligns with <code>cmns-doc:refersTo</code> (property seen in FIBO imports)</td>
+</tr>
+<tr>
+<td><code>Entity</code>, <code>Attribute</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>owl:Class</code> / <code>owl:DatatypeProperty</code> (meta), or <code>dcat</code>/<code>dqv</code></td>
+<td>Semantic layer</td>
+</tr>
+<tr>
+<td><code>Term</code>, <code>Vocabulary</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>skos:Concept</code> / <code>skos:ConceptScheme</code> (exact)</td>
+<td>Glossary and code lists</td>
+</tr>
+<tr>
+<td><code>ConformedTable</code></td>
+<td>none</td>
+<td>n/a</td>
+<td><code>dcat:Dataset</code> (close)</td>
+<td>Metadata layer</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Relation alignment:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>PM-ONT relation</th>
+<th>Recommended alignment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COMMITTED_TO</code></td>
+<td>Promote to a <code>Commitment</code> node: <code>fibo-fnd-agr-ctr:ContractualCommitment</code> under the <code>fibo-be-ptr-ptr:PartnershipAgreement</code> (LPA) / subscription agreement</td>
+</tr>
+<tr>
+<td><code>HAS_STAKE_IN</code></td>
+<td><code>fibo-sec-fund-fund:FundHolding</code> / <code>FundPosition</code></td>
+</tr>
+<tr>
+<td><code>MANAGED_BY</code></td>
+<td>GLEIF <code>IS_FUND-MANAGED_BY</code>; FIBO <code>FundManager</code> role</td>
+</tr>
+<tr>
+<td><code>INVESTED_IN</code></td>
+<td><code>fibo-be-oac-opty:InvestmentEquity</code> / <code>fibo-be-oac-cown:Shareholding</code></td>
+</tr>
+<tr>
+<td><code>HOLDS_LOAN</code></td>
+<td>Fund in <code>fibo-fbc-dae-dbt:Lender</code> role on the <code>CreditAgreement</code></td>
+</tr>
+<tr>
+<td><code>BORROWED_BY</code></td>
+<td><code>fibo-fbc-dae-dbt:Borrower</code> role</td>
+</tr>
+<tr>
+<td><code>SPONSORED_BY</code></td>
+<td><code>fibo-be-oac-cpty</code> controlling party</td>
+</tr>
+<tr>
+<td><code>LOCATED_IN</code></td>
+<td><code>cmns-loc:hasCountry</code></td>
+</tr>
+<tr>
+<td><code>IN_SECTOR</code></td>
+<td>Classifier link, likely <code>cmns-cls:isClassifiedBy</code> (<strong>uncertain</strong>, not opened)</td>
+</tr>
+<tr>
+<td><code>SAME_*</code></td>
+<td>Do <strong>not</strong> export as <code>owl:sameAs</code> unless curated. Use <code>skos:exactMatch</code> or a scored link</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="82-modelling-guidance-for-pe-and-private-credit">8.2 Modelling guidance for PE and private credit</h3>
+<ol>
+<li><strong>Separate the organisation from its roles ("party-in-role").</strong>
+   - Introduce one <code>Organization</code> (legal entity) class keyed by an internal party ID with an LEI. GP, Sponsor, Lender, Company, Borrower and institutional Investor become role labels or role edges on it.
+   - This removes the need for <code>SAME_FIRM_AS</code> and <code>SAME_ENTITY_AS</code> as <em>ER edges between classes</em>. ER happens once, at the Organization level, and roles hang off the resolved entity. This is how FIBO and GLEIF think about it.
+   - In an LPG, either:<ul>
+<li>multi-label a node (<code>:Organization:Borrower</code>), or</li>
+<li>keep class-specific nodes plus a <code>REPRESENTS</code> edge to the Organization. This is the less disruptive option for our <code>'&lt;Class&gt;:&lt;key&gt;'</code> IDs.</li>
+</ul>
+</li>
+<li><strong>Keep the fund vehicle structure.</strong> Model main fund, parallel funds, feeders, AIVs, co-invest vehicles, continuation vehicles and SPVs (<code>FEEDER_TO</code>, <code>PARALLEL_TO</code>, <code>SUBFUND_OF</code>, <code>CONTINUATION_OF</code>). This matches GLEIF fund relationships. LP look-through and continuation-vehicle conflicts depend on it.</li>
+<li><strong>Reify contracts and events that carry their own facts:</strong>
+   - Commitment (with side letter, fee discount, close number);
+   - Loan facility vs <strong>tranche/position</strong> (per-fund holdings of a syndicated or club facility);
+   - Covenant (definition) vs CovenantTest (observation);
+   - Amendment (event);
+   - Valuation (versioned observation);
+   - FundFinancingFacility.</li>
+<li><strong>Separate observations from structure.</strong>
+   - Structural edges have valid time.
+   - Quarterly <em>observations</em> (NAV share, fair value, rating, headroom) go on <code>as_of</code> edges (current approach) or observation nodes.
+   - Raw time series (cash flows, prices) stay in the lakehouse, referenced by key. They should not become graph elements.</li>
+<li><strong>Make currency explicit.</strong> Every amount has an amount, currency, FX rate date and basis. <code>amount_usd</code> alone hides FX policy.</li>
+<li><strong>Use one vocabulary per code list, and map it.</strong> Our <code>vocabularies.yaml</code> should carry <code>skos:exactMatch</code> to ILPA line items (cash-flow types), EDCI metric codes, GICS/NAICS (sector) and ISO codes.</li>
+<li><strong>Be careful with naming and ID choices:</strong>
+   - Do not encode names in keys. <code>GeneralPartner</code>, <code>Sponsor</code> and <code>Sector</code> currently use normalised names or free text as <code>node_key</code>, so renames and spelling variants create new nodes.
+   - Mint <code>party_id</code>s and keep names as <code>label</code> plus <code>alias</code> properties.</li>
+</ol>
+<hr />
+<h2 id="9-competency-questions-for-pe-and-private-credit">9. Competency questions for PE and private credit</h2>
+<p>Coverage against today's <code>ontology.yaml</code>:
+- ✅ answerable now
+- ◐ partially (missing properties, history or reification)
+- ✗ needs new classes or relations</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Persona</th>
+<th>Competency question</th>
+<th>Elements needed</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CQ1</td>
+<td>LP</td>
+<td>What is LP <em>X</em>'s look-through fair-value exposure by sector and by country as of quarter <em>Q</em>, across all funds (equity and credit)?</td>
+<td>HAS_STAKE_IN × (INVESTED_IN ∪ HOLDS_LOAN→BORROWED_BY) × IN_SECTOR/LOCATED_IN</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CQ2</td>
+<td>LP</td>
+<td>Which LPs are committed to more than one fund of the same manager, and what are their total commitment and <strong>unfunded</strong> amount as of <em>Q</em>?</td>
+<td>COMMITTED_TO, MANAGED_BY, unfunded from capital account</td>
+<td>◐ (no unfunded on edge)</td>
+</tr>
+<tr>
+<td>CQ3</td>
+<td>LP</td>
+<td>Which LPs are indirectly exposed (through any fund) to a borrower that is on non-accrual or in default this quarter?</td>
+<td>HAS_STAKE_IN, HOLDS_LOAN (loan_status), BORROWED_BY</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CQ4</td>
+<td>LP</td>
+<td>Which LPs hold side-letter rights (MFN, co-invest, excuse rights, fee discounts) in fund <em>F</em>, and which other LPs are entitled to MFN election on them?</td>
+<td>Commitment node, SideLetter, Provision</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ5</td>
+<td>LP</td>
+<td>How does LP <em>X</em>'s net TVPI/IRR in each fund compare with the fund's PME versus its benchmark index?</td>
+<td>HAS_STAKE_IN props, BENCHMARKED_AGAINST, PME metric</td>
+<td>◐</td>
+</tr>
+<tr>
+<td>CQ6</td>
+<td>LP</td>
+<td>Which LPs co-invested alongside fund <em>F</em> in company <em>C</em>?</td>
+<td>CoInvestmentVehicle, INVESTED_IN from vehicles, COMMITTED_TO</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ7</td>
+<td>GP</td>
+<td>Which funds are still in their investment period, and how much dry powder and recallable capital remain?</td>
+<td>Fund props (investment_period_end_date), unfunded, recallable distributions</td>
+<td>◐</td>
+</tr>
+<tr>
+<td>CQ8</td>
+<td>GP</td>
+<td>Which portfolio companies or borrowers are held by more than one of our funds (cross-fund allocation / conflict review)?</td>
+<td>INVESTED_IN, HOLDS_LOAN</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CQ9</td>
+<td>GP</td>
+<td>What fund-level leverage exists (subscription lines, NAV facilities), who are the lenders, and what is drawn vs borrowing base?</td>
+<td>FundFinancingFacility, Lender, FINANCED_BY</td>
+<td>✗ (canonical entity exists, not in graph)</td>
+</tr>
+<tr>
+<td>CQ10</td>
+<td>GP</td>
+<td>Which vehicles form fund family <em>F</em> (parallel, feeder, AIV, continuation vehicle), and what is the aggregate NAV?</td>
+<td>FEEDER_TO / PARALLEL_TO / CONTINUATION_OF</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ11</td>
+<td>GP</td>
+<td>Which key persons are named in fund <em>F</em>'s LPA, and on which other funds' boards or committees do they sit?</td>
+<td>Person, KEY_PERSON_OF, BOARD_MEMBER_OF</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ12</td>
+<td>PE</td>
+<td>Which portfolio companies are also borrowers in our credit funds, and what is our combined equity plus debt exposure?</td>
+<td>SAME_ENTITY_AS (or Organization), INVESTED_IN, LENDS_TO</td>
+<td>✅ (name-match quality caveat)</td>
+</tr>
+<tr>
+<td>CQ13</td>
+<td>PE</td>
+<td>Which companies had a CEO or CFO change in the last four quarters, and how did their valuation marks move?</td>
+<td>Person, MANAGEMENT_CHANGE event (from documents), Valuation</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ14</td>
+<td>PE</td>
+<td>Which companies' board documents flagged liquidity or covenant concerns, and are any of them also borrowers with headroom under 15%?</td>
+<td>Document→MENTIONS/FLAGS, SAME_ENTITY_AS, covenant headroom</td>
+<td>◐ (signals in <code>ai_extract</code> table, not in graph)</td>
+</tr>
+<tr>
+<td>CQ15</td>
+<td>PE</td>
+<td>What is the history of fair value, method and multiple for investment <em>I</em>, including restatements, as known at each reporting date?</td>
+<td>Valuation observation (version, reported_at), bitemporal</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ16</td>
+<td>PE</td>
+<td>Which companies are majority-controlled (≥50%) by our funds vs minority positions, by sector?</td>
+<td>INVESTED_IN with ownership_pct, control role</td>
+<td>◐</td>
+</tr>
+<tr>
+<td>CQ17</td>
+<td>Credit</td>
+<td>Which loans failed a maintenance covenant or have headroom under 10% this quarter; were waivers granted; and which funds and LPs are exposed?</td>
+<td>Covenant, CovenantTest, HOLDS_LOAN, HAS_STAKE_IN</td>
+<td>◐ (<code>min_covenant_headroom</code> property only)</td>
+</tr>
+<tr>
+<td>CQ18</td>
+<td>Credit</td>
+<td>Which facilities were amended in the last 12 months (repricing, maturity extension, PIK toggle, covenant reset), and does amendment frequency cluster by sponsor?</td>
+<td>Amendment, AMENDED_BY, SPONSORED_BY</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ19</td>
+<td>Credit</td>
+<td>What is total exposure to sponsor <em>S</em> across all borrowers, funds and facility types (sponsor concentration)?</td>
+<td>SPONSORED_BY, LENDS_TO</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CQ20</td>
+<td>Credit</td>
+<td>Which borrowers share an ultimate parent (LEI Level 2), meaning hidden group concentration across funds?</td>
+<td>Identifier(LEI), PARENT_OF</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ21</td>
+<td>Credit</td>
+<td>What is the maturity wall by quarter and fund for facilities with internal rating ≥ 4 (watch list)?</td>
+<td>Loan.maturity_date, HOLDS_LOAN rating</td>
+<td>◐</td>
+</tr>
+<tr>
+<td>CQ22</td>
+<td>Credit</td>
+<td>Which borrowers were downgraded by ≥ 2 rating notches between two quarters?</td>
+<td>HOLDS_LOAN as_of history</td>
+<td>◐ (rating is an edge string property)</td>
+</tr>
+<tr>
+<td>CQ23</td>
+<td>Credit</td>
+<td>Which floating-rate loans reference SOFR vs EURIBOR, where is the floor in the money, and what is the weighted spread?</td>
+<td>ReferenceRate node, REFERENCES_RATE</td>
+<td>◐ (props only)</td>
+</tr>
+<tr>
+<td>CQ24</td>
+<td>Credit</td>
+<td>Which other lenders (agents, co-lenders) sit alongside us in club or syndicated facilities, and where do we act as agent?</td>
+<td>Lender/Organization, SYNDICATE_MEMBER_OF, AGENT_OF</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ25</td>
+<td>Credit</td>
+<td>Do PE portfolio companies of sponsor <em>S</em> that also borrow from us show worse covenant performance than non-sponsor borrowers?</td>
+<td>SAME_FIRM_AS, SPONSORED_BY, CovenantTest</td>
+<td>◐</td>
+</tr>
+<tr>
+<td>CQ26</td>
+<td>IR</td>
+<td>For LP <em>X</em> and quarter <em>Q</em>, which statements (capital account, ILPA Reporting Template, capital call notices) were issued, and do they reconcile to the final NAV report?</td>
+<td>Report/Statement nodes, NAV report version</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ27</td>
+<td>IR</td>
+<td>What sources (tables, documents, extraction runs, reviewers) support figure <em>Y</em> in the Q3 LP letter for fund <em>F</em>?</td>
+<td>Provenance: source record keys, run IDs, <code>DERIVED_FROM</code></td>
+<td>◐ (<code>source</code> = table list only)</td>
+</tr>
+<tr>
+<td>CQ28</td>
+<td>IR</td>
+<td>Which LPs must be notified of a key-person event, GP removal or LPA amendment in fund <em>F</em>?</td>
+<td>Person, KEY_PERSON_OF, Commitment, Agreement</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ29</td>
+<td>IR/ESG</td>
+<td>Which EDCI core metrics are missing for portfolio companies of fund <em>F</em> for reporting year <em>T</em>?</td>
+<td>EsgMetricObservation, EDCI vocabulary</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ30</td>
+<td>Governance</td>
+<td>What did the graph say about fund <em>F</em>'s exposure to borrower <em>B</em> as of <em>Q</em>, <strong>as known on date <em>D</em></strong> (before restatement)?</td>
+<td>Transaction time / release snapshots</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ31</td>
+<td>Governance</td>
+<td>Which entity-resolution links and AI-extracted edges are below the confidence threshold or not yet reviewed, and who reviewed the rest?</td>
+<td>review_status, reviewer, confidence</td>
+<td>◐ (confidence only)</td>
+</tr>
+<tr>
+<td>CQ32</td>
+<td>Governance</td>
+<td>Which legal entities (funds, borrowers, companies, LPs) have no LEI or other external identifier?</td>
+<td>Identifier nodes/properties</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>CQ33</td>
+<td>Governance</td>
+<td>Which canonical attributes feed edge type <em>E</em>, and what glossary terms define them?</td>
+<td>Semantic layer (HAS_ATTRIBUTE, DEFINED_BY), mapping→attribute link</td>
+<td>◐ (no edge→attribute link)</td>
+</tr>
+<tr>
+<td>CQ34</td>
+<td>Agent</td>
+<td>Given a free-text question naming a company, which node(s) is it, and how confident is that resolution?</td>
+<td>Aliases, identifiers, ER clusters</td>
+<td>◐</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="10-gap-analysis-vs-modelontologyyaml-and-the-hydration-code">10. Gap analysis vs <code>model/ontology.yaml</code> (and the hydration code)</h2>
+<h3 id="101-what-is-already-good">10.1 What is already good</h3>
+<ul>
+<li>The declarative ontology, with SQL mappings per class and relation, plays the role R2RML does and is client-independent (hydrated from conformed silver/gold).</li>
+<li>Stable <code>node_id = '&lt;Class&gt;:&lt;key&gt;'</code> and content-hashed <code>edge_id</code>.</li>
+<li>Provenance columns <code>source</code>, <code>method</code>, <code>confidence</code> and <code>hydrated_at</code> exist on every node and edge in <code>src/pm_canonical/graph.py</code>. This is PROV-O "lite".</li>
+<li>Valid time (<code>valid_from</code>/<code>valid_to</code>) and observation time (<code>as_of_date</code>) on edges, plus numeric weights.</li>
+<li>Structural validation in <code>kg.graph_quality</code>: dangling endpoints and domain/range violations.</li>
+<li>A semantic and metadata layer that links the graph to PM-CDM, the glossary and vocabularies, which helps LLM grounding.</li>
+</ul>
+<h3 id="102-corrections-do-first">10.2 Corrections (do first)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Finding</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Investor.fibo_ref</code></td>
+<td><code>fibo-fbc-fct-fse:Investor</code> does not exist</td>
+<td><code>fibo-be-oac-opty:Investor</code> plus role <code>fibo-be-ptr-ptr:LimitedPartner</code></td>
+</tr>
+<tr>
+<td><code>Fund.fibo_ref</code></td>
+<td><code>fibo-sec-fund-fund:Fund</code> not declared</td>
+<td>Per-strategy <code>PrivateEquityFund</code> / <code>PrivateCreditFund</code></td>
+</tr>
+<tr>
+<td><code>GeneralPartner.fibo_ref</code></td>
+<td><code>fibo-be-le-lp:GeneralPartner</code> does not exist</td>
+<td><code>fibo-sec-fund-fund:FundManager</code> (close); <code>fibo-be-ptr-ptr:GeneralPartner</code> for the fund-level GP entity</td>
+</tr>
+<tr>
+<td><code>Company.fibo_ref</code></td>
+<td><code>fibo-be-le-lp:LegalPerson</code> moved to <code>cmns-org:LegalPerson</code></td>
+<td><code>fibo-be-le-cb:PrivatelyHeldCompany</code></td>
+</tr>
+<tr>
+<td><code>fibo_ref</code> format</td>
+<td>Single CURIE, no prefix declarations, no match type</td>
+<td><code>fibo_refs: [{iri, match: exact\|narrower\|close}]</code>, plus a <code>prefixes:</code> block and <code>fibo_release: master_2026Q3</code>; CI check that IRIs resolve</td>
+</tr>
+<tr>
+<td>Canonical vs ontology mismatch</td>
+<td><code>model/canonical/loan_servicing.yaml</code> <code>loan_facility.graph</code> declares <code>LENDS_TO</code> fund→borrower with <code>loan_id</code> per facility. <code>ontology.yaml</code> defines <code>LENDS_TO</code> as a <em>derived quarterly aggregate</em>, and the facility itself is the <code>Loan</code> node</td>
+<td>Change the canonical hint to the <code>Loan</code> node plus <code>BORROWED_BY</code>/<code>HOLDS_LOAN</code>, or mark it <code>derived</code></td>
+</tr>
+<tr>
+<td>Missing doc</td>
+<td><code>ontology.yaml</code> refers to <code>docs/knowledge_graph.md</code> for the curation queue, but the file does not exist</td>
+<td>Write it, or point to this note</td>
+</tr>
+<tr>
+<td>ER normaliser collisions</td>
+<td><code>normalize_sql</code> strips <code>holdings</code>, <code>group</code>, <code>co</code>, <code>sa</code>, etc. "Apex Holdings Ltd" and "Apex Group" both become <code>apex</code>, a likely false merge. Distinct firms with generic names collide. Hard-coded <code>confidence 0.9</code> for <code>name_match</code> is not calibrated</td>
+<td>Add blocking on country and sector, LEI-first matching, scored matching with review band (section 2.3), and a persisted decision table. Report collision counts in <code>graph_quality</code></td>
+</tr>
+<tr>
+<td>History loss</td>
+<td><code>INVESTED_IN</code> filters <code>unrealized_value &gt; 0</code> and <code>HOLDS_LOAN</code> filters <code>is_open</code>, so exited and realised positions disappear from later quarters (fine) <strong>and there is no edge representing the exit</strong></td>
+<td>Add <code>EXITED</code>/<code>REPAID</code> events, or close <code>valid_to</code> on the structural edge</td>
+</tr>
+<tr>
+<td>Free-text keys</td>
+<td><code>Sector</code> keyed by sector string; <code>GeneralPartner</code>/<code>Sponsor</code> keyed by normalised name, so they lack stable IDs</td>
+<td>Introduce <code>party_id</code> and the sector code scheme</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="103-classes-to-add">10.3 Classes to add</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Why (CQs)</th>
+<th>FIBO / standard alignment</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Organization</code> (resolved legal entity; GP, Sponsor, Company, Borrower, Lender, institutional Investor attach to it)</td>
+<td>CQ12, 19, 20, 24, 32, 34</td>
+<td><code>cmns-org:LegalEntity</code>; LEI</td>
+<td>ER output plus GLEIF L1</td>
+</tr>
+<tr>
+<td ADV_PF="ADV/PF" CIK_="CIK," FIGI_="FIGI," Form="Form" ID_="ID," IDs_="IDs," LEI_="LEI," PermID_="PermID," keys="keys" registry_="registry," source-system="source-system" vendor="vendor"><code>Identifier</code> (or an <code>identifiers</code> map plus <code>HAS_IDENTIFIER</code> edge): scheme ∈</td>
+<td>CQ20, 32, 34</td>
+<td><code>fibo-be-le-lei:LegalEntityIdentifier</code>, <code>cmns-id</code></td>
+<td>GLEIF, OpenFIGI, internal</td>
+</tr>
+<tr>
+<td><code>Commitment</code> (reify <code>COMMITTED_TO</code>) and <code>SideLetter</code>/<code>Provision</code></td>
+<td>CQ2, 4, 28</td>
+<td><code>fibo-fnd-agr-ctr:ContractualCommitment</code>, <code>fibo-be-ptr-ptr:PartnershipAgreement</code></td>
+<td><code>fact_commitment</code>; documents</td>
+</tr>
+<tr>
+<td><code>Vehicle</code> relationships (parallel, feeder, AIV, co-invest, continuation)</td>
+<td>CQ6, 10</td>
+<td>GLEIF fund relationships</td>
+<td>Fund admin</td>
+</tr>
+<tr>
+<td><code>Covenant</code> and <code>CovenantTest</code></td>
+<td>CQ17, 25</td>
+<td><code>fibo-fnd-agr-ctr</code> (BreachOfCovenant)</td>
+<td><code>fact_covenant_test</code>, <code>dim_loan_facility</code></td>
+</tr>
+<tr>
+<td><code>Amendment</code> (event)</td>
+<td>CQ18</td>
+<td><code>fibo-loan-ln-ev</code> (Provisional)</td>
+<td><code>canonical.facility_amendment</code></td>
+</tr>
+<tr>
+<td><code>Valuation</code> (versioned observation)</td>
+<td>CQ15</td>
+<td><code>fibo-md-*</code> (Provisional), <code>prov:Entity</code></td>
+<td><code>fact_valuation</code>, history</td>
+</tr>
+<tr>
+<td><code>FundFinancingFacility</code> and <code>Lender</code> role</td>
+<td>CQ9</td>
+<td><code>fibo-fbc-dae-dbt:CommittedCreditFacility</code>, <code>Lender</code></td>
+<td><code>canonical.fund_financing_facility</code></td>
+</tr>
+<tr>
+<td><code>ReferenceRate</code></td>
+<td>CQ23</td>
+<td><code>fibo-ind-*</code> interest rate benchmarks (<strong>uncertain</strong> IRI)</td>
+<td><code>reference_rate</code></td>
+</tr>
+<tr>
+<td><code>Person</code> (key persons, board members, deal leads, relationship managers). PII-governed</td>
+<td>CQ11, 13, 28</td>
+<td><code>cmns-pts</code>/<code>fibo-fnd-aap-ppl</code></td>
+<td>Documents, CRM</td>
+</tr>
+<tr>
+<td><code>Report</code> / <code>Statement</code> (capital account statement, NAV report version, ILPA template submission)</td>
+<td>CQ26, 27</td>
+<td><code>cmns-doc:Record</code></td>
+<td><code>capital_account_statement</code>, <code>fund_nav_report</code></td>
+</tr>
+<tr>
+<td><code>EsgMetricObservation</code> (EDCI)</td>
+<td>CQ29</td>
+<td>EDCI metric codes as <code>skos:Concept</code></td>
+<td>ESG feed</td>
+</tr>
+<tr>
+<td><code>ExtractionRun</code> / <code>Activity</code> and <code>Assertion</code> (candidate facts with review state)</td>
+<td>CQ27, 31</td>
+<td><code>prov:Activity</code>, <code>prov:Entity</code></td>
+<td>Stages 6–7</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="104-relations-to-add">10.4 Relations to add</h3>
+<ul>
+<li><strong>Identity:</strong></li>
+<li><code>HAS_IDENTIFIER</code> (any → Identifier);</li>
+<li><code>REPRESENTS</code> / <code>PLAYS_ROLE</code> (Class node → Organization);</li>
+<li><code>SAME_AS</code> as a generic, scored, reviewable link that replaces the per-pair <code>SAME_FIRM_AS</code> and <code>SAME_ENTITY_AS</code> over time;</li>
+<li><code>NOT_SAME_AS</code> (curated negative).</li>
+<li><strong>Ownership:</strong></li>
+<li><code>DIRECT_PARENT_OF</code> / <code>ULTIMATE_PARENT_OF</code>, from LEI L2, with <code>relationship_period</code> and <code>status</code>;</li>
+<li><code>CONTROLS</code> (Sponsor/Fund → Company, with control type).</li>
+<li><strong>Fund structure:</strong> <code>FEEDER_TO</code>, <code>PARALLEL_TO</code>, <code>SUBFUND_OF</code>, <code>CONTINUATION_OF</code>, <code>CO_INVESTS_WITH</code>.</li>
+<li><strong>Credit:</strong></li>
+<li><code>HAS_COVENANT</code> (Loan → Covenant);</li>
+<li><code>TEST_OF</code> (CovenantTest → Covenant);</li>
+<li><code>AMENDED_BY</code> (Loan → Amendment);</li>
+<li><code>REFERENCES_RATE</code> (Loan → ReferenceRate);</li>
+<li><code>FINANCED_BY</code> (Fund → FundFinancingFacility);</li>
+<li><code>PROVIDED_BY</code> (Facility → Organization as Lender);</li>
+<li><code>AGENT_OF</code> / <code>SYNDICATE_MEMBER_OF</code>.</li>
+<li><strong>PE:</strong></li>
+<li><code>HAS_VALUATION</code> (investment edge or Investment node → Valuation);</li>
+<li><code>EXITED</code> (Fund → Company, with exit type and date).</li>
+<li><strong>People:</strong> <code>KEY_PERSON_OF</code>, <code>BOARD_MEMBER_OF</code>, <code>EMPLOYED_BY</code>, <code>DEAL_LEAD_ON</code>.</li>
+<li><strong>Documents:</strong></li>
+<li>widen <code>DESCRIBES</code> range to [Company, Borrower, Fund, Loan];</li>
+<li><code>MENTIONS</code> (Document → any, from extraction, with evidence span);</li>
+<li><code>SUPPORTS</code> (Document → Assertion).</li>
+<li><strong>Provenance:</strong> <code>DERIVED_FROM</code> (edge or Assertion → source record / Document), <code>GENERATED_BY</code> (→ ExtractionRun), <code>REVIEWED_BY</code> (→ Person/curator).</li>
+<li><strong>Semantic ↔ business link:</strong> <code>MAPPED_FROM</code> (Relation/Class → Attribute/ConformedTable). Derive it from the mapping SQL so CQ33 is answerable.</li>
+</ul>
+<h3 id="105-properties-to-add">10.5 Properties to add</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Properties</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All nodes and edges</td>
+<td><code>source_system</code>, <code>source_record_key</code>, <code>pipeline_run_id</code>, <code>ontology_version</code>, <code>recorded_at</code> (transaction time), <code>superseded_at</code></td>
+<td>PROV-O lineage to a specific row; bitemporality. Today <code>source</code> is a table list and <code>hydrated_at</code> is rebuild time</td>
+</tr>
+<tr>
+<td>AI or curated elements</td>
+<td><code>agent</code> (model ID/version or user), <code>prompt_version</code>, <code>evidence</code> (doc ID, page, span, quote), <code>review_status</code> ∈ {auto_accepted, pending, accepted, rejected, edited}, <code>reviewed_by</code>, <code>reviewed_at</code>, <code>modality</code> (asserted, hedged, negated)</td>
+<td>Section 5</td>
+</tr>
+<tr>
+<td>ER links</td>
+<td><code>match_score</code>, <code>match_features</code>, <code>decision</code> (auto/curated), <code>decision_id</code></td>
+<td>Reproducible ER</td>
+</tr>
+<tr>
+<td>Party nodes</td>
+<td><code>lei</code>, <code>lei_status</code>, <code>legal_name</code>, <code>aliases[]</code>, <code>legal_form</code> (ISO 20275), <code>jurisdiction</code>, <code>status</code> (active/merged/dissolved)</td>
+<td>Identity</td>
+</tr>
+<tr>
+<td>Fund</td>
+<td><code>vehicle_type</code>, <code>domicile</code>, <code>legal_structure</code> (already in PM-CDM, not projected), <code>fund_family_id</code>, <code>lei</code></td>
+<td>Fund structure</td>
+</tr>
+<tr>
+<td>Measured edges</td>
+<td><code>currency</code>, <code>amount_local</code>, <code>fx_rate</code>, <code>fx_date</code>, <code>currency_basis</code>, <code>period_type</code> (quarter-end / LTM)</td>
+<td>Explicit FX and units</td>
+</tr>
+<tr>
+<td>COMMITTED_TO / Commitment</td>
+<td><code>is_gp_commitment</code> (in PM-CDM, not projected), <code>unfunded_as_of</code>, <code>side_letter_ids</code></td>
+<td>CQ2, CQ4</td>
+</tr>
+<tr>
+<td>INVESTED_IN</td>
+<td><code>ownership_pct</code>, <code>security_type</code>, <code>control_type</code>, <code>exit_date</code>, <code>realized_value</code></td>
+<td>CQ16</td>
+</tr>
+<tr>
+<td>HOLDS_LOAN</td>
+<td>Typed (non-string) <code>internal_risk_rating</code>; <code>non_accrual_flag</code>; <code>days_past_due</code></td>
+<td>CQ22 (properties are <code>map&lt;string,string&gt;</code>; numeric filtering needs casts)</td>
+</tr>
+<tr>
+<td>Classes and relations (T-box)</td>
+<td><code>fibo_refs</code> with match type; <code>cardinality</code> (<code>src_max</code>, <code>dst_min</code>/<code>dst_max</code>); <code>constraints</code> (SQL predicates); <code>deprecated</code>, <code>replaced_by</code>; <code>owner</code>; <code>competency_questions: [CQ..]</code></td>
+<td>Validation, versioning, traceability</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="106-validation-shapes-to-add-compile-to-sql-checks-optionally-shacl">10.6 Validation shapes to add (compile to SQL checks; optionally SHACL)</h3>
+<ul>
+<li><code>Loan</code> has exactly one <code>BORROWED_BY</code> and at least one <code>HOLDS_LOAN</code> per open quarter.</li>
+<li><code>Fund</code> has exactly one <code>MANAGED_BY</code>.</li>
+<li><code>valid_from &lt;= valid_to</code>. <code>as_of_date</code> is a quarter-end. <code>0 &lt;= share &lt;= 1</code>.</li>
+<li>Σ <code>HAS_STAKE_IN.share</code> per (fund, as_of) is approximately 1 (tolerance). Σ <code>HOLDS_LOAN.share</code> per (fund, as_of) = 1.</li>
+<li>A loan past <code>maturity_date</code> must not appear as <code>is_open</code> unless an amendment extended it.</li>
+<li>No <code>SAME_AS</code> cluster contains two different LEIs. No node has an LEI that GLEIF lists as <code>RETIRED</code>/<code>MERGED</code> without a successor link.</li>
+<li>AI-extracted edges with <code>review_status='pending'</code> are excluded from LP-reporting releases.</li>
+</ul>
+<h3 id="107-versioning-to-add">10.7 Versioning to add</h3>
+<ul>
+<li><code>ontology.yaml</code>: <code>version</code> exists (1.0.0). Add a <code>changelog</code>, a <code>fibo_release</code> pin, and <code>deprecated</code> and <code>replaced_by</code> on classes and relations.</li>
+<li>Graph releases: a Delta table tag per release plus a <code>kg.release_manifest</code> table covering ontology version, silver/gold table versions, ER decision-set version and model/prompt versions. Agents query a pinned release, which answers CQ30 together with record time.</li>
+</ul>
+<h3 id="108-prioritised-backlog">10.8 Prioritised backlog</h3>
+<ol>
+<li><strong>P0 (correctness).</strong>
+   - Fix the 4 <code>fibo_ref</code>s.
+   - Fix the canonical <code>LENDS_TO</code> hint.
+   - Harden name matching: blocking, collision report, persisted decisions.
+   - Project the PM-CDM fields already available (<code>is_gp_commitment</code>, <code>domicile</code>, <code>legal_structure</code>, <code>ownership_pct</code>).</li>
+<li><strong>P1 (identity and trust).</strong>
+   - <code>Organization</code> plus <code>Identifier</code> (LEI via the GLEIF API), and LEI L2 parent edges.
+   - Provenance properties (<code>source_record_key</code>, <code>pipeline_run_id</code>, <code>recorded_at</code>).
+   - Curated-assertion table and review queue.
+   - Business validation shapes.
+   - CQ regression suite for ✅/◐ CQs.</li>
+<li><strong>P2 (coverage).</strong>
+   - Covenant and CovenantTest, Amendment, Valuation, FundFinancingFacility and Lender, fund-vehicle relationships.
+   - Document <code>MENTIONS</code> from schema-guided extraction with evidence.</li>
+<li><strong>P3 (interoperability).</strong>
+   - RDF projection plus SHACL.
+   - ILPA and EDCI vocabulary mappings.
+   - SQL/PGQ or GQL graph definition when an engine is adopted.</li>
+</ol>
+<hr />
+<h2 id="11-uncertainties-and-items-to-re-verify">11. Uncertainties and items to re-verify</h2>
+<ul>
+<li><strong>FIBO:</strong></li>
+<li>IRIs were verified against <code>master</code>. The 2026Q4 release could move more classes to OMG Commons, so re-check on each release.</li>
+<li>I did not open the Commons ontologies themselves. <code>cmns-loc:Country</code>, <code>cmns-loc:GeographicRegion</code>, <code>cmns-doc:Record</code> and <code>cmns-doc:refersTo</code> were seen as references inside FIBO files. <code>cmns-cls:isClassifiedBy</code> is assumed.</li>
+<li>No FIBO class for a "financial sponsor" or "financial maintenance covenant" was found in the modules checked.</li>
+<li><strong>Databricks:</strong> I found no native SQL/PGQ or GQL support. Check current release notes.</li>
+<li><strong>Neo4j Virtual Graph:</strong> the GA vs preview status is inconsistent across Neo4j pages.</li>
+<li><strong>SHACL 1.2 / RDF 1.2:</strong> last confirmed status was Working Draft and Candidate Recommendation (mid-2026). They may have advanced.</li>
+<li><strong>RML Working Group:</strong> whether it has been formally chartered.</li>
+<li><strong>ILPA:</strong> implementation dates for the templates conflict across ILPA documents. EDCI 2026 metric changes were seen only in vendor material.</li>
+<li><strong>Open Protocol:</strong> I found no private-markets version.</li>
+<li><strong>GLEIF figures:</strong> counts are from a mid-2026 snapshot.</li>
+<li><strong>PermID, OpenFIGI, Splink, LOT, Grüninger &amp; Fox, Hogan et al., OWL-Time:</strong> cited from background knowledge; URLs not re-fetched this session.</li>
+</ul>
+<hr />
+<h2 id="12-references-all-accessed-2026-12-13">12. References (all accessed 2026-12-13)</h2>
+<ul>
+<li>[R1] Grüninger, M. &amp; Fox, M.S. (1995). <em>Methodology for the Design and Evaluation of Ontologies.</em> IJCAI-95 Workshop on Basic Ontological Issues in Knowledge Sharing. (background)</li>
+<li>[R2] Poveda-Villalón, M. et al. (2022). <em>LOT: An industrial oriented ontology engineering framework.</em> Engineering Applications of AI 111. https://doi.org/10.1016/j.engappai.2022.104755 (background)</li>
+<li>[R3] Hogan, A. et al. (2021). <em>Knowledge Graphs.</em> ACM Computing Surveys 54(4). https://arxiv.org/abs/2003.02320 (background)</li>
+<li>[R4] W3C. <em>R2RML: RDB to RDF Mapping Language</em> (Recommendation, 2012). https://www.w3.org/TR/r2rml/</li>
+<li>[R5] W3C KG Construction CG. <em>RML-Core</em>. https://kg-construct.github.io/rml-core/spec/docs/ ; activity: https://www.w3.org/groups/cg/kg-construct/activity/2026/</li>
+<li>[R6] <em>Proposed RML Working Group Charter.</em> https://kg-construct.github.io/rml-wg-charter</li>
+<li>[R7] Ontop guide (supported databases include Databricks ≥5.0.0; Spark federator ≥4.2.0). https://ontop.inf.unibz.it/guide/ ; https://ontop-vkg.org/</li>
+<li>[R8] Stardog docs: <em>Virtual Graphs – Mapping Data Sources</em>; <em>Specific data source considerations (Databricks)</em>. https://docs.stardog.com/virtual-graphs/mapping-data-sources ; https://docs.stardog.com/virtual-graphs/data-sources/specific-data-source-considerations</li>
+<li>[R9] Neo4j: <em>Getting Started With Neo4j Virtual Graph on Databricks</em>; <em>Neo4j Virtual Graph is now generally available</em>; docs. https://neo4j.com/blog/developer/graph-and-lakehouse-friends-at-last/ ; https://neo4j.com/blog/news/neo4j-virtual-graph-is-now-generally-available/ ; https://neo4j.com/docs/aura/virtual-graph/</li>
+<li>[R10] GLEIF. <em>Level 2 Data: Relationship Record (RR-CDF) Format</em> (v2.1; relationship types and periods). https://www.gleif.org/en/about-lei/common-data-file-format/relationship-record-cdf-format</li>
+<li>[R11] GLEIF. <em>Level 2 data: who owns whom</em>; <em>RR-CDF 2.1 documentation</em>; <em>Reporting Exceptions format</em>. https://www.gleif.org/en/lei-data/access-and-use-lei-data/level-2-data-who-owns-whom ; https://www.gleif.org/content/4_lei-data/1_access-and-use-lei-data/4_level-2-data-relationship-record-rr-cdf-2-1-format/rr-cdf_version_2.1-documentation.html ; https://www.gleif.org/en/about-lei/common-data-file-format/level-2-data-reporting-exceptions-format</li>
+<li>[R12] GLEIF ontologies (L1, L2). https://gleif.org/ontology/pylodev2/GLEIF_L2.html</li>
+<li>[R13] LSEG PermID. https://permid.org/ (background)</li>
+<li>[R14] OpenFIGI. https://www.openfigi.com/ (background)</li>
+<li>[R15] Splink (probabilistic record linkage). https://moj-analytical-services.github.io/splink/ (background)</li>
+<li>[R16] W3C. <em>PROV-O: The PROV Ontology</em> (Recommendation, 2013). https://www.w3.org/TR/prov-o/</li>
+<li>[R17] W3C. <em>RDF 1.2 Concepts and Abstract Data Model</em> (CR 2026-04-07); <em>What's New in RDF 1.2</em>. https://www.w3.org/TR/2026/CR-rdf12-concepts-20260407/ ; https://www.w3.org/TR/rdf12-new/</li>
+<li>[R18] W3C. <em>Time Ontology in OWL</em>. https://www.w3.org/TR/owl-time/ (background)</li>
+<li>[R19] W3C. <em>Shapes Constraint Language (SHACL)</em> (Recommendation, 2017). https://www.w3.org/TR/shacl/</li>
+<li>[R20] W3C. <em>SHACL 1.2 Core – publication history</em>; Data Shapes WG activity 2026. https://www.w3.org/standards/history/shacl12-core/ ; https://www.w3.org/groups/wg/data-shapes/activity/2026/</li>
+<li>[R21] Microsoft Learn. <em>Graph in Microsoft Fabric – overview, how graph works, limitations</em>. https://learn.microsoft.com/fabric/graph/overview ; https://learn.microsoft.com/fabric/graph/how-graph-works ; https://learn.microsoft.com/en-sg/fabric/graph/limitations</li>
+<li>[R22] ISO/IEC 39075:2024 <em>Information technology — Database languages — GQL</em>. https://www.iso.org/standard/76120.html ; https://webstore.iec.ch/publication/94107</li>
+<li>[R23] Oracle. <em>Property graphs in Oracle Database 23ai: the SQL/PGQ standard</em>; <em>SQL Property Graphs</em> (26.1 docs). https://blogs.oracle.com/database/post/property-graphs-in-oracle-database-23ai-the-sql-pgq-standard ; https://docs.oracle.com/en/database/oracle/property-graph/26.1/spgdg/sql-property-graphs.html</li>
+<li>[R24] Google Cloud. <em>Spanner Graph schema overview</em>; <em>Spanner Graph and ISO standards</em>. https://docs.cloud.google.com/spanner/docs/graph/schema-overview ; https://docs.cloud.google.com/spanner/docs/graph/iso-standards</li>
+<li>[R25] Google Cloud. <em>BigQuery Graph and ISO standards</em>; <em>BigQuery Graph: connecting data and AI at scale</em>. https://docs.cloud.google.com/bigquery/docs/graph-iso-standards ; https://cloud.google.com/blog/products/data-analytics/bigquery-graph-connecting-data-and-ai-at-scale/</li>
+<li>[R26] ten Wolde, D. et al. <em>DuckPGQ: Bringing SQL/PGQ to DuckDB</em>, PVLDB 16 (2023), https://doi.org/10.14778/3611540.3611614 ; extension: https://duckdb.org/community_extensions/extensions/duckpgq.html</li>
+<li>[R27] PostgreSQL. <em>Release 19 notes</em>; Neon <em>PostgreSQL 19: SQL/PGQ</em> (revert 2026-09-07); Command Prompt <em>Two features just left PostgreSQL 19</em>. https://www.postgresql.org/docs/current/release-19.html ; https://neon.com/postgresql/postgresql-19/sql-pgq-graph-queries ; https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/</li>
+<li>[R28] PuppyGraph. <em>Databricks graph database</em> (Unity Catalog graph partner). https://www.puppygraph.com/blog/databricks-graph-database ; Neo4j for Databricks: https://neo4j.com/databricks/</li>
+<li>[R29] EDM Council. <em>FIBO</em> specification and GitHub (release <code>master_2026Q3</code>, 2026-10-20; files SEC/Funds/Funds.rdf, BE/Partnerships/Partnerships.rdf, FBC/DebtAndEquities/Debt.rdf, LOAN/LoansGeneral/Loans.rdf, BE/OwnershipAndControl/<em>.rdf, BE/LegalEntities/</em>.rdf, SEC/Debt/DistributedLoans.rdf, FND/Arrangements/ClassificationSchemes.rdf, IND/MarketIndices/BasketIndices.rdf, MD/CIVTemporal/FundsTemporal.rdf, FBC/DebtAndEquities/CreditRatings.rdf). https://spec.edmcouncil.org/fibo/ ; https://github.com/edmcouncil/fibo</li>
+<li>[R30] OMG. <em>Commons Ontology Library</em> (namespaces <code>https://www.omg.org/spec/Commons/...</code>, as imported by FIBO). https://www.omg.org/spec/Commons/</li>
+<li>[R31] GLEIF. <em>Download the Concatenated Files</em> (L2 RR and REPEX record counts). https://www.gleif.org/en/lei-data/gleif-concatenated-file/lei-download</li>
+<li>[R32] ILPA. <em>Reporting Template</em>. https://ilpa.org/industry-guidance/templates-standards-model-documents/reporting-template</li>
+<li>[R33] ILPA. <em>Performance Template</em> (incl. Suggested Guidance, Granular Methodology v1.1). https://ilpa.org/industry-guidance/templates-standards-model-documents/performance-template ; https://ilpa.org/wp-content/uploads/2025/04/ILPA-Performance-Template-Suggested-Guidance-Granular-Methodology-v1.1.pdf</li>
+<li>[R34] ILPA. <em>ILPA Releases Updated Reporting Template and New Performance Template</em>; <em>Templates FAQs v1.1</em>. https://ilpa.org/news/ilpa-releases-updated-reporting-template-and-new-performance-template-for-industry-adoption/ ; https://ilpa.org/wp-content/uploads/2025/04/ILPA-Templates-FAQs-v1.1.pdf</li>
+<li>[R35] ILPA. <em>Updated ILPA Templates Hub</em>; <em>Combined Overview ILPA Templates</em> (Sept 2025). https://ilpa.org/industry-guidance/templates-standards-model-documents/updated-ilpa-templates-hub ; https://ilpa.org/wp-content/uploads/2025/09/Combined-Overview-ILPA-Templates.pdf</li>
+<li>[R36] ILPA. <em>ESG Data Convergence Initiative</em>. https://ilpa.org/ilpa_esg_roadmap/esg_data_convergence_project/</li>
+<li>[R37] Open Protocol (OPERA) manual (hosted by ESMA). https://www.esma.europa.eu/sites/default/files/open_protocol_manual_i_revised_and_clean_1.pdf</li>
+<li>[R38] Bian, H. (2025). <em>LLM-empowered knowledge graph construction: A survey.</em> https://arxiv.org/abs/2510.20345</li>
+<li>[R39] <em>Are Large Language Models Effective Knowledge Graph Constructors?</em> (2025). https://arxiv.org/html/2510.11297v1</li>
+<li>[R40] Zhang, B. &amp; Soh, H. (2024). <em>Extract, Define, Canonicalize: An LLM-based Framework for Knowledge Graph Construction.</em> https://arxiv.org/abs/2404.03868</li>
+<li>[R41] Ilves et al. (2026). Schema-constrained KG extraction benchmark (KaLLM workshop). https://aclanthology.org/2026.kallm-1.21/</li>
+<li>[R42] Neo4j Connector for Apache Spark. https://neo4j.com/docs/spark/current/ (background)</li>
+<li>[R43] TigerGraph. <em>Load from Spark DataFrame</em>; <em>Load from Data Lakehouse</em>; <em>Load from Apache Iceberg</em> (v4.3). https://docs.tigergraph.com/dev/data-loader-guides/load-from-spark-dataframe ; https://www.tigergraph.com/docs/tigergraph-server/4.3/data-loading/load-from-lakehouse ; https://www.tigergraph.com/docs/tigergraph-server/4.3/data-loading/load-from-iceberg</li>
+<li>[R44] AWS. <em>Neptune bulk loader – openCypher load format</em>; <em>Neptune Analytics – loading data formats, batch load, bulk import</em>. https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html ; https://docs.aws.amazon.com/neptune-analytics/latest/userguide/loading-data-formats.html ; https://docs.aws.amazon.com/neptune-analytics/latest/userguide/batch-load.html</li>
+</ul>

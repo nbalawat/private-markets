@@ -1,0 +1,6 @@
+loan_id,fund_id,as_of_date,principal_outstanding,unfunded_commitment,amortized_cost,accrued_interest,fair_value_price,fair_value,internal_risk_rating,loan_status,non_accrual_flag,days_past_due,currency
+GC01-L1,GC01,2023-03-31,36800000.0,0.0,36358400.0,0.0,99.0,36432000.0,2.0,PERFORMING,False,0,USD
+GC01-L2,GC01,2023-03-31,30680075.16,0.0,30462757.96,0.0,96.0,29452872.15,4.0,WATCHLIST,False,0,USD
+GC01-L3,GC01,2023-03-31,20000000.0,0.0,19714285.71,150000.0,101.5,20300000.0,2.0,PERFORMING,False,0,USD
+GC01-L4,GC01,2023-03-31,0.0,0.0,0.0,0.0,0.0,0.0,,RESOLVED_LOSS,False,0,USD
+GC01-L5,GC01,2023-03-31,4000000.0,6000000.0,4000000.0,0.0,100.0,4000000.0,2.0,PERFORMING,False,0,USD

@@ -1,0 +1,8 @@
+.git
+.local_warehouse
+**/node_modules
+**/dist
+**/__pycache__
+.venv
+*.pyc
+docs/screenshots

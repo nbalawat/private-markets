@@ -1,0 +1,101 @@
+<section class="band hero vhero"><div class="wrap">
+<div class="kicker">Private equity and private credit performance and reporting</div>
+<h1>Every number your investors see, explained and proven.</h1>
+<p class="lede">Follow one quarter through the platform: from 682 raw files to the moment an investor clicks a number and sees exactly how it was calculated.</p>
+<div class="flowwrap scroll" aria-label="Diagram: 30 source feeds flow into one canonical model, 388 metrics and two applications">
+<svg id="flow" viewBox="0 0 1200 560" role="img" aria-labelledby="flowt"><title id="flowt">30 feeds from four kinds of source flow into five canonical domains, then 388 tested metrics, then the LP portal, GP workbench, questions in plain English, board packs and data sharing</title></svg>
+</div>
+<div class="figs">
+<div class="fig"><div class="num">682</div><div class="l">raw files in 30 feeds this quarter</div></div>
+<div class="fig"><div class="num">30</div><div class="l">canonical entities in five domains</div></div>
+<div class="fig"><div class="num">388</div><div class="l">governed metrics, all verified by passing tests</div></div>
+<div class="fig"><div class="num red">9,045</div><div class="l">automated tests passing, 0 failing</div></div>
+<div class="fig"><div class="num">2</div><div class="l">apps: LP portal and GP workbench</div></div>
+</div>
+</div></section>
+
+<section class="band" id="story"><div class="wrap">
+<h2>Reporting is a trust business. Most of it still runs on spreadsheets nobody can audit.</h2>
+<div class="pain" id="pain"></div>
+<h3 style="margin-top:40px">The cast</h3>
+<p class="muted">A fictional manager, Halcyon Crest Capital, and the people who depend on its numbers.</p>
+<div class="cast" id="cast"></div>
+</div></section>
+
+<section class="band" id="seatsband"><div class="wrap">
+<h2>Built for every seat at a large private markets manager.</h2>
+<p class="lede">A multi-strategy manager running buyout, growth, co-investment and private credit funds has a dozen senior people who depend on the same numbers for different reasons. Here is the question each one brings, and the chapter of the story that answers it. Red dots link to the chapter.</p>
+<div class="scroll" id="seats"></div>
+</div></section>
+
+<section class="band story" id="ch1"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">30 September 2026</div><div class="c">Chapter 1 · the quarter ends</div></div>
+<div><h2>Thirty feeds arrive, and some of them are wrong.</h2>
+<p>Four kinds of source deliver their files: the fund administrator, the loan servicer, portfolio companies and market data. Each tile is a real feed in the demonstration data. The red ones carry problems planted on purpose, the kind every quarter brings.</p></div></div>
+<div class="feeds" id="feeds"></div>
+<div class="ch" style="margin-top:34px"><div class="when soft"><div class="d">What the platform does</div></div>
+<div><div class="dq" id="dq"></div>
+<figure class="annot" id="an-dq"><img class="shot" src="img/gp-data-quality.jpg" alt="Data quality page with seven controls passing, observed values and thresholds, and knowledge-graph integrity" loading="lazy" width="1440" height="900"></figure>
+<ol class="callouts" data-for="an-dq"></ol>
+<a class="more" href="#data">The demonstration data in detail &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch2"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Within the hour</div><div class="c">Chapter 2 · one language</div></div>
+<div><h2>Two administrators, two languages, one canonical answer.</h2>
+<p>Here is the same real transaction, a $220,000 expense call on Buyout Fund I, as two different administrators deliver it. Different column names, date formats, codes and signs. Mapping files, not code, translate both into one canonical record.</p></div></div>
+<div class="tx" id="tx"></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">The canonical model</div><div class="c">30 entities · 313 columns · 32 code lists · 578 glossary terms</div></div>
+<div><p>Every client's data lands in the same model. The lines show the relationships the metrics depend on: commitments tie investors to funds, transactions allocate to investors, investments tie funds to companies, and facilities tie funds to borrowers.</p>
+<div class="scroll"><svg id="erd" viewBox="0 0 1000 560" role="img" aria-label="Canonical model: five domains of entities and the main relationships between them"></svg></div>
+<a class="more" href="#model">The canonical model in detail &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch3"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Before anyone looks</div><div class="c">Chapter 3 · computed and proven</div></div>
+<div><h2>388 metrics are computed. Every one is checked before it is shown.</h2>
+<p>Each block is a family of metrics, sized by how many it holds. Together they cover the full fund, deal, investor and private credit picture, over time and against benchmarks.</p></div></div>
+<div class="tree" id="tree"></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">The proof</div><div class="c">9,045 tests in the latest run</div></div>
+<div><div class="layers" id="layers"></div>
+<div class="catch">
+<div><h3>The bug the tests caught</h3><p>Wound-up funds were still counting their uncalled commitments, so firm dry powder was overstated. It would have gone into the board pack. It was fixed, and a test now fails if it ever returns.</p></div>
+<div class="scroll"><svg id="dp" viewBox="0 0 560 200" role="img" aria-label="Firm dry powder at 30 September 2026: $11,152.5m before the fix, $10,457.1m after, a $695.4m overstatement"></svg></div>
+</div>
+<a class="more" href="#proof">How the platform proves its numbers &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch4"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Monday, 8:00</div><div class="c">Chapter 4 · the GP's morning</div></div>
+<div><h2>Maria sees the whole firm in five minutes.</h2>
+<p>All of that work arrives as one screen for the COO. The numbered points are what she reads, in order.</p></div></div>
+<div class="annwrap"><figure class="annot" id="an-gp"><img class="shot" src="img/gp-briefing.jpg" alt="Firm briefing for the COO with firm NAV, dry powder, AUM, peer quartiles and ranked attention items" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-gp"></ol></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">One click deeper</div><div class="c">Apexpath Insurance Brokers · second-lien loan</div></div>
+<div><p>The first item is a covenant breach. Maria clicks through to the borrower: seven years of quarterly data from the loan servicer, measured against the covenants in the credit agreement. Interest cover first dipped below its 1.00x minimum in late 2022, recovered, and has been in breach every quarter since mid-2024.</p>
+<div class="chart"><svg id="icr" role="img" aria-label="Apexpath interest coverage by quarter from 2019 to 2026 against the 1.00x minimum covenant, in breach since 2024"></svg></div>
+<div class="chart"><svg id="lev" role="img" aria-label="Apexpath net leverage by quarter from 2019 to 2026 against the 14.99x maximum covenant"></svg></div>
+<figure class="annot" id="an-loan" style="margin-top:22px"><img class="shot" src="img/gp-loan.jpg" alt="Borrower 360 for Apexpath with leverage, interest cover, price and covenant headroom charts" loading="lazy" width="1440" height="900"></figure>
+<ol class="callouts" data-for="an-loan"></ol>
+<a class="more" href="#who">What each senior role gets &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch5"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Monday, 11:00</div><div class="c">Chapter 5 · a capital call</div></div>
+<div><h2>James prepares a capital call. He cannot approve it himself.</h2>
+<p>European Buyout Fund III calls €2.5m for a follow-on investment, allocated across 19 LPs by commitment. Every step is controlled and recorded.</p></div></div>
+<div class="wf" id="wf"></div>
+<div class="annwrap"><figure class="annot" id="an-cc"><img class="shot" src="img/j8-2-four-eyes-blocked.jpg" alt="Capital call allocated across 19 LPs with the preparer's approval blocked by the four-eyes control" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-cc"></ol></div>
+<a class="more" href="#security">Security and controls &rarr;</a>
+</div></section>
+
+<section class="band story" id="ch6"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Tuesday</div><div class="c">Chapter 6 · the LP's view</div></div>
+<div><h2>Dana opens her portal and asks how the number was calculated.</h2>
+<p>Dana's family office has committed to five of the manager's funds since 2014. Her briefing distils twelve years of cash flows into one screen.</p></div></div>
+<div class="annwrap"><figure class="annot" id="an-lp"><img class="shot" src="img/lp-briefing.jpg" alt="LP briefing showing NAV, TVPI, net IRR, DPI, KS-PME and unfunded with ranked insights" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-lp"></ol></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">Behind 20.84%</div><div class="c">Her net IRR, traced to source</div></div>
+<div><p>One number sits on top of a great deal of history. These are Dana's real contributions and distributions, year by year, and how her programme's value built up. The IRR is the single rate that balances all of them.</p>
+<div class="legend"><span><i class="rd"></i>Distributions received (up)</span><span><i class="bk"></i>Contributions paid (down)</span></div><div class="chart"><svg id="cf" role="img" aria-label="Dana's contributions and distributions by year from 2014 to 2026, in US dollars"></svg></div>
+<div class="chart"><svg id="tv" role="img" aria-label="Dana's programme TVPI by quarter from 2014 to 2026, rising from below 1.0x through the J-curve to 1.77x"></svg></div>
+<div class="trace" id="trace"></div></div></div>
+</div></section>

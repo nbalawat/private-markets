@@ -1,0 +1,37 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-009-T002,INV-F001-009,F001,2021-05-17,FULL_REALIZATION,28043879.59,USD,Sale to strategic acquirer Arden Global Industries
+INV-F002-003-T004,INV-F002-003,F002,2021-04-28,DIVIDEND,159413109.68,USD,Dividend recapitalisation (re-levered to 5.6x EBITDA)
+INV-F002-006-T005,INV-F002-006,F002,2021-05-11,FULL_REALIZATION,560408743.43,USD,Sale to Merrow Point Capital (sponsor-to-sponsor)
+INV-F002-009-T002,INV-F002-009,F002,2021-04-30,DIVIDEND,34458534.38,USD,Dividend recapitalisation (re-levered to 5.6x EBITDA)
+INV-F002-011-T003,INV-F002-011,F002,2021-04-26,FULL_REALIZATION,138070962.56,USD,Sale to strategic acquirer Oskarsen Group
+INV-F003-011-T001,INV-F003-011,F003,2021-06-09,INITIAL_INVESTMENT,73595758.73,USD,Initial investment (platform acquisition)
+INV-F004-014-T001,INV-F004-014,F004,2021-04-26,INITIAL_INVESTMENT,286603447.08,USD,Initial investment (platform acquisition)
+INV-F005-014-T001,INV-F005-014,F005,2021-04-26,INITIAL_INVESTMENT,45573584.88,EUR,Initial investment (platform acquisition)
+INV-F007-007-T001,INV-F007-007,F007,2021-04-26,INITIAL_INVESTMENT,69281588.47,USD,Initial investment (platform acquisition)
+INV-F010-001-T003,INV-F010-001,F010,2021-06-09,PARTIAL_REALIZATION,24989870.04,USD,IPO: secondary shares sold at listing
+INV-F010-003-T002,INV-F010-003,F010,2021-04-12,FULL_REALIZATION,171111372.04,USD,Sale to strategic acquirer Arden Global Industries
+INV-F010-004-T002,INV-F010-004,F010,2021-06-15,FULL_REALIZATION,250453830.08,USD,Sale to Ellery Park Partners (sponsor-to-sponsor)
+INV-F011-002-T001,INV-F011-002,F011,2021-05-10,INITIAL_INVESTMENT,71316138.75,USD,Initial investment (minority growth equity)
+INV-F011-014-T002,INV-F011-014,F011,2021-05-24,FOLLOW_ON_INVESTMENT,5467678.8,USD,"Follow-on growth round (pre-money 80m, pro-rata plus)"
+INV-F013-001-T002,INV-F013-001,F013,2021-05-11,FOLLOW_ON_INVESTMENT,4077944.09,USD,"Series C (pre-money 135m, pro-rata plus)"
+INV-F013-004-T002,INV-F013-004,F013,2021-05-11,FOLLOW_ON_INVESTMENT,4222778.88,USD,"Series C (pre-money 61m, pro-rata plus)"
+INV-F014-006-T001,INV-F014-006,F014,2021-06-22,INITIAL_INVESTMENT,12047193.78,USD,Initial investment (Series A/B preferred)
+INV-F015-006-T006,INV-F015-006,F015,2021-04-19,FULL_REALIZATION,276857150.78,EUR,Sale to Quillmoor Equity (sponsor-to-sponsor)
+INV-F016-006-T001,INV-F016-006,F016,2021-04-19,INITIAL_INVESTMENT,27239184.93,EUR,Initial investment (platform acquisition)
+INV-F018-001-T014,INV-F018-001,F018,2021-06-18,PARTIAL_REALIZATION,1704052.65,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-002-T006,INV-F018-002,F018,2021-04-20,PARTIAL_REALIZATION,3278909.85,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T008,INV-F018-003,F018,2021-04-27,PARTIAL_REALIZATION,6159210.88,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T009,INV-F018-004,F018,2021-06-07,PARTIAL_REALIZATION,573024.17,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T002,INV-F018-005,F018,2021-06-03,PARTIAL_REALIZATION,4293451.45,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T008,INV-F018-007,F018,2021-06-01,PARTIAL_REALIZATION,3377406.39,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T002,INV-F018-008,F018,2021-06-21,PARTIAL_REALIZATION,1517786.91,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T008,INV-F018-009,F018,2021-04-29,PARTIAL_REALIZATION,1655065.66,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-010-T009,INV-F018-010,F018,2021-05-31,PARTIAL_REALIZATION,513549.97,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-010-T010,INV-F018-010,F018,2021-06-21,FULL_REALIZATION,10490633.59,USD,Final distribution on wind-down of the underlying fund
+INV-F018-011-T010,INV-F018-011,F018,2021-04-28,PARTIAL_REALIZATION,3253929.56,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-013-T003,INV-F018-013,F018,2021-04-29,PARTIAL_REALIZATION,3155005.7,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T002,INV-F018-014,F018,2021-05-17,PARTIAL_REALIZATION,3174738.43,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-015-T006,INV-F018-015,F018,2021-06-14,PARTIAL_REALIZATION,4605058.32,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F018-016-T008,INV-F018-016,F018,2021-04-19,PARTIAL_REALIZATION,1286553.55,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T011,INV-F018-017,F018,2021-05-31,PARTIAL_REALIZATION,1049940.96,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T008,INV-F018-018,F018,2021-06-14,PARTIAL_REALIZATION,2064448.47,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)

@@ -1,0 +1,51 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F009-001-T002,INV-F009-001,F009,2024-04-22,FOLLOW_ON_INVESTMENT,31692865.8,USD,Add-on acquisition of Cedarford Physician Partners at 7.8x EBITDA
+INV-F009-002-T002,INV-F009-002,F009,2024-06-17,FOLLOW_ON_INVESTMENT,31289116.27,USD,Add-on acquisition of Apexpoint Packaging at 8.6x EBITDA
+INV-F002-002-T003,INV-F002-002,F002,2024-06-10,DIVIDEND,56964671.63,USD,Dividend recapitalisation (re-levered to 5.0x EBITDA)
+INV-F003-002-T003,INV-F003-002,F003,2024-04-22,FOLLOW_ON_INVESTMENT,24287725.94,USD,Add-on acquisition of Prairiehaven Payroll Solutions at 8.7x EBITDA
+INV-F003-003-T005,INV-F003-003,F003,2024-05-27,DIVIDEND,72372545.74,USD,Dividend recapitalisation (re-levered to 5.0x EBITDA)
+INV-F003-003-T006,INV-F003-003,F003,2024-06-14,FOLLOW_ON_INVESTMENT,30351038.26,USD,Add-on acquisition of Silverstone Charge at 8.5x EBITDA
+INV-F003-009-T004,INV-F003-009,F003,2024-05-22,FULL_REALIZATION,1476735392.37,USD,Sale to Coldwater Bay Partners (sponsor-to-sponsor)
+INV-F004-002-T002,INV-F004-002,F004,2024-05-13,FOLLOW_ON_INVESTMENT,20080038.4,USD,Add-on acquisition of Deltaford Pay Systems at 8.5x EBITDA
+INV-F005-002-T002,INV-F005-002,F005,2024-05-13,FOLLOW_ON_INVESTMENT,3522744.61,EUR,Add-on acquisition of Deltaford Pay Systems at 8.5x EBITDA
+INV-F004-005-T003,INV-F004-005,F004,2024-06-18,FOLLOW_ON_INVESTMENT,49744464.84,USD,Add-on acquisition of Echoport Testing Services at 7.9x EBITDA
+INV-F005-005-T003,INV-F005-005,F005,2024-06-18,FOLLOW_ON_INVESTMENT,8759304.19,EUR,Add-on acquisition of Echoport Testing Services at 7.9x EBITDA
+INV-F007-003-T003,INV-F007-003,F007,2024-06-18,FOLLOW_ON_INVESTMENT,12024892.15,USD,Add-on acquisition of Echoport Testing Services at 7.9x EBITDA
+INV-F004-011-T001,INV-F004-011,F004,2024-04-29,INITIAL_INVESTMENT,188847724.53,USD,Initial investment (control buyout)
+INV-F005-011-T001,INV-F005-011,F005,2024-04-29,INITIAL_INVESTMENT,33795437.15,EUR,Initial investment (control buyout)
+INV-F011-010-T003,INV-F011-010,F011,2024-04-22,FULL_REALIZATION,56579275.72,USD,Sale to strategic acquirer Corvane Holdings
+INV-F013-009-T004,INV-F013-009,F013,2024-05-28,FULL_REALIZATION,19871158.11,USD,Sale to Wexcombe Partners (sponsor-to-sponsor)
+INV-F013-020-T003,INV-F013-020,F013,2024-06-03,FULL_REALIZATION,10055241.45,USD,Sale to strategic acquirer Norlund AG
+INV-F014-008-T001,INV-F014-008,F014,2024-06-05,INITIAL_INVESTMENT,10403471.28,USD,Initial investment (Series A/B preferred)
+INV-F014-009-T002,INV-F014-009,F014,2024-04-01,FOLLOW_ON_INVESTMENT,4395584.62,USD,"Series C (pre-money 43m, pro-rata plus)"
+INV-F015-004-T003,INV-F015-004,F015,2024-05-22,DIVIDEND,18700155.65,EUR,Dividend recapitalisation (re-levered to 5.0x EBITDA)
+INV-F016-005-T002,INV-F016-005,F016,2024-04-19,FULL_REALIZATION,72918202.62,EUR,Sale to Quillmoor Equity (sponsor-to-sponsor)
+INV-F016-006-T006,INV-F016-006,F016,2024-04-15,FOLLOW_ON_INVESTMENT,6137228.3,EUR,Add-on acquisition of Glacierhaven Packaging at 8.6x EBITDA
+INV-F017-005-T001,INV-F017-005,F017,2024-05-13,INITIAL_INVESTMENT,91089712.62,EUR,Initial investment (control buyout)
+INV-F018-002-T018,INV-F018-002,F018,2024-06-12,PARTIAL_REALIZATION,663875.05,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T020,INV-F018-003,F018,2024-04-29,PARTIAL_REALIZATION,979530.42,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T021,INV-F018-004,F018,2024-04-29,PARTIAL_REALIZATION,242673.5,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T014,INV-F018-005,F018,2024-05-10,PARTIAL_REALIZATION,538372.76,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T020,INV-F018-007,F018,2024-05-13,PARTIAL_REALIZATION,1921933.52,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T014,INV-F018-008,F018,2024-06-19,PARTIAL_REALIZATION,937442.72,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-013-T015,INV-F018-013,F018,2024-06-19,PARTIAL_REALIZATION,613843.76,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T014,INV-F018-014,F018,2024-05-20,PARTIAL_REALIZATION,1006312.42,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T020,INV-F018-016,F018,2024-04-30,PARTIAL_REALIZATION,319760.5,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T023,INV-F018-017,F018,2024-05-06,FULL_REALIZATION,15299975.39,USD,Tail-end interest sold in the secondary market
+INV-F018-017-T024,INV-F018-017,F018,2024-05-16,PARTIAL_REALIZATION,146165.17,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-002-T008,INV-F019-002,F019,2024-05-28,PARTIAL_REALIZATION,486793.75,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)
+INV-F019-003-T008,INV-F019-003,F019,2024-05-20,PARTIAL_REALIZATION,1580405.67,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T008,INV-F019-004,F019,2024-05-28,PARTIAL_REALIZATION,1384821.81,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T002,INV-F019-005,F019,2024-05-31,PARTIAL_REALIZATION,682849.91,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T005,INV-F019-006,F019,2024-06-11,PARTIAL_REALIZATION,899290.99,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-008-T001,INV-F019-008,F019,2024-06-03,INITIAL_INVESTMENT,85561680.94,USD,Secondary purchase of LP interest at 90% of reference NAV
+INV-F019-009-T001,INV-F019-009,F019,2024-05-14,INITIAL_INVESTMENT,115145095.47,USD,Secondary purchase of LP interest at 87% of reference NAV
+INV-F019-010-T006,INV-F019-010,F019,2024-04-29,PARTIAL_REALIZATION,1787182.59,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-011-T001,INV-F019-011,F019,2024-04-15,INITIAL_INVESTMENT,126077614.18,USD,Secondary purchase of LP interest at 90% of reference NAV
+INV-F019-012-T007,INV-F019-012,F019,2024-05-14,PARTIAL_REALIZATION,1305825.12,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T005,INV-F019-013,F019,2024-05-10,PARTIAL_REALIZATION,3708149.82,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T008,INV-F019-014,F019,2024-05-20,PARTIAL_REALIZATION,442099.23,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-015-T006,INV-F019-015,F019,2024-06-04,PARTIAL_REALIZATION,995823.11,USD,Distribution from Calloway Ridge Capital Fund V (underlying realisations)
+INV-F019-017-T001,INV-F019-017,F019,2024-06-10,INITIAL_INVESTMENT,49177850.2,USD,Secondary purchase of LP interest at 88% of reference NAV
+INV-F019-019-T001,INV-F019-019,F019,2024-04-15,INITIAL_INVESTMENT,73985123.55,USD,Secondary purchase of LP interest at 91% of reference NAV
+INV-F019-020-T002,INV-F019-020,F019,2024-05-09,PARTIAL_REALIZATION,984310.58,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

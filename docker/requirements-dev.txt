@@ -1,0 +1,14 @@
+# Local platform emulation (pipeline + tests + app backend). Pinned to the versions validated locally.
+pyspark==4.0.5
+pandas==3.1.2
+pyarrow==26.0.1
+numpy==2.5.5
+pyyaml==6.0.4
+duckdb==2.0.1
+scikit-learn==1.10.0
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+httpx==0.29.0
+pytest==9.2.0
+psycopg[binary]>=3.2
+markdown==3.7

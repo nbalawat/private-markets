@@ -1,0 +1,5 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+F001-TX00019,F001,2013-08-20,2013-08-09,CALL,CAPITAL_CALL,INVESTMENT,49745506.79,USD,False,Capital call for new investment
+F001-TX00021,F001,2013-10-10,2013-09-27,CALL,MANAGEMENT_FEE,MANAGEMENT_FEE,5048290.18,USD,False,Q4 2013 management fee
+F001-TX00018,F001,2013-07-15,2013-07-01,CALL,CAPITAL_CALL,INVESTMENT,33143065.48,USD,False,Capital call for new investment
+F001-TX00020,F001,2013-09-20,2013-09-06,CALL,CAPITAL_CALL,INVESTMENT,63331004.99,USD,False,Capital call for new investment

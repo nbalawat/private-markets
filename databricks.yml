@@ -1,0 +1,63 @@
+# Databricks Asset Bundle — Private Markets Performance & Reporting Platform
+# Deploy:   databricks bundle deploy -t dev
+# Run:      databricks bundle run pm_setup -t dev            (one-off: UC objects + land raw data)
+#           databricks bundle run pm_quarterly_refresh -t dev (pipeline + ML + semantic + monitoring)
+bundle:
+  name: private_markets
+  uuid: 5d6c3c43-1c73-4b4e-9a83-8f1d2c0b7e21
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds landing / bronze / silver / gold / semantic / ml schemas
+    default: private_markets_dev
+  warehouse_id:
+    description: SQL warehouse used by the AI/BI dashboard, Genie space, Databricks App and SQL tasks
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+  admin_group:
+    description: Account group that administers the platform (full, unmasked access)
+    default: pm_admins
+  analyst_group:
+    description: Group of internal analysts (gold + semantic, PII masked)
+    default: pm_analysts
+  investor_relations_group:
+    description: Group that sees LP data across all investors
+    default: pm_investor_relations
+  client:
+    description: Client adapter folder under clients/ (feeds + mappings onto the canonical model)
+    default: halcyon_crest
+  genie_space_id:
+    description: Genie space id created by notebooks/70_genie_space.py (set after first deploy)
+    default: ""
+  serving_model:
+    description: Foundation model endpoint used by ai_query for narrative generation
+    default: databricks-claude-sonnet-4-5
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: private_markets_dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: private_markets
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - group_name: ${var.admin_group}
+        level: CAN_MANAGE
+      - group_name: ${var.analyst_group}
+        level: CAN_VIEW
+
+sync:
+  include:
+    - data/raw/**
+    # the app's built React UI is gitignored (build output) but must ship with the app:
+    # run `npm ci && npm run build` in src/apps/pm_platform/frontend before `bundle deploy`
+    - src/apps/pm_platform/frontend/dist/**

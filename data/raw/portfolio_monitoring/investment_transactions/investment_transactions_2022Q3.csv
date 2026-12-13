@@ -1,0 +1,25 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-003-T006,INV-F002-003,F002,2022-08-24,PARTIAL_REALIZATION,273025850.93,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F002-008-T002,INV-F002-008,F002,2022-09-19,FULL_REALIZATION,329438477.31,USD,Sale to strategic acquirer Brookvale Systems
+INV-F004-012-T001,INV-F004-012,F004,2022-08-31,INITIAL_INVESTMENT,268476907.67,USD,Initial investment (control buyout)
+INV-F005-012-T001,INV-F005-012,F005,2022-08-31,INITIAL_INVESTMENT,50841893.11,EUR,Initial investment (control buyout)
+INV-F007-006-T001,INV-F007-006,F007,2022-08-31,INITIAL_INVESTMENT,64899800.82,USD,Initial investment (control buyout)
+INV-F012-006-T001,INV-F012-006,F012,2022-08-01,INITIAL_INVESTMENT,36192594.74,USD,Initial investment (minority growth equity)
+INV-F014-004-T002,INV-F014-004,F014,2022-08-18,FOLLOW_ON_INVESTMENT,1378601.49,USD,"Series C (down round, pre-money 37m, pro-rata plus)"
+INV-F014-013-T001,INV-F014-013,F014,2022-08-01,INITIAL_INVESTMENT,17712853.61,USD,Initial investment (Series A/B preferred)
+INV-F014-018-T002,INV-F014-018,F014,2022-07-26,FOLLOW_ON_INVESTMENT,5014369.2,USD,"Series C (down round, pre-money 162m, pro-rata plus)"
+INV-F016-006-T003,INV-F016-006,F016,2022-09-21,FOLLOW_ON_INVESTMENT,3495235.44,EUR,Add-on acquisition of Silverdale Aero Components at 8.2x EBITDA
+INV-F016-010-T002,INV-F016-010,F016,2022-07-18,WRITE_OFF,4230095.23,EUR,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F018-002-T011,INV-F018-002,F018,2022-09-19,PARTIAL_REALIZATION,433620.37,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T013,INV-F018-003,F018,2022-08-12,PARTIAL_REALIZATION,2420137.85,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T014,INV-F018-004,F018,2022-09-06,PARTIAL_REALIZATION,257867.32,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T007,INV-F018-005,F018,2022-08-15,PARTIAL_REALIZATION,520038.35,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T013,INV-F018-007,F018,2022-08-01,PARTIAL_REALIZATION,2033760.94,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T007,INV-F018-008,F018,2022-08-05,PARTIAL_REALIZATION,487688.76,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T013,INV-F018-009,F018,2022-08-01,PARTIAL_REALIZATION,735903.84,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-013-T008,INV-F018-013,F018,2022-08-09,PARTIAL_REALIZATION,371578.68,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T007,INV-F018-014,F018,2022-09-08,PARTIAL_REALIZATION,685200.01,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T013,INV-F018-016,F018,2022-08-17,PARTIAL_REALIZATION,647923.18,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T016,INV-F018-017,F018,2022-09-07,PARTIAL_REALIZATION,190290.92,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-010-T001,INV-F019-010,F019,2022-08-15,INITIAL_INVESTMENT,80028911.5,USD,Secondary purchase of LP interest at 82% of reference NAV
+INV-F019-015-T001,INV-F019-015,F019,2022-09-26,INITIAL_INVESTMENT,52352330.49,USD,Secondary purchase of LP interest at 79% of reference NAV

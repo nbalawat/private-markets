@@ -1,0 +1,381 @@
+# Architecture decision records (ADRs) and findings register.
+#
+# The team's institutional memory. Every design decision, finding, defect and open question goes here,
+# in this structured form, and the HTML knowledge site (tools/build_docs_site.py) renders it. Append; do not
+# rewrite history - supersede a decision with a new one and set `superseded_by`.
+#
+# kind: decision | finding | defect | open_question | research
+# status: accepted | proposed | superseded | fixed | open | answered
+
+entries:
+  - id: ADR-001
+    kind: decision
+    date: 2026-12-13
+    title: Lakeflow Declarative Pipelines + Unity Catalog medallion as the processing backbone
+    status: accepted
+    context: Hundreds of future clients, quarterly + ad-hoc deliveries, need for lineage, quality enforcement and incremental processing.
+    decision: Serverless Lakeflow pipeline (Auto Loader bronze, AUTO CDC for SCD1/SCD2, expectations with quarantine, materialized views for gold) deployed with Databricks Asset Bundles.
+    consequences: One deployable artifact per environment; local harness emulates the pipelines API so the same modules run on a laptop.
+
+  - id: ADR-002
+    kind: decision
+    date: 2026-12-13
+    title: Canonical Data Model (PM-CDM) as the product contract boundary
+    status: accepted
+    context: Client data arrives in arbitrary formats (administrators, loan agents, portfolio monitoring tools). Gold must be sold as a package, identical across clients.
+    decision: |
+      Insert a `canonical` layer between bronze and silver. The model (model/canonical/*.yaml) defines 30 entities across 5 domains;
+      clients supply only configuration (clients/<client>/client.yaml + mappings/*.yaml). Silver, gold, semantic, consumption, KG and apps
+      read only canonical/conformed data. Optional entities the client does not deliver are published as typed empty tables.
+    consequences: Onboarding a client is configuration, not code. Proven by tests/test_canonical_equivalence.py (second client with a different format produces identical canonical, silver and gold - 86/86 tables).
+
+  - id: ADR-003
+    kind: decision
+    date: 2026-12-13
+    title: The model files are the single source of truth for documentation, contracts, UC metadata and the knowledge graph
+    status: accepted
+    decision: |
+      Glossary (model/glossary.yaml), vocabularies, canonical entities and ontology generate: DQ expectations, UC column/table comments and tags,
+      informational PK/FK, semantic.* dictionary tables, KG schema and semantic layer, and the HTML knowledge site.
+    consequences: tests/test_model_contracts.py fails the build when any column in any layer lacks a definition (100% coverage today).
+
+  - id: ADR-004
+    kind: decision
+    date: 2026-12-13
+    title: Knowledge graph stored natively as Delta property-graph tables, hydrated from conformed layers by a declarative ontology
+    status: superseded
+    superseded_by: ADR-007
+    context: Agents need multi-hop relationship reasoning (LP look-through, sponsor / obligor overlap); preference for the native Databricks stack.
+    decision: |
+      model/ontology.yaml defines classes and relations with the SQL that hydrates each from conformed silver / gold. A Lakeflow module builds
+      kg.nodes / kg.edges (time-versioned, with provenance: source, method, confidence) plus kg.graph_quality. Traversal via UC SQL functions;
+      GraphFrames or an external graph DB only if graph algorithms are needed.
+    consequences: Pending validation against the parallel research (RES-001..003); status will move to accepted / superseded after review.
+
+  - id: ADR-005
+    kind: decision
+    date: 2026-12-13
+    title: React (Vite + TypeScript) + FastAPI as Databricks Apps, Lakebase for operational workflow state
+    status: accepted
+    context: Stakeholders rejected Streamlit; need an enterprise-grade LP portal and GP workbench with transactional workflows.
+    decision: Two apps from one codebase (PM_EXPERIENCE=lp|gp), on-behalf-of-user auth so UC row filters apply, Lakebase Postgres for notices, requests, approvals and audit.
+
+  - id: ADR-006
+    kind: decision
+    date: 2026-12-13
+    title: Local-first development with zero-rework promotion to Databricks
+    status: accepted
+    decision: |
+      The same code runs locally and on Databricks; only the platform boundary is swapped by configuration: pyspark.pipelines API emulated by the
+      local harness (Auto Loader -> batch read), Lakebase -> local Postgres (docker compose) / SQLite, SQL warehouse -> DuckDB over the local
+      warehouse, OBO identity -> demo personas. Last-mile tests run on Databricks for what cannot be emulated (UC permissions/tags, streaming,
+      metric views, Genie, serving, Apps auth).
+
+  - id: FND-001
+    kind: finding
+    date: 2026-12-13
+    title: Obligor concentration was computed per loan, not per borrower
+    status: fixed
+    detail: top10_obligor_concentration and obligor_hhi ranked loan positions; a borrower with several facilities was counted multiple times. Now aggregated per borrower (HHI written loan-wise as sum(loan_share * obligor_share)).
+    found_by: glossary curation
+
+  - id: FND-002
+    kind: finding
+    date: 2026-12-13
+    title: Batting average treated unknown outcomes as successes
+    status: fixed
+    detail: Deals with NULL is_loss counted as wins. Now excluded from numerator and denominator.
+    found_by: glossary curation
+
+  - id: FND-003
+    kind: finding
+    date: 2026-12-13
+    title: Credit conversion factor naming implied revolvers only
+    status: fixed
+    detail: The 50% CCF applies to all undrawn commitments (revolvers and delayed-draw term loans), which is the intended behaviour; constant renamed UNDRAWN_CCF and definition updated.
+
+  - id: FND-004
+    kind: finding
+    date: 2026-12-13
+    title: GP commitment investor (GP001) had no node in the investor master
+    status: fixed
+    detail: kg.graph_quality reported 487 dangling edges. GP commitments are now Investor nodes of type GP_COMMITMENT.
+    found_by: kg.graph_quality
+
+  - id: FND-005
+    kind: finding
+    date: 2026-12-13
+    title: Ambiguities documented in the glossary
+    status: open
+    detail: |
+      WRITE_OFF means cash proceeds for PE deals but a non-cash loss for loans; `commitment` is a JSON object in raw capital accounts but an amount
+      in gold; spread_to_maturity_bps treats a missing base rate as 0 for fixed-rate loans; LTM windows use row offsets (a missing quarter stretches
+      the window); percentile ranks of a fund with NULL IRR come out as 0 / quartile 4. Candidates for vocabulary splits or code changes.
+      Update 2026-12-13: fixed-rate spread, calendar LTM windows and NULL-IRR ranking resolved (FND-018); WRITE_OFF semantics and the raw
+      capital-account commitment object remain open.
+
+  - id: FND-006
+    kind: finding
+    date: 2026-12-13
+    title: SCD2 dimensions cannot be FK targets in Unity Catalog
+    status: accepted
+    detail: dim_fund / dim_investor hold all versions (PK = key + __START_AT), so FKs referencing fund_id alone are kept in semantic.canonical_relationships and the KG rather than as UC constraints. Market tables declare conformed_primary_key because silver renames their keys.
+
+  - id: RES-001
+    kind: research
+    date: 2026-12-13
+    title: Databricks-native knowledge graph architectures
+    status: answered
+    detail: Parallel research - see docs/research/kg_databricks_native.md. Outcome in ADR-007 and docs/knowledge_graph.md.
+  - id: RES-002
+    kind: research
+    date: 2026-12-13
+    title: Knowledge graph curation process and private-markets ontology (FIBO)
+    status: answered
+    detail: Parallel research - see docs/research/kg_curation_process.md. Outcome in ADR-007 and docs/knowledge_graph.md.
+  - id: RES-003
+    kind: research
+    date: 2026-12-13
+    title: Agents over knowledge graph + semantic layer
+    status: answered
+    detail: Parallel research - see docs/research/kg_agents.md. Outcome in ADR-007 and docs/knowledge_graph.md.
+
+  - id: ADR-007
+    kind: decision
+    date: 2026-12-13
+    title: Knowledge graph architecture confirmed by research (supersedes the proposed status of ADR-004)
+    status: accepted
+    context: Three parallel research tracks (Databricks-native patterns, KG curation/ontology practice, agents over KG + semantic layer).
+    decision: |
+      Keep Delta property-graph tables hydrated declaratively by Lakeflow from conformed layers; traverse with fixed-depth UC SQL table
+      functions (one per competency-question family) that read row-secured views; no free-form text-to-Cypher/SQL tool; LPG as system of
+      record aligned to FIBO 2026Q3; name-matched entity resolution as candidates confirmed via kg.curated_assertions; publish UC semantics so
+      Genie Ontology benefits. GraphFrames / Neo4j only as optional extensions.
+    consequences: docs/knowledge_graph.md; backlog P1-P3 tracked there.
+
+  - id: FND-007
+    kind: defect
+    date: 2026-12-13
+    title: Graph tables exposed LP-level stakes without row security
+    status: fixed
+    detail: UC SQL functions execute with the owner's rights; reading raw kg tables would bypass LP entitlements. Functions now read kg.nodes_secured / kg.edges_secured (investor_row_visible).
+    found_by: research RES-003
+
+  - id: FND-008
+    kind: defect
+    date: 2026-12-13
+    title: Non-deterministic current_timestamp() in graph materialized views forced full recompute
+    status: fixed
+    found_by: research RES-001
+
+  - id: FND-009
+    kind: defect
+    date: 2026-12-13
+    title: Four FIBO references pointed at non-existent classes; name normaliser merged distinct firms
+    status: fixed
+    detail: Re-mapped to FIBO 2026Q3 IRIs with fibo_match; normaliser strips legal-form suffixes only; name matches carry confidence 0.8 pending curation.
+    found_by: research RES-002
+
+  - id: FND-010
+    kind: finding
+    date: 2026-12-13
+    title: Platform gaps surfaced while writing the academy
+    status: open
+    detail: |
+      unfunded ignores recallable distributions; dim_loan_facility is SCD1 (historical terms need amendment replay); modified_duration is a
+      spread duration; evergreen/BDC mechanics, LP-interest transfers, infrastructure and real estate not modelled; fixed_charge_coverage
+      simplified to (EBITDA - capex) / interest.
+    found_by: docs/academy
+
+  - id: FND-011
+    kind: finding
+    date: 2026-12-13
+    title: Databricks product renames and status changes (Dec 2026)
+    status: open
+    detail: Genie spaces -> Genie Agents; Vector Search -> AI Search; Agent Bricks Supervisor Agent marked legacy, Agent Bricks CLI (beta) deploys agents to Apps; managed MCP servers public preview; metric views GA; Genie Ontology GA 2026-11-11; Lakebase GA on all clouds; automatic CDF (DBR 19+) recommended.
+    found_by: research RES-001, RES-003
+
+  - id: ADR-008
+    kind: decision
+    date: 2026-12-13
+    title: Local platform emulation with docker compose; Databricks is the last mile
+    status: accepted
+    context: The team needs to test most of the platform without a workspace, and promotion must need no rework.
+    decision: |
+      One image runs the same pipeline modules (pyspark.pipelines emulated), SQL (DuckDB stand-in for the warehouse), app backend and
+      tests. postgres:16 stands in for Lakebase through the same psycopg connector and DDL (PGHOST set -> Postgres path, as on
+      Databricks). Only the platform boundary differs by configuration: Auto Loader -> batch read, OAuth token -> static password,
+      OBO identity -> demo persona header.
+    consequences: |
+      Verified 2026-12-13: pipeline 91 datasets, 124 tests passed in the container, with app workflows writing to Postgres; reruns idempotent.
+      Not emulated (validated on Databricks only): UC permissions, row filters inside UC functions, Genie, AI Functions, model serving, Apps OBO tokens, Lakebase OAuth.
+
+  - id: ADR-009
+    kind: decision
+    date: 2026-12-13
+    title: Two Databricks Apps from one codebase; workflow state in Lakebase registered in Unity Catalog
+    status: accepted
+    decision: |
+      src/apps/pm_platform (FastAPI + React) is deployed twice by the bundle (PM_EXPERIENCE=lp / gp) with user_api_scopes for
+      on-behalf-of-user SQL, Genie and serving. Lakebase instance + database catalog are bundle resources; notebook 80 applies the
+      shared DDL and least-privilege grants (audit log append-only). Supersedes the Streamlit pm_portal app (closes kg_agents G1).
+    consequences: The second consumption pass in pm_quarterly_refresh exposes ML / AI / DQ outputs to the apps after those tasks finish.
+
+  - id: ADR-010
+    kind: decision
+    date: 2026-12-13
+    title: Metric registry and three-layer verification are the product's quality bar
+    status: accepted
+    context: |
+      The metrics computed from the canonical model are the portable product ("secret sauce") taken to every client and shown to GPs
+      and LPs. Inventory on 2026-12-13 - 383 registered gold metrics in 29 tables (223 analytic, 92 aggregate); only 16/53 headline
+      and 27/223 analytic metrics were named by any test; peer percentile implemented twice with different tie handling.
+    decision: |
+      model/metrics.yaml (generated by tools/build_metric_registry.py; curated tier/standard/notes preserved) is the catalogue: definition,
+      unit, formula (glossary), industry standard, tier, gold tables, verifying tests, API/UI surfaces. Published to UC as
+      semantic.metric_registry and served by /api/metrics so every number in the apps can explain itself.
+      Verification in three independent layers: (1) reference implementations from industry definitions vs the engine
+      (tests/test_metric_reference.py); (2) invariants over full gold output (tests/test_metric_invariants.py); (3) a hand-designed golden
+      dataset run end to end through the real pipeline against independently derived expected values (tests/test_golden_metrics.py).
+      tests/test_metric_registry.py fails if any gold metric is unregistered or undefined, or any analytic metric is unverified.
+    consequences: One implementation per metric (engine functions reused by gold); a new metric ships only with definition, standard and tests.
+
+  - id: FND-012
+    kind: defect
+    date: 2026-12-13
+    title: LP users could see GP-internal board commentary through the knowledge graph
+    status: fixed
+    detail: |
+      Document nodes (portfolio-company board updates) and their DESCRIBES edges were exposed by kg.*_secured, which only applied LP
+      investor row security. Found in UI review of the LP graph page. kg.nodes_secured / edges_secured now restrict GP-internal node classes
+      (GP_INTERNAL_NODE_TYPES) to GP staff via governance.gp_role(); the local API emulates it; test_lp_never_sees_gp_internal_documents guards it.
+    found_by: UI screenshot review
+
+  - id: FND-013
+    kind: defect
+    date: 2026-12-13
+    title: Metric population scan - blank shares, dead deal columns, uniform peer cohorts, LP series gaps
+    status: fixed
+    detail: |
+      tests/test_metric_population.py (every metric populated, varied, gap-free on the realistic dataset) found:
+      (1) 13 credit portfolio share metrics NULL instead of 0 when nothing qualified (conditional sums without otherwise(0));
+      (2) deal-level commitment / pic / unfunded always NULL (fund concepts from the shared engine schema) - dropped;
+      (3) every peer cohort had exactly 30 funds - cohorts now 6-67 by strategy / vintage on an isolated RNG stream (other data byte-identical);
+      (4) LP programme and liquidity series skipped quarters with no open position, and the LTM window counted rows not quarters - continuous quarter spine.
+    found_by: tests/test_metric_population.py
+
+  - id: FND-014
+    kind: defect
+    date: 2026-12-13
+    title: Synthetic data called capital before first close and billed later-close LPs before admission
+    status: resolved
+    detail: |
+      530 of 550 commitments had investor cash flows before commitment_date; Buyout V's first call preceded its first close. Real funds call
+      nothing before first close, and subsequent-close LPs pay an equalisation (pro-rata prior contributions plus interest, returned to earlier LPs)
+      on admission. Fixed in the generator: fund flows start at first close (pre-close deals warehoused by the GP); later-close LPs pay
+      pro-rata catch-up (EQUALIZATION) plus 7% p.a. simple interest (EQUALIZATION_INTEREST) passed to earlier LPs, who receive their excess
+      back as recallable EQUALIZATION_RETURN; secondary transfer modelled LP-to-LP (TRANSFER_IN / TRANSFER_OUT) at 91% of NAV; generator
+      self-checks fail generation on any violation. Remaining: fund-level equalisation legs must not inflate fund paid-in / DPI (explicit
+      subtypes excluded from fund-level gold, included at LP level).
+    found_by: LP032 time-series gap investigation
+
+  - id: ADR-011
+    kind: decision
+    date: 2026-12-13
+    title: Every number is explainable from its own data ("Explain this number")
+    status: accepted
+    context: Users must be able to understand any figure in depth - data used, formula, computation and an example - to share it with confidence.
+    decision: |
+      GET /api/explain?metric&table&key returns, for the specific gold value: definition, standard, formula, the actual input values and input
+      rows with source feed/file lineage, numbered calculation steps with the real numbers substituted, an independent recomputation with a
+      match check, a worked example generated by code (model/metric_examples.yaml via tools/build_metric_examples.py), and the lineage path
+      raw -> canonical -> silver -> gold. Silver carries _source_feed / _source_file / _mapping_version on every fact so LPs see provenance
+      through row-secured tables, never by querying canonical. UI: popover (definition / formula / standard / verified-by) then an
+      "Explain this number" drawer - answer first, details progressively disclosed, no navigation.
+    consequences: tests/test_explain.py requires every registered metric to be explainable with a recomputation that matches gold; a mismatch is a bug signal.
+
+  - id: FND-015
+    kind: defect
+    date: 2026-12-13
+    title: Independent metric verification - 13 calculation bugs and 10 convention gaps
+    status: resolved
+    detail: |
+      tests/metric_reference.py + test_metric_reference.py (95) + test_metric_invariants.py (546): independent reference implementations,
+      worked cases and invariants for every (table, column) in the registry; fund/LP/deal/loan IRR and PME family recomputed from silver match gold to 1e-6.
+      High: loan cash-flow schedule rounded maturity up (YTM/YTW/duration/WAL wrong on ~5.7k of 5.8k loan rows); portfolio-company KPI valuations
+      joined by company not investment (fan-out, wrong fund's fair value). Medium: LP allocations of quarantined fund transactions kept (LP > fund
+      totals); LP portfolio commitment pooled only over funds with a statement; YTW ignored par call after protection expiry; look-through before
+      commitment date; Modified Dietz -200% on empty NAV quarters. Low: XIRR NaN with two roots; newest defaults dropped from vintage loss curve;
+      NaN IRR ranked bottom quartile; forecast age off by one; annualise(-1) NaN.
+      Conventions moving to standard: ILPA unfunded incl. recallable distributions; GIPS day-weighted Modified Dietz; one peer-ranking
+      implementation (mid-rank percentile, interpolated boundaries); multiple-IRR flag. Data: LP022/F002 statement vs register commitment; secondary transfer booking.
+    found_by: verification agent (RES metric verification)
+
+  - id: FND-016
+    kind: defect
+    date: 2026-12-13
+    title: Golden dataset - every metric checked end to end; point-in-time loan terms missing
+    status: resolved
+    detail: |
+      tests/golden (hand-designed raw data in every feed, independent reference calculator, 7,115 expectations with arithmetic) run through the
+      real pipeline: 383/383 metrics covered (371 by explicit expectations, 12 model outputs by deterministic property tests); 6,994 pass,
+      128 strict xfails tied to: silver keeps an arbitrary loan facility version so amendments never reach gold (HIGH); YTW skips currently
+      exercisable calls and mis-handles missing protection under pandas 3; LP commitments converted at as-of FX instead of commitment-month FX;
+      PD out-of-time split hard-coded. Conventions moving to standard: PIK as non-cash income; point-in-time loan terms; mid-rank peer percentiles.
+    found_by: golden dataset agent
+
+  - id: RES-004
+    kind: research
+    date: 2026-12-13
+    title: Calculation handbook research - 18 definitions reviewed against ILPA, GIPS, Basel, SEC, ASC
+    status: answered
+    detail: |
+      Academy modules 12-14 (calculation handbook with 40 code-generated worked examples guarded by tools/academy_examples.py --check;
+      client conversation guide; how we verify). Definitions under review and decisions: EAD undrawn CCF 50% -> 40% Basel III F-IRB (10% if
+      unconditionally cancellable); current_yield cash coupon only; credit LTM windows by calendar quarter; day-weighted attribution capital;
+      look-through on capital-account NAV share; equalisation interest excluded from LP returns (ILPA FAQ); fixed-rate spread vs same-tenor
+      reference rate; registry standards relabelled (LN-PME / PME+ not GIPS MWR; AUM is NAV + unfunded, not SEC regulatory AUM; capital duration
+      not fixed-income). Research corrections: ILPA granular vs gross-up are alternative template versions, both requiring net IRR/TVPI with and
+      without subscription facilities; GIPS exempts sub lines only if repaid within 120 days and not used to fund distributions.
+    consequences: Remaining definition fixes assigned to the calculation-fix workstream; glossary refreshed to the implemented standards.
+
+  - id: FND-017
+    kind: risk
+    date: 2026-12-13
+    title: Explain-this-number reads gold/silver directly - Databricks access path must not widen LP access
+    status: open
+    detail: |
+      /api/explain recomputes values from silver and gold base tables. Locally, entitlements are enforced in the app (LPs: own investor rows and
+      committed funds only; firm-wide marts GP-only; GP-internal commentary and source records stripped) and tested (403/404 cases). On Databricks,
+      granting LP users SELECT on gold/silver would bypass the secured views. Decision: explain runs as the app service principal with the app-side
+      entitlement checks plus an ops audit_log row per explanation; users never get direct gold/silver grants. To validate on a workspace.
+    found_by: explain engine review
+
+  - id: FND-018
+    kind: defect
+    date: 2026-12-13
+    title: Calculation fixes landed - every registered metric verified by passing tests
+    status: resolved
+    detail: |
+      All verification bugs and golden findings fixed; conventions moved to standard (ILPA recallable unfunded, GIPS day-weighted Dietz with NULL
+      when undefined, single mid-rank peer ranking, IRR multiple-root flag and -99% floor, PME+ lambda band, LN-PME at 0, point-in-time loan terms
+      with amendment_id tie-break, YTW over all call dates, PIK as income, commitment-month FX, LP-to-LP subtypes excluded from fund level,
+      equalisation interest excluded from LP returns, EAD undrawn CCF 0.40 client parameter, cash current yield, calendar-quarter LTM,
+      NAV-share look-through, fixed-rate spread over same-tenor reference rate). Suite 8,167 passed / 4 documented convention xfails; golden
+      7,344 passed with no known issues; registry 388/388 metrics verified (each by >= 2 passing tests).
+      Residual: reference curve has 3M tenor only, so fixed-rate spread uses the 3M rate until a swap/treasury curve feed is onboarded.
+    found_by: verification agent
+
+  - id: FND-019
+    kind: defect
+    date: 2026-12-13
+    title: Liquidated funds kept uncalled commitments (LP briefing showed two unfunded figures; firm dry powder overstated)
+    status: resolved
+    detail: |
+      Found by reviewing app screenshots: LP001 briefing tile showed unfunded $15.4m while the cash card showed $9.9m. Liquidated funds F001,
+      F010 and F015 still carried uncalled commitments (fund level 216m / 296m / 192m), inflating LP programme unfunded and firm dry powder
+      (e.g. 11,152.5m -> 10,457.1m at 2026-09-30). Convention: uncalled commitments are released at wind-up - from the quarter of the last
+      fund cash flow (or the first quarter after NAV reaches zero) for funds LIQUIDATED or past term end; the SCD2 load date is not used.
+      LP programme unfunded is now defined once (portfolio = liquidity: 240 disagreeing investor-quarters -> 0). Guarded by
+      test_liquidated_funds_have_no_unfunded_commitment, test_lp_briefing_unfunded_is_one_number and golden fund GL01.
+    found_by: screenshot review

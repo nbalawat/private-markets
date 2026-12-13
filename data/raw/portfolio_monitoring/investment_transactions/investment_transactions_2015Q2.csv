@@ -1,0 +1,4 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F010-003-T001,INV-F010-003,F010,2015-06-29,INITIAL_INVESTMENT,14385451.22,USD,Initial investment (minority growth equity)
+INV-F015-003-T001,INV-F015-003,F015,2015-06-15,INITIAL_INVESTMENT,87224965.01,EUR,Initial investment (control buyout)
+INV-F015-007-T001,INV-F015-007,F015,2015-06-08,INITIAL_INVESTMENT,36352815.18,EUR,Initial investment (control buyout)

@@ -1,0 +1,8 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-002-T002,INV-F001-002,F001,2017-09-21,FULL_REALIZATION,117696952.59,USD,Sale to strategic acquirer Brookvale Systems
+INV-F002-013-T002,INV-F002-013,F002,2017-08-15,FOLLOW_ON_INVESTMENT,6020599.75,USD,Add-on acquisition of Redwooddale Payroll Solutions at 9.5x EBITDA
+INV-F010-006-T002,INV-F010-006,F010,2017-09-14,FOLLOW_ON_INVESTMENT,28975499.1,USD,"Follow-on growth round (pre-money 263m, pro-rata plus)"
+INV-F013-019-T001,INV-F013-019,F013,2017-08-03,INITIAL_INVESTMENT,9007792.57,USD,Initial investment (Series A/B preferred)
+INV-F018-001-T001,INV-F018-001,F018,2017-07-20,INITIAL_INVESTMENT,31203417.14,USD,Secondary purchase of LP interest at 91% of reference NAV
+INV-F018-006-T001,INV-F018-006,F018,2017-09-04,INITIAL_INVESTMENT,18103010.17,USD,Secondary purchase of LP interest at 93% of reference NAV
+INV-F018-012-T001,INV-F018-012,F018,2017-07-05,INITIAL_INVESTMENT,102281374.38,USD,Secondary purchase of LP interest at 99% of reference NAV

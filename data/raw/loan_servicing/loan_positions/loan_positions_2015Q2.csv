@@ -1,0 +1,5 @@
+loan_id,fund_id,as_of_date,principal_outstanding,unfunded_commitment,amortized_cost,accrued_interest,fair_value_price,fair_value,internal_risk_rating,loan_status,non_accrual_flag,days_past_due,currency
+LN-F020-041,F020,2015-06-30,20277167.81,0.0,19896727.34,83358.59,100.75,20429246.57,1.0,PERFORMING,False,0,USD
+LN-F020-048,F020,2015-06-30,20011692.75,0.0,19623272.78,50386.89,100.75,20161780.45,2.0,PERFORMING,False,0,USD
+LN-F020-049,F020,2015-06-30,60780.5,1721323.88,60187.67,133.16,99.7145,60606.99,2.0,PERFORMING,False,0,USD
+LN-F020-058,F020,2015-06-30,25316597.43,0.0,24834246.07,118465.04,100.75,25506471.91,2.0,PERFORMING,False,0,USD

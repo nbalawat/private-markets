@@ -1,0 +1,25 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-005-T006,INV-F001-005,F001,2019-11-25,FULL_REALIZATION,162834068.05,USD,Sale to strategic acquirer Corvane Holdings
+INV-F002-005-T004,INV-F002-005,F002,2019-12-10,FULL_REALIZATION,103972319.93,USD,IPO sell-down: final block trade
+INV-F002-010-T005,INV-F002-010,F002,2019-12-16,FULL_REALIZATION,118268439.64,USD,Sale to Elmstead Capital (sponsor-to-sponsor)
+INV-F003-005-T001,INV-F003-005,F003,2019-10-09,INITIAL_INVESTMENT,109106298.18,USD,Initial investment (control buyout)
+INV-F003-008-T001,INV-F003-008,F003,2019-10-29,INITIAL_INVESTMENT,110023919.52,USD,Initial investment (platform acquisition)
+INV-F010-005-T002,INV-F010-005,F010,2019-12-03,FULL_REALIZATION,18894049.35,USD,Sale to strategic acquirer Oskarsen Group
+INV-F011-011-T001,INV-F011-011,F011,2019-10-14,INITIAL_INVESTMENT,110426714.5,USD,Initial investment (minority growth equity)
+INV-F013-001-T001,INV-F013-001,F013,2019-12-06,INITIAL_INVESTMENT,5097430.11,USD,Initial investment (Series A/B preferred)
+INV-F013-010-T002,INV-F013-010,F013,2019-10-09,FOLLOW_ON_INVESTMENT,1428677.99,USD,"Series C (pre-money 39m, pro-rata plus)"
+INV-F013-014-T001,INV-F013-014,F013,2019-11-14,INITIAL_INVESTMENT,5945417.12,USD,Initial investment (Series A/B preferred)
+INV-F015-001-T002,INV-F015-001,F015,2019-12-30,FOLLOW_ON_INVESTMENT,5646126.93,EUR,Add-on acquisition of Talonline Medical at 9.2x EBITDA
+INV-F015-008-T004,INV-F015-008,F015,2019-11-21,DIVIDEND,75808491.77,EUR,Dividend recapitalisation (re-levered to 5.9x EBITDA)
+INV-F018-001-T008,INV-F018-001,F018,2019-12-05,PARTIAL_REALIZATION,2305112.19,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-003-T002,INV-F018-003,F018,2019-12-16,PARTIAL_REALIZATION,4644687.37,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T003,INV-F018-004,F018,2019-12-13,PARTIAL_REALIZATION,863560.79,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-006-T008,INV-F018-006,F018,2019-12-04,PARTIAL_REALIZATION,703841.16,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-007-T002,INV-F018-007,F018,2019-11-05,PARTIAL_REALIZATION,2911582.58,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-009-T002,INV-F018-009,F018,2019-11-18,PARTIAL_REALIZATION,2205555.43,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-010-T003,INV-F018-010,F018,2019-10-29,PARTIAL_REALIZATION,446445.94,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-011-T004,INV-F018-011,F018,2019-11-08,PARTIAL_REALIZATION,1728166.63,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T008,INV-F018-012,F018,2019-12-20,PARTIAL_REALIZATION,5052075.39,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-016-T002,INV-F018-016,F018,2019-12-05,PARTIAL_REALIZATION,2132455.35,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T005,INV-F018-017,F018,2019-11-25,PARTIAL_REALIZATION,1932925.92,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T002,INV-F018-018,F018,2019-11-29,PARTIAL_REALIZATION,3011430.77,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)
