@@ -120,6 +120,16 @@ docker compose run --rm tests bash -c "
 
 ---
 
+### A6. GitHub checks
+
+Every pull request and every push to `main` runs `.github/workflows/ci.yml` on GitHub. The workflow is the same Docker flow as A2:
+
+1. Build the three warehouses.
+2. Run the full pytest suite.
+3. Start the app and run the Playwright journeys against it.
+
+The JUnit file and the Playwright report are attached to each run as the `test-reports` artifact. A failing step marks the pull request red. To make passing checks a requirement, turn on branch protection for `main` and require the `verify` check (GitHub, Settings, Branches).
+
 ## Part B: Databricks, what to do next
 
 **Status: nothing has run on a Databricks workspace yet.** Everything in Part A is proven locally. These parts are written for Databricks but not validated there:
