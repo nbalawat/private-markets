@@ -58,3 +58,6 @@ targets:
 sync:
   include:
     - data/raw/**
+    # the app's built React UI is gitignored (build output) but must ship with the app:
+    # run `npm ci && npm run build` in src/apps/pm_platform/frontend before `bundle deploy`
+    - src/apps/pm_platform/frontend/dist/**

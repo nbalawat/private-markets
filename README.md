@@ -77,6 +77,8 @@ tools/                         local pipeline runner, app data builder, client v
 
 ## Develop and test locally (zero rework to Databricks)
 
+**Step-by-step instructions: [docs/RUNBOOK.md](docs/RUNBOOK.md)** (Part A local Docker, Part B the Databricks rollout plan).
+
 ```bash
 docker compose run --rm pipeline   # bronze → canonical → silver → gold → kg, plus forecasts / PD / DQ
 docker compose run --rm tests      # full suite; app workflows run against Postgres (Lakebase stand-in)
@@ -98,6 +100,9 @@ Without Docker: `python tools/run_pipeline_locally.py [--client aldermoor]`, the
 `python tools/build_local_app_data.py` and `pytest -q` (JDK 17 + `pip install -e ".[dev,ml]" pyspark==4.0.*`).
 
 ## Deploy to Databricks
+
+Not yet validated on a workspace: follow the ordered plan with checks in [docs/RUNBOOK.md](docs/RUNBOOK.md#part-b-databricks-what-to-do-next).
+Build the UI first (`npm ci && npm run build` in `src/apps/pm_platform/frontend`); the bundle ships `frontend/dist`.
 
 Requires a Unity Catalog workspace with serverless compute and a SQL warehouse, plus Databricks CLI ≥ 0.250.
 
