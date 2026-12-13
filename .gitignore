@@ -26,3 +26,7 @@ node_modules/
 frontend/dist/
 test-results/
 playwright-report/
+
+# CI scratch
+ci-data/
+ci-out/

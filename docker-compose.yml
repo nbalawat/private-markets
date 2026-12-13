@@ -23,6 +23,7 @@ services:
     volumes: [pgdata:/var/lib/postgresql/data]
 
   pipeline:
+    image: pm-platform:local
     build: {context: ., dockerfile: docker/Dockerfile}
     command: >
       bash -c "set -e;
@@ -39,6 +40,7 @@ services:
     profiles: [batch]
 
   tests:
+    image: pm-platform:local
     build: {context: ., dockerfile: docker/Dockerfile}
     depends_on: {postgres: {condition: service_healthy}}
     environment: &pgenv
@@ -57,6 +59,7 @@ services:
     profiles: [batch]
 
   app:
+    image: pm-platform:local
     build: {context: ., dockerfile: docker/Dockerfile}
     depends_on: {postgres: {condition: service_healthy}}
     environment:

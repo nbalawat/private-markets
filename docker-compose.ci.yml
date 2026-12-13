@@ -1,0 +1,8 @@
+# CI override: bind-mount the warehouses into ./ci-data so GitHub Actions can cache and share them between jobs.
+services:
+  pipeline:
+    volumes: [./ci-data/warehouse:/data/warehouse, ./ci-data/variant:/data/variant, ./ci-data/golden:/data/golden]
+  tests:
+    volumes: [./ci-data/warehouse:/data/warehouse, ./ci-data/variant:/data/variant, ./ci-data/golden:/data/golden]
+  app:
+    volumes: [./ci-data/warehouse:/data/warehouse]
