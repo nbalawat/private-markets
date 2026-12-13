@@ -1,0 +1,1115 @@
+<h1 id="module-10-glossary-and-quick-reference">Module 10 — Glossary and Quick Reference</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Reference. One line per term; <code>code</code> = where it lives in our platform (table.column, entity or vocabulary value). Module numbers in brackets point to the full explanation.</p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Look up any private markets or private credit term in seconds.</li>
+<li>Jump from a business term to the exact canonical entity, gold table or column that represents it.</li>
+<li>Use consistent terminology in dashboards, documentation and stakeholder conversations.</li>
+</ol>
+<hr />
+<h2 id="a">A</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accrued carried interest</td>
+<td>Carry the GP would earn if the fund liquidated at NAV today; a liability in NAV [02]</td>
+<td><code>fund_nav_report.accrued_carried_interest</code></td>
+</tr>
+<tr>
+<td>Accrued interest</td>
+<td>Interest earned but not yet paid on a loan [05]</td>
+<td><code>loan_position.accrued_interest</code></td>
+</tr>
+<tr>
+<td>Add-backs</td>
+<td>Adjustments that raise "adjusted EBITDA" (synergies, one-offs) [05]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AIFMD II</td>
+<td>EU Directive 2024/927 amending the AIFM Directive, incl. loan-origination rules [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>All-in yield</td>
+<td>Coupon + (OID + upfront fee) amortised over 3 years [05]</td>
+<td><code>gold.loan_metrics_quarterly.all_in_yield_at_par</code></td>
+</tr>
+<tr>
+<td>Amend-and-extend (A&amp;E)</td>
+<td>Amendment pushing out maturity, often with repricing [05]</td>
+<td><code>amendment_type = MATURITY_EXTENSION</code></td>
+</tr>
+<tr>
+<td>American waterfall</td>
+<td>Deal-by-deal carry, with clawback [02]</td>
+<td><code>waterfall_type = AMERICAN</code></td>
+</tr>
+<tr>
+<td>Amortisation</td>
+<td>Scheduled principal repayment [05]</td>
+<td><code>loan_facility.amortization_pct_annual</code>; <code>SCHEDULED_AMORTIZATION</code></td>
+</tr>
+<tr>
+<td>Amortised cost</td>
+<td>Cost adjusted for OID/fee accretion and repayments [07]</td>
+<td><code>loan_position.amortized_cost</code></td>
+</tr>
+<tr>
+<td>Asset-based finance (ABF)</td>
+<td>Lending secured on asset pools rather than enterprise cash flow [04]</td>
+<td>(extend <code>sub_strategy</code>)</td>
+</tr>
+<tr>
+<td>Asset coverage (BDC)</td>
+<td>Assets / senior securities; US BDC minimum 150% if elected [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AUM</td>
+<td>Assets under management; ours = NAV + unfunded [01]</td>
+<td><code>gold.firm_aum_quarterly.aum_usd</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b">B</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base rate</td>
+<td>Floating reference rate (Term SOFR, EURIBOR, SONIA) [05]</td>
+<td><code>loan_metrics_quarterly.base_rate</code>; <code>reference_rate</code> vocabulary</td>
+</tr>
+<tr>
+<td>Batting average</td>
+<td>Share of deals with value ≥ cost [03]</td>
+<td><code>gold.fund_portfolio_risk.batting_average</code></td>
+</tr>
+<tr>
+<td>BDC</td>
+<td>Business development company — US 1940 Act vehicle lending to private firms [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Benchmark (PME)</td>
+<td>Public index for PME comparisons [03]</td>
+<td><code>dim_fund.primary_benchmark</code>; <code>index_code</code></td>
+</tr>
+<tr>
+<td>Borrower</td>
+<td>Company borrowing from a credit fund [04]</td>
+<td><code>borrower</code> → <code>silver.dim_borrower</code></td>
+</tr>
+<tr>
+<td>Borrowing base</td>
+<td>Collateral value × advance rate that caps a facility [04]</td>
+<td><code>fund_financing_balance.borrowing_base</code></td>
+</tr>
+<tr>
+<td>Break-even (J-curve)</td>
+<td>First date cumulative net cash flow ≥ 0 [03]</td>
+<td><code>breakeven_date</code>, <code>years_to_breakeven</code></td>
+</tr>
+<tr>
+<td>Broadly syndicated loan (BSL)</td>
+<td>Large, rated, traded leveraged loan [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buyout</td>
+<td>Control equity investment with acquisition debt [01]</td>
+<td><code>sub_strategy = BUYOUT</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="c">C</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call protection</td>
+<td>Prepayment premium schedule, e.g. 102/101 [05]</td>
+<td><code>loan_facility.call_protection</code>; <code>PREPAYMENT_PREMIUM</code></td>
+</tr>
+<tr>
+<td>Capital account</td>
+<td>LP's balance roll-forward in a fund [02]</td>
+<td><code>capital_account_statement</code> → <code>silver.fact_capital_account</code></td>
+</tr>
+<tr>
+<td>Capital call (drawdown)</td>
+<td>Notice requiring LPs to contribute [02]</td>
+<td><code>fund_transaction.direction = CALL</code></td>
+</tr>
+<tr>
+<td>Capital duration</td>
+<td>Average time capital is outstanding [03]</td>
+<td><code>capital_duration_years</code></td>
+</tr>
+<tr>
+<td>Carried interest (carry)</td>
+<td>GP's profit share [02]</td>
+<td><code>carried_interest_rate</code>; <code>silver.fact_carried_interest_payment</code></td>
+</tr>
+<tr>
+<td>Catch-up</td>
+<td>Waterfall tier giving GP a high share until it reaches its carry % [02]</td>
+<td><code>dim_fund.catch_up_rate</code></td>
+</tr>
+<tr>
+<td>CDLI</td>
+<td>Cliffwater Direct Lending Index [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CLO</td>
+<td>Collateralised loan obligation [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Clawback</td>
+<td>GP repayment of excess carry at fund end [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Co-investment</td>
+<td>LP invests directly alongside a fund [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Commitment</td>
+<td>LP's legal obligation to fund up to an amount [02]</td>
+<td><code>commitment.commitment_amount</code></td>
+</tr>
+<tr>
+<td>Commitment fee</td>
+<td>Fee on undrawn commitments [05]</td>
+<td><code>COMMITMENT_FEE</code></td>
+</tr>
+<tr>
+<td>Commitment pacing</td>
+<td>Planning annual commitments to hit target NAV [08]</td>
+<td><code>gold.lp_cash_flow_forecast</code></td>
+</tr>
+<tr>
+<td>Continuation vehicle (CV)</td>
+<td>GP-led secondary vehicle holding assets from an older fund [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Covenant</td>
+<td>Borrower promise; maintenance or incurrence [05]</td>
+<td><code>covenant_test</code> → <code>silver.fact_covenant_test</code></td>
+</tr>
+<tr>
+<td>Covenant headroom</td>
+<td>Distance to threshold as % of threshold [05]</td>
+<td><code>headroom_pct</code>, <code>min_covenant_headroom</code></td>
+</tr>
+<tr>
+<td>Cov-lite</td>
+<td>No maintenance covenants [05]</td>
+<td><code>loan_facility.covenant_lite</code>; <code>pct_covenant_lite</code></td>
+</tr>
+<tr>
+<td>Credit spread adjustment (CSA)</td>
+<td>Spread added when LIBOR loans moved to SOFR (3M: 26.161 bps) [05]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cumulative default rate</td>
+<td>Defaults since origination / originated commitment [06]</td>
+<td><code>credit_vintage_loss_curve.cumulative_default_rate</code></td>
+</tr>
+<tr>
+<td>Current yield</td>
+<td>Coupon / price [05]</td>
+<td><code>current_yield</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d">D</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Days past due</td>
+<td>Days a payment is overdue [06]</td>
+<td><code>loan_position.days_past_due</code></td>
+</tr>
+<tr>
+<td>DDTL</td>
+<td>Delayed-draw term loan [05]</td>
+<td><code>facility_type = DELAYED_DRAW_TERM_LOAN</code></td>
+</tr>
+<tr>
+<td>Default</td>
+<td>Credit event (definition-dependent) [06]</td>
+<td>Ours: first quarter in <code>NON_ACCRUAL</code> (<code>defaulted_this_quarter</code>)</td>
+</tr>
+<tr>
+<td>Default rate (LTM)</td>
+<td>Defaulted par over 4 quarters / average par [06]</td>
+<td><code>credit_portfolio_quarterly.default_rate_ltm</code></td>
+</tr>
+<tr>
+<td>Delta Sharing</td>
+<td>Open protocol for live data sharing [08]</td>
+<td><code>consumption.shared_lp_*</code></td>
+</tr>
+<tr>
+<td>Denominator effect</td>
+<td>Private allocation share rises when public assets fall [08]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Direct Alpha</td>
+<td>Annualised excess return vs index from index-compounded flows [03]</td>
+<td><code>direct_alpha</code>, <code>direct_alpha_continuous</code></td>
+</tr>
+<tr>
+<td>Direct lending</td>
+<td>Senior loans originated directly to companies [04]</td>
+<td><code>sub_strategy = DIRECT_LENDING</code></td>
+</tr>
+<tr>
+<td>Distressed exchange</td>
+<td>Debt exchange at a loss to avoid default; counted as default by agencies [06]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Distribution</td>
+<td>Cash (or in-kind) paid to LPs [02]</td>
+<td><code>direction = DISTRIBUTION</code></td>
+</tr>
+<tr>
+<td>DPI</td>
+<td>Distributions / paid-in [03]</td>
+<td><code>dpi</code></td>
+</tr>
+<tr>
+<td>Dry powder</td>
+<td>Uncalled committed capital [01]</td>
+<td><code>unfunded</code>; <code>dry_powder_usd</code></td>
+</tr>
+<tr>
+<td>Duration (Macaulay / modified)</td>
+<td>PV-weighted time; price sensitivity to yield [05]</td>
+<td><code>macaulay_duration</code>, <code>modified_duration</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="e">E</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EAD</td>
+<td>Exposure at default [06]</td>
+<td><code>ead = principal + 50% undrawn</code></td>
+</tr>
+<tr>
+<td>Early warning</td>
+<td>Headroom &lt; 10% and not breached [06]</td>
+<td><code>covenant_monitoring.early_warning</code></td>
+</tr>
+<tr>
+<td>EBITDA</td>
+<td>Earnings before interest, taxes, depreciation, amortisation [05]</td>
+<td><code>borrower_financials.ebitda_ltm</code></td>
+</tr>
+<tr>
+<td>ELTIF</td>
+<td>European Long-Term Investment Fund (ELTIF 2.0 from Jan 2024) [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Equalisation</td>
+<td>Payment by later-close LPs to match earlier LPs [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>European waterfall</td>
+<td>Whole-of-fund carry after all capital + pref returned [02]</td>
+<td><code>waterfall_type = EUROPEAN</code>; <code>waterfall.european_waterfall</code></td>
+</tr>
+<tr>
+<td>Evergreen fund</td>
+<td>Open-ended fund with periodic subscriptions/redemptions [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Expected loss</td>
+<td>PD × LGD × EAD [06]</td>
+<td><code>expected_loss_1y</code>, <code>expected_loss_rate</code></td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>NAV + unfunded commitment [03]</td>
+<td><code>exposure</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="f">F</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fair value</td>
+<td>Exit price between market participants (ASC 820/IFRS 13) [07]</td>
+<td><code>valuation.fair_value</code>; <code>loan_position.fair_value</code></td>
+</tr>
+<tr>
+<td>FCCR</td>
+<td>Fixed-charge coverage ratio [05]</td>
+<td><code>fixed_charge_coverage</code> (simplified: (EBITDA−capex)/interest)</td>
+</tr>
+<tr>
+<td>Fee basis</td>
+<td>Base for management fee [02]</td>
+<td><code>fee_basis_investment_period</code> (<code>COMMITMENT</code>/<code>INVESTED_CAPITAL</code>)</td>
+</tr>
+<tr>
+<td>Fee offset</td>
+<td>Portfolio-company fees credited against management fees [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>FIBO</td>
+<td>Financial Industry Business Ontology [09]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>First lien</td>
+<td>Senior secured with first-priority security [04]</td>
+<td><code>seniority = FIRST_LIEN</code></td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>Minimum base rate on a floating loan [05]</td>
+<td><code>floor_bps</code>, <code>floor_in_the_money</code></td>
+</tr>
+<tr>
+<td>Form PF</td>
+<td>SEC confidential private fund reporting form [09]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fund administrator</td>
+<td>Third party keeping fund books [01]</td>
+<td><code>fund_admin/*</code> feeds</td>
+</tr>
+<tr>
+<td>Fund expenses</td>
+<td>Partnership costs charged to LPs [02]</td>
+<td><code>transaction_type = FUND_EXPENSES</code></td>
+</tr>
+<tr>
+<td>Fund finance</td>
+<td>Fund-level borrowing (sub lines, NAV loans) [02]</td>
+<td><code>fund_financing_facility</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gh">G–H</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GP (general partner)</td>
+<td>Fund manager [01]</td>
+<td><code>dim_fund.general_partner</code></td>
+</tr>
+<tr>
+<td>GP commitment</td>
+<td>GP's own investment in the fund [02]</td>
+<td><code>commitment.is_gp_commitment</code></td>
+</tr>
+<tr>
+<td>GP-led secondary</td>
+<td>Secondary initiated by the GP (e.g. CV) [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Gross IRR / MOIC</td>
+<td>Returns on deal-level flows before fees and carry [03]</td>
+<td><code>gross_irr</code>, <code>gross_moic</code></td>
+</tr>
+<tr>
+<td>Gross-to-net spread</td>
+<td>Gross − net return [03]</td>
+<td><code>irr_gross_net_spread</code></td>
+</tr>
+<tr>
+<td>Growth equity</td>
+<td>Investments in fast-growing firms [01]</td>
+<td><code>sub_strategy = GROWTH</code></td>
+</tr>
+<tr>
+<td>HHI</td>
+<td>Herfindahl index Σ w² [06]</td>
+<td><code>obligor_hhi</code>, <code>sector_hhi</code>, <code>nav_hhi</code></td>
+</tr>
+<tr>
+<td>Hurdle</td>
+<td>See preferred return [02]</td>
+<td><code>preferred_return_rate</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="i">I</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICR</td>
+<td>Interest coverage ratio EBITDA / interest [05]</td>
+<td><code>interest_coverage</code>, <code>wa_interest_coverage</code></td>
+</tr>
+<tr>
+<td>ILPA</td>
+<td>Institutional Limited Partners Association [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ILPA Performance Template</td>
+<td>2025 standard for gross/net performance with/without facilities [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Incurrence covenant</td>
+<td>Tested only on specified actions [05]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Interval fund</td>
+<td>US registered fund with periodic repurchases [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Internal risk rating</td>
+<td>Manager's credit grade (1–5 in our data) [06]</td>
+<td><code>internal_risk_rating</code>, <code>internal_rating_at_close</code></td>
+</tr>
+<tr>
+<td>Investment period</td>
+<td>Window for new investments [02]</td>
+<td><code>investment_period_end_date</code></td>
+</tr>
+<tr>
+<td>IPEV Guidelines</td>
+<td>Private capital valuation guidelines (2025 edition) [07]</td>
+<td><code>valuation_method</code> vocabulary</td>
+</tr>
+<tr>
+<td>IRR</td>
+<td>Discount rate setting NPV of flows (+NAV) to zero [03]</td>
+<td><code>irr</code>, <code>realized_irr</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="jl">J–L</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-curve</td>
+<td>Early negative then rising returns/cash flows [03]</td>
+<td><code>gold.fund_cash_flow_jcurve</code>; <code>trough_net_cash_flow</code></td>
+</tr>
+<tr>
+<td>KS-PME</td>
+<td>Kaplan–Schoar public market equivalent ratio [03]</td>
+<td><code>ks_pme</code></td>
+</tr>
+<tr>
+<td>Level 3</td>
+<td>Fair value with unobservable inputs [07]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LEI</td>
+<td>ISO 17442 legal entity identifier [09]</td>
+<td>(candidate attribute)</td>
+</tr>
+<tr>
+<td>Leverage (net)</td>
+<td>Net debt / EBITDA [05]</td>
+<td><code>net_leverage</code>, <code>wa_net_leverage</code></td>
+</tr>
+<tr>
+<td>LGD</td>
+<td>Loss given default [06]</td>
+<td><code>lgd</code>; <code>credit.SENIORITY_LGD</code></td>
+</tr>
+<tr>
+<td>LIBOR</td>
+<td>Former benchmark rate; USD panel ended 30 June 2023 [05]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Liability management exercise (LME)</td>
+<td>Out-of-court restructuring (drop-down, uptier, exchange) [06]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LN-PME</td>
+<td>Long–Nickels index comparison method [03]</td>
+<td><code>ln_pme_irr</code>, <code>ln_pme_nav</code></td>
+</tr>
+<tr>
+<td>Look-through exposure</td>
+<td>LP's share of underlying holdings [08]</td>
+<td><code>gold.lp_look_through_exposure</code></td>
+</tr>
+<tr>
+<td>Loss ratio</td>
+<td>Losses on impaired deals / total cost [03]</td>
+<td><code>fund_portfolio_risk.loss_ratio</code></td>
+</tr>
+<tr>
+<td>LP (limited partner)</td>
+<td>Investor in a fund [01]</td>
+<td><code>investor</code> → <code>silver.dim_investor</code></td>
+</tr>
+<tr>
+<td>LPA</td>
+<td>Limited partnership agreement [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LTAF</td>
+<td>UK Long-Term Asset Fund [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LTV</td>
+<td>Loan (debt) to enterprise value [05]</td>
+<td><code>loan_to_value</code>, <code>wa_ltv</code>, <code>entry_ltv</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="m">M</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maintenance covenant</td>
+<td>Tested every period [05]</td>
+<td><code>covenant_type</code> vocabulary</td>
+</tr>
+<tr>
+<td>Management fee</td>
+<td>Fee for managing the fund [02]</td>
+<td><code>transaction_type = MANAGEMENT_FEE</code>; <code>cumulative_management_fees</code></td>
+</tr>
+<tr>
+<td>Master-feeder</td>
+<td>Feeders investing through a master fund [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Mezzanine</td>
+<td>Subordinated debt, often PIK/warrants [04]</td>
+<td><code>sub_strategy = MEZZANINE</code>; <code>MEZZANINE_NOTE</code></td>
+</tr>
+<tr>
+<td>Middle market</td>
+<td>Companies with roughly $10–100m EBITDA (definitions vary) [04]</td>
+<td><code>borrower.ebitda_at_close</code></td>
+</tr>
+<tr>
+<td>Migration matrix</td>
+<td>Rating transition probabilities [06]</td>
+<td><code>gold.credit_rating_migration</code></td>
+</tr>
+<tr>
+<td>Modified Dietz</td>
+<td>Cash-flow-weighted period return [03]</td>
+<td><code>quarterly_net_return_modified_dietz</code></td>
+</tr>
+<tr>
+<td>MOIC</td>
+<td>Multiple on invested capital [03]</td>
+<td><code>gross_moic</code>, <code>moic</code></td>
+</tr>
+<tr>
+<td>mPME</td>
+<td>Cambridge Associates modified PME [03]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MWR / TWR</td>
+<td>Money-weighted vs time-weighted return [03]</td>
+<td><code>irr</code>; <code>cashflows.chain_link</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="no">N–O</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NAV</td>
+<td>Net asset value [02]</td>
+<td><code>fund_nav_report.net_asset_value</code>; <code>nav</code></td>
+</tr>
+<tr>
+<td>NAV bridge</td>
+<td>Roll-forward of NAV [02]</td>
+<td><code>gold.fund_nav_bridge_quarterly</code></td>
+</tr>
+<tr>
+<td>NAV facility</td>
+<td>Loan to a fund secured on NAV [04]</td>
+<td><code>facility_type = NAV_FACILITY</code></td>
+</tr>
+<tr>
+<td>NAV estimate / final / restated</td>
+<td>Versions of a NAV report [07]</td>
+<td><code>report_status</code></td>
+</tr>
+<tr>
+<td>Net IRR</td>
+<td>IRR on LP flows after fees and carry [03]</td>
+<td><code>irr</code></td>
+</tr>
+<tr>
+<td>Non-accrual</td>
+<td>Interest income no longer recognised [06]</td>
+<td><code>loan_status = NON_ACCRUAL</code>; <code>non_accrual_rate_cost</code></td>
+</tr>
+<tr>
+<td>Non-sponsored</td>
+<td>Borrower not owned by PE [04]</td>
+<td><code>sponsor_backed = false</code></td>
+</tr>
+<tr>
+<td>OID</td>
+<td>Original issue discount [05]</td>
+<td><code>oid_price</code>; <code>UPFRONT_FEE_AND_OID</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="p">P</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paid-in capital</td>
+<td>Cumulative contributions [02]</td>
+<td><code>paid_in</code></td>
+</tr>
+<tr>
+<td>PD</td>
+<td>Probability of default [06]</td>
+<td><code>pd_1y</code>; <code>model_pd_4q</code></td>
+</tr>
+<tr>
+<td>Peer quartile</td>
+<td>Rank vs same strategy and vintage [03]</td>
+<td><code>irr_quartile</code>, <code>tvpi_quartile</code></td>
+</tr>
+<tr>
+<td>PIC</td>
+<td>Paid-in / committed [03]</td>
+<td><code>pic</code></td>
+</tr>
+<tr>
+<td>PIK</td>
+<td>Payment-in-kind interest capitalised to principal [05]</td>
+<td><code>pik_rate</code>; <code>PIK_CAPITALIZATION</code>; <code>pik_income_share</code></td>
+</tr>
+<tr>
+<td>PIK toggle</td>
+<td>Option to pay interest in kind [05]</td>
+<td><code>amendment_type = PIK_TOGGLE</code></td>
+</tr>
+<tr>
+<td>PME</td>
+<td>Public market equivalent [03]</td>
+<td><code>ks_pme</code>, <code>direct_alpha</code>, …</td>
+</tr>
+<tr>
+<td>PME+</td>
+<td>Rouvinez PME with scaled distributions [03]</td>
+<td><code>pme_plus_irr</code>, <code>pme_plus_lambda</code></td>
+</tr>
+<tr>
+<td>Placement agent</td>
+<td>Fundraising intermediary [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Preferred return</td>
+<td>Hurdle LPs receive before carry [02]</td>
+<td><code>preferred_return_rate</code></td>
+</tr>
+<tr>
+<td>Prepayment rate</td>
+<td>Voluntary repayments / par [06]</td>
+<td><code>prepayment_rate_ltm</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r">R</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recallable distribution</td>
+<td>Distribution that may be called again [02]</td>
+<td><code>fund_transaction.recallable</code></td>
+</tr>
+<tr>
+<td>Recovery rate</td>
+<td>Recovered / par at default [06]</td>
+<td><code>credit_default_events.recovery_rate</code></td>
+</tr>
+<tr>
+<td>Recycling</td>
+<td>Reinvesting proceeds [02]</td>
+<td><code>dim_fund.recycling_allowed</code></td>
+</tr>
+<tr>
+<td>Repricing</td>
+<td>Change in spread [05]</td>
+<td><code>amendment_type = REPRICING</code></td>
+</tr>
+<tr>
+<td>Revolver</td>
+<td>Revolving credit facility [05]</td>
+<td><code>facility_type = REVOLVER</code>; <code>REVOLVER_DRAW</code></td>
+</tr>
+<tr>
+<td>Rule 2a-5</td>
+<td>SEC fair value rule for registered funds and BDCs [07]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RVPI</td>
+<td>Residual value / paid-in [03]</td>
+<td><code>rvpi</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s">S</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secondaries</td>
+<td>Purchases of existing fund interests or CVs [01]</td>
+<td><code>sub_strategy = SECONDARIES</code>; <code>LP_INTEREST_PURCHASE</code></td>
+</tr>
+<tr>
+<td>Second lien</td>
+<td>Second-priority secured loan [04]</td>
+<td><code>seniority = SECOND_LIEN</code></td>
+</tr>
+<tr>
+<td>Seniority</td>
+<td>Rank in capital structure [06]</td>
+<td><code>loan_facility.seniority</code></td>
+</tr>
+<tr>
+<td>Side letter</td>
+<td>LP-specific agreement modifying LPA terms [02]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SMA</td>
+<td>Separately managed account [01]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SOFR / Term SOFR</td>
+<td>USD secured overnight rate / forward-looking term rate [05]</td>
+<td><code>USD_3M_TERM_RATE</code></td>
+</tr>
+<tr>
+<td>Spread</td>
+<td>Margin over base rate [05]</td>
+<td><code>spread_bps</code>, <code>wa_spread_bps</code></td>
+</tr>
+<tr>
+<td>Spread duration</td>
+<td>Price sensitivity to spread [05]</td>
+<td><code>modified_duration</code>, <code>wa_spread_duration</code></td>
+</tr>
+<tr>
+<td>Spread to maturity</td>
+<td>YTM − base rate [05]</td>
+<td><code>spread_to_maturity_bps</code></td>
+</tr>
+<tr>
+<td>Sponsor</td>
+<td>PE owner of a borrower [04]</td>
+<td><code>borrower.sponsor_name</code>, <code>sponsor_backed</code></td>
+</tr>
+<tr>
+<td>Subscription line</td>
+<td>Facility secured on uncalled commitments [02]</td>
+<td><code>facility_type = SUBSCRIPTION_LINE</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tz">T–Z</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>In our platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Takahashi-Alexander</td>
+<td>Yale cash-flow forecasting model [08]</td>
+<td><code>pm_analytics.forecasting</code>; <code>gold.fund_cash_flow_forecast</code></td>
+</tr>
+<tr>
+<td>Top-10 obligor concentration</td>
+<td>Share of par in largest 10 borrowers [06]</td>
+<td><code>top10_obligor_concentration</code></td>
+</tr>
+<tr>
+<td>TVPI</td>
+<td>(Distributions + NAV) / paid-in [03]</td>
+<td><code>tvpi</code></td>
+</tr>
+<tr>
+<td>Unfunded commitment</td>
+<td>Commitment not yet called [02]</td>
+<td><code>unfunded</code>; <code>capital_account.unfunded_commitment</code></td>
+</tr>
+<tr>
+<td>Unitranche</td>
+<td>Single blended senior loan [04]</td>
+<td><code>facility_type = UNITRANCHE</code></td>
+</tr>
+<tr>
+<td>Value-creation bridge</td>
+<td>Decomposition of equity gain into drivers [03]</td>
+<td><code>vc_revenue_growth</code>, <code>vc_margin_expansion</code>, <code>vc_multiple_expansion</code>, <code>vc_deleveraging</code></td>
+</tr>
+<tr>
+<td>Venture capital</td>
+<td>Minority investments in young companies [01]</td>
+<td><code>sub_strategy = VENTURE</code></td>
+</tr>
+<tr>
+<td>Venture debt</td>
+<td>Loans to VC-backed companies [04]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Vintage year</td>
+<td>Year a fund (or loan) starts investing [03]</td>
+<td><code>vintage_year</code>; <code>origination_vintage</code></td>
+</tr>
+<tr>
+<td>Vintage loss curve</td>
+<td>Cumulative defaults/losses by age per vintage [06]</td>
+<td><code>gold.credit_vintage_loss_curve</code></td>
+</tr>
+<tr>
+<td>WAL</td>
+<td>Weighted-average life of principal [05]</td>
+<td><code>wal_years</code>, <code>wa_wal_years</code></td>
+</tr>
+<tr>
+<td>Waiver</td>
+<td>One-off forgiveness of a covenant breach [05]</td>
+<td><code>waiver_granted</code>; <code>COVENANT_WAIVER</code></td>
+</tr>
+<tr>
+<td>Watchlist</td>
+<td>Performing but closely monitored loans [06]</td>
+<td><code>loan_status = WATCHLIST</code>; <code>watchlist_rate</code></td>
+</tr>
+<tr>
+<td>Waterfall</td>
+<td>Distribution order between LPs and GP [02]</td>
+<td><code>waterfall.european_waterfall</code></td>
+</tr>
+<tr>
+<td>Write-off</td>
+<td>Principal recognised as lost [06]</td>
+<td><code>WRITE_OFF</code>; <code>write_off_amount</code></td>
+</tr>
+<tr>
+<td>YTM</td>
+<td>Yield to maturity [05]</td>
+<td><code>ytm</code>, <code>wa_ytm</code></td>
+</tr>
+<tr>
+<td>YTW</td>
+<td>Yield to worst (min over call dates and maturity) [05]</td>
+<td><code>ytw</code>, <code>wa_ytw</code></td>
+</tr>
+<tr>
+<td>Yield to 3 years</td>
+<td>Yield assuming repayment at par in 3 years [05]</td>
+<td><code>yield_to_3yr</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="formula-card">Formula card</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TVPI / DPI / RVPI</td>
+<td>(D + NAV)/PI · D/PI · NAV/PI</td>
+</tr>
+<tr>
+<td>KS-PME</td>
+<td>(Σ D_t·I_T/I_t + NAV) / Σ C_t·I_T/I_t</td>
+</tr>
+<tr>
+<td>Modified Dietz</td>
+<td>(EMV − BMV − ΣF) / (BMV + Σ w·F)</td>
+</tr>
+<tr>
+<td>Cash coupon</td>
+<td>max(base, floor) + spread</td>
+</tr>
+<tr>
+<td>All-in yield (3-yr)</td>
+<td>coupon + [(100 − OID)/100 + fee]/3</td>
+</tr>
+<tr>
+<td>Headroom</td>
+<td>MAX: (T − A)/T · MIN: (A − T)/T</td>
+</tr>
+<tr>
+<td>Expected loss</td>
+<td>PD × LGD × EAD</td>
+</tr>
+<tr>
+<td>Annualised default</td>
+<td>1 − (1 − cumulative)^(1/years)</td>
+</tr>
+<tr>
+<td>HHI</td>
+<td>Σ wᵢ²</td>
+</tr>
+<tr>
+<td>TA model</td>
+<td>C = RC·(Commit − PI); D = RD·NAV·(1+G); RD = max(Y, (t/L)^B)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>The same concept often has several names (drawdown = capital call; hurdle = preferred return; MOIC ≈ TVPI at deal level) — use the platform's column names in technical work and the business name in stakeholder material.</li>
+<li>Every metric column above is documented in <code>docs/metrics_catalog.md</code> with its formula and lineage.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>Which column distinguishes our default definition from Fitch's PCDR?</li>
+<li>What is the platform name for a "drawdown"?</li>
+<li>Where would you find the hurdle rate for a fund?</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. Our default = first quarter in `NON_ACCRUAL` (`defaulted_this_quarter` → `defaulted_par_in_quarter`); Fitch also counts PIK switches and distressed extensions.
+2. A `fund_transaction` with `direction = 'CALL'` (types `CAPITAL_CALL`, `MANAGEMENT_FEE`, `FUND_EXPENSES`).
+3. `silver.dim_fund.preferred_return_rate` (current row: `__END_AT IS NULL`).
+</details>

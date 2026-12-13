@@ -1,0 +1,2 @@
+company_id,period_end_date,reported_date,revenue_ltm,ebitda_ltm,net_debt,cash_balance,capex_ltm,employees,currency,reporting_basis
+GC-ALD,2021-03-31,2021-04-30,80000000.0,10000000.0,50000000.0,5000000.0,3200000.0,400,USD,LTM

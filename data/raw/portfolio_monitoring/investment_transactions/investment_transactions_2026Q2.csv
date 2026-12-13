@@ -1,0 +1,36 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-002-T004,INV-F002-002,F002,2026-05-01,FULL_REALIZATION,257128073.49,USD,Sale to strategic acquirer Meridale Group
+INV-F003-002-T004,INV-F003-002,F003,2026-06-02,FULL_REALIZATION,193868433.29,USD,Sale to Thornfield Equity Partners (sponsor-to-sponsor)
+INV-F003-005-T003,INV-F003-005,F003,2026-06-19,FULL_REALIZATION,229832243.04,USD,Sale to strategic acquirer Arden Global Industries
+INV-F004-005-T006,INV-F004-005,F004,2026-05-01,DIVIDEND,249013673.87,USD,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F004-005-T007,INV-F004-005,F004,2026-05-29,PARTIAL_REALIZATION,210321331.59,USD,IPO: secondary shares sold at listing
+INV-F005-005-T006,INV-F005-005,F005,2026-05-01,DIVIDEND,40724047.06,EUR,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F005-005-T007,INV-F005-005,F005,2026-05-29,PARTIAL_REALIZATION,34396246.89,EUR,IPO: secondary shares sold at listing
+INV-F007-003-T006,INV-F007-003,F007,2026-05-01,DIVIDEND,60194889.67,USD,Dividend recapitalisation (re-levered to 5.4x EBITDA)
+INV-F007-003-T007,INV-F007-003,F007,2026-05-29,PARTIAL_REALIZATION,50841663.24,USD,IPO: secondary shares sold at listing
+INV-F004-011-T002,INV-F004-011,F004,2026-05-11,WRITE_OFF,0.0,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F005-011-T002,INV-F005-011,F005,2026-05-11,WRITE_OFF,0.0,EUR,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F006-003-T001,INV-F006-003,F006,2026-05-18,INITIAL_INVESTMENT,84989364.65,USD,Initial investment (control buyout)
+INV-F012-006-T002,INV-F012-006,F012,2026-05-21,FULL_REALIZATION,52995082.32,USD,Sale to strategic acquirer Arden Global Industries
+INV-F013-013-T002,INV-F013-013,F013,2026-04-08,FULL_REALIZATION,40000861.16,USD,Sale to strategic acquirer Norlund AG
+INV-F014-002-T003,INV-F014-002,F014,2026-04-20,FOLLOW_ON_INVESTMENT,1951354.4,USD,"Series D (pre-money 203m, pro-rata plus)"
+INV-F014-009-T003,INV-F014-009,F014,2026-05-04,FOLLOW_ON_INVESTMENT,838389.38,USD,"Series D (pre-money 144m, pro-rata plus)"
+INV-F014-017-T003,INV-F014-017,F014,2026-06-25,FOLLOW_ON_INVESTMENT,6650099.4,USD,"Series D (pre-money 226m, pro-rata plus)"
+INV-F016-011-T003,INV-F016-011,F016,2026-04-20,FULL_REALIZATION,102038946.41,EUR,Sale to strategic acquirer Varga Technologies
+INV-F018-014-T022,INV-F018-014,F018,2026-04-23,PARTIAL_REALIZATION,2192686.86,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F019-001-T008,INV-F019-001,F019,2026-06-08,PARTIAL_REALIZATION,4965347.88,USD,Distribution from Halverson Gate Capital Fund IX (underlying realisations)
+INV-F019-004-T016,INV-F019-004,F019,2026-04-27,PARTIAL_REALIZATION,1935650.97,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T010,INV-F019-005,F019,2026-04-20,PARTIAL_REALIZATION,3367561.27,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T013,INV-F019-006,F019,2026-05-20,PARTIAL_REALIZATION,2082576.86,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-007-T003,INV-F019-007,F019,2026-05-25,PARTIAL_REALIZATION,853716.31,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F019-008-T007,INV-F019-008,F019,2026-05-04,PARTIAL_REALIZATION,3869106.78,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-009-T007,INV-F019-009,F019,2026-06-16,PARTIAL_REALIZATION,4218596.52,USD,Distribution from Whitlock Square Capital Fund VII (underlying realisations)
+INV-F019-011-T007,INV-F019-011,F019,2026-05-04,PARTIAL_REALIZATION,6000600.0,USD,Distribution from Calloway Ridge Capital Fund VI (underlying realisations)
+INV-F019-012-T015,INV-F019-012,F019,2026-05-04,PARTIAL_REALIZATION,2529679.55,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T013,INV-F019-013,F019,2026-06-03,PARTIAL_REALIZATION,6779115.58,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T016,INV-F019-014,F019,2026-06-01,PARTIAL_REALIZATION,660172.69,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-016-T005,INV-F019-016,F019,2026-05-14,PARTIAL_REALIZATION,535805.21,USD,Distribution from Starling Brook Partners Fund VIII (underlying realisations)
+INV-F019-017-T007,INV-F019-017,F019,2026-06-15,PARTIAL_REALIZATION,1816677.62,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-018-T009,INV-F019-018,F019,2026-05-18,PARTIAL_REALIZATION,1618851.23,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-019-T007,INV-F019-019,F019,2026-05-06,PARTIAL_REALIZATION,3477295.81,USD,Distribution from Linden Vale Capital Fund VII (underlying realisations)
+INV-F019-020-T010,INV-F019-020,F019,2026-05-28,PARTIAL_REALIZATION,2429058.2,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

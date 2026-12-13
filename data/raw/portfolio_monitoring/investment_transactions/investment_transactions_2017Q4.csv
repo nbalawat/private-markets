@@ -1,0 +1,9 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-005-T005,INV-F001-005,F001,2017-11-28,FOLLOW_ON_INVESTMENT,5679296.33,USD,Add-on acquisition of Glacierbridge Payroll Solutions at 8.0x EBITDA
+INV-F001-008-T002,INV-F001-008,F001,2017-11-06,DIVIDEND,89218770.65,USD,Dividend recapitalisation (re-levered to 5.6x EBITDA)
+INV-F002-001-T002,INV-F002-001,F002,2017-11-28,FOLLOW_ON_INVESTMENT,6341226.12,USD,Add-on acquisition of Tidalstone Testing Services at 7.7x EBITDA
+INV-F002-012-T002,INV-F002-012,F002,2017-11-16,FOLLOW_ON_INVESTMENT,9033440.4,USD,Add-on acquisition of Vertexport Physician Partners at 8.0x EBITDA
+INV-F010-001-T002,INV-F010-001,F010,2017-12-28,FOLLOW_ON_INVESTMENT,11770304.7,USD,"Follow-on growth round (pre-money 116m, pro-rata plus)"
+INV-F010-011-T001,INV-F010-011,F010,2017-12-01,INITIAL_INVESTMENT,42556322.82,USD,Initial investment (minority growth equity)
+INV-F013-009-T001,INV-F013-009,F013,2017-12-12,INITIAL_INVESTMENT,7909027.68,USD,Initial investment (Series A/B preferred)
+INV-F015-010-T003,INV-F015-010,F015,2017-12-18,FULL_REALIZATION,17853106.29,EUR,Sale to Wexcombe Partners (sponsor-to-sponsor)

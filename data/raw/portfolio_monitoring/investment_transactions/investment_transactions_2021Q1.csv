@@ -1,0 +1,31 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-001-T003,INV-F002-001,F002,2021-02-01,FULL_REALIZATION,138960848.97,USD,Sale to Ravensmoor Capital (sponsor-to-sponsor)
+INV-F002-012-T006,INV-F002-012,F002,2021-03-08,FULL_REALIZATION,250827746.47,USD,Sale to Ravensmoor Capital (sponsor-to-sponsor)
+INV-F002-014-T002,INV-F002-014,F002,2021-03-10,FULL_REALIZATION,598046456.45,USD,Sale to strategic acquirer Pellham Health
+INV-F003-002-T001,INV-F003-002,F003,2021-03-29,INITIAL_INVESTMENT,129976940.83,USD,Initial investment (platform acquisition)
+INV-F003-004-T001,INV-F003-004,F003,2021-01-18,INITIAL_INVESTMENT,88578589.85,USD,Initial investment (control buyout)
+INV-F010-006-T003,INV-F010-006,F010,2021-03-05,FULL_REALIZATION,355832992.35,USD,Sale to Penrose Hill Equity (sponsor-to-sponsor)
+INV-F011-010-T002,INV-F011-010,F011,2021-03-15,FOLLOW_ON_INVESTMENT,9992487.69,USD,"Follow-on growth round (pre-money 142m, pro-rata plus)"
+INV-F013-002-T003,INV-F013-002,F013,2021-01-14,FOLLOW_ON_INVESTMENT,2480903.4,USD,"Series D (pre-money 106m, pro-rata plus)"
+INV-F014-004-T001,INV-F014-004,F014,2021-02-08,INITIAL_INVESTMENT,3918781.1,USD,Initial investment (Series A/B preferred)
+INV-F014-018-T001,INV-F014-018,F014,2021-03-22,INITIAL_INVESTMENT,10834972.33,USD,Initial investment (Series A/B preferred)
+INV-F014-022-T001,INV-F014-022,F014,2021-01-25,INITIAL_INVESTMENT,9718296.71,USD,Initial investment (Series A/B preferred)
+INV-F014-023-T001,INV-F014-023,F014,2021-02-24,INITIAL_INVESTMENT,19673311.8,USD,Initial investment (Series A/B preferred)
+INV-F015-001-T004,INV-F015-001,F015,2021-02-02,FOLLOW_ON_INVESTMENT,4428284.89,EUR,Add-on acquisition of Echoview Physician Partners at 9.3x EBITDA
+INV-F018-001-T013,INV-F018-001,F018,2021-02-17,PARTIAL_REALIZATION,1680693.09,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-002-T005,INV-F018-002,F018,2021-02-09,PARTIAL_REALIZATION,728031.05,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T007,INV-F018-003,F018,2021-03-11,PARTIAL_REALIZATION,3248876.17,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T008,INV-F018-004,F018,2021-02-11,PARTIAL_REALIZATION,1381887.59,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-006-T013,INV-F018-006,F018,2021-02-17,FULL_REALIZATION,18845032.28,USD,Tail-end interest sold in the secondary market
+INV-F018-006-T014,INV-F018-006,F018,2021-02-26,PARTIAL_REALIZATION,1412956.22,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-007-T007,INV-F018-007,F018,2021-01-20,PARTIAL_REALIZATION,5270750.65,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-009-T007,INV-F018-009,F018,2021-03-22,PARTIAL_REALIZATION,2349377.85,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-010-T008,INV-F018-010,F018,2021-02-01,PARTIAL_REALIZATION,503179.61,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-011-T009,INV-F018-011,F018,2021-02-22,PARTIAL_REALIZATION,5593472.63,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T013,INV-F018-012,F018,2021-01-19,PARTIAL_REALIZATION,3282617.53,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-012-T014,INV-F018-012,F018,2021-03-29,FULL_REALIZATION,112338214.61,USD,Final distribution on wind-down of the underlying fund
+INV-F018-013-T002,INV-F018-013,F018,2021-03-03,PARTIAL_REALIZATION,990626.15,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-015-T005,INV-F018-015,F018,2021-02-15,PARTIAL_REALIZATION,3246504.09,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F018-016-T007,INV-F018-016,F018,2021-03-04,PARTIAL_REALIZATION,896035.67,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T010,INV-F018-017,F018,2021-01-26,PARTIAL_REALIZATION,538353.96,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T007,INV-F018-018,F018,2021-01-25,PARTIAL_REALIZATION,3943288.12,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)

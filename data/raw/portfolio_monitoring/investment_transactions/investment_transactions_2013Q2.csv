@@ -1,0 +1,2 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-002-T001,INV-F001-002,F001,2013-06-10,INITIAL_INVESTMENT,47818797.67,USD,Initial investment (control buyout)

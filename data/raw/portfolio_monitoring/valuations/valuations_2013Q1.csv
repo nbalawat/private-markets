@@ -1,0 +1,3 @@
+investment_id,valuation_date,fair_value,cost_basis,ownership_pct,enterprise_value,net_debt,equity_value,valuation_multiple,valuation_metric,valuation_method,currency,version,reported_at
+INV-F001-001,2012-12-31,49885814.83,49885814.83,0.93063,105861319.53,52256913.07,53604406.46,11.849,EV/EBITDA,RECENT_TRANSACTION,USD,1,2013-03-10 00:00:00
+INV-F001-010,2012-12-31,35854797.12,35854797.12,0.90516,81237630.39,41625955.49,39611674.9,8.203,EV/EBITDA,RECENT_TRANSACTION,USD,1,2013-02-23 00:00:00

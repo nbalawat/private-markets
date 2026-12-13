@@ -1,0 +1,7 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-006-T001,INV-F002-006,F002,2016-12-27,INITIAL_INVESTMENT,145453990.92,USD,Initial investment (platform acquisition)
+INV-F002-010-T002,INV-F002-010,F002,2016-12-12,FOLLOW_ON_INVESTMENT,6100108.99,USD,Add-on acquisition of Lumenpath Facility Services at 9.2x EBITDA
+INV-F002-014-T001,INV-F002-014,F002,2016-11-17,INITIAL_INVESTMENT,91857352.06,USD,Initial investment (control buyout)
+INV-F013-006-T001,INV-F013-006,F013,2016-10-10,INITIAL_INVESTMENT,5424065.09,USD,Initial investment (Series A/B preferred)
+INV-F013-020-T001,INV-F013-020,F013,2016-12-30,INITIAL_INVESTMENT,8036423.13,USD,Initial investment (Series A/B preferred)
+INV-F015-005-T001,INV-F015-005,F015,2016-11-07,INITIAL_INVESTMENT,30778963.06,EUR,Initial investment (control buyout)

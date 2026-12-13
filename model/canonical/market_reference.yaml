@@ -1,0 +1,116 @@
+# Private Markets Canonical Data Model (PM-CDM) - Market & reference data: indices, rates, FX, peers, taxonomies
+# Source of truth for the canonical layer. Column definitions come from model/glossary.yaml.
+domain: market_reference
+title: 'Market & reference data: indices, rates, FX, peers, taxonomies'
+model: PM-CDM
+version: 1.0.0
+entities:
+  market_index:
+    description: A public market index used as a benchmark.
+    grain: One row per index
+    primary_key: [index_code]
+    status: core
+    reference_feed: market_data/index_metadata
+    conformed_as: silver.ref_index
+    change_tracking: scd1
+    columns:
+      index_code: {type: string, required: true, vocabulary: index_code}
+      index_name: {type: string}
+      currency: {type: string, vocabulary: currency}
+      asset_class: {type: string}
+      return_type: {type: string}
+      provider: {type: string}
+    graph: {node: Index, label: index_name}
+  index_level:
+    description: Daily closing level of a public market index.
+    grain: One row per index x trading day
+    primary_key: [index_code, price_date]
+    status: core
+    reference_feed: market_data/index_levels
+    conformed_as: silver.market_index_level_daily (gap-filled calendar)
+    conformed_primary_key: [index_code, calendar_date]
+    change_tracking: append
+    columns:
+      price_date: {type: date, required: true}
+      index_code: {type: string, required: true, references: market_index}
+      index_level: {type: double, required: true, rule: index_level > 0}
+      currency: {type: string, vocabulary: currency}
+  reference_rate:
+    description: Benchmark base rate observation (e.g. 3M term rate).
+    grain: One row per rate code x date
+    primary_key: [rate_code, rate_date]
+    status: core
+    reference_feed: market_data/reference_rates
+    conformed_as: silver.market_reference_rate_monthly
+    conformed_primary_key: [rate_code, currency, tenor, month_end]
+    change_tracking: append
+    columns:
+      rate_date: {type: date, required: true}
+      rate_code: {type: string, required: true, vocabulary: reference_rate}
+      currency: {type: string, vocabulary: currency}
+      tenor: {type: string}
+      rate: {type: double, required: true}
+  fx_rate:
+    description: Monthly FX spot and average rate between two currencies.
+    grain: One row per currency pair x month
+    primary_key: [from_currency, to_currency, rate_date]
+    status: core
+    reference_feed: market_data/fx_rates
+    conformed_as: silver.market_fx_rate_monthly
+    conformed_primary_key: [currency, month_end]
+    change_tracking: append
+    columns:
+      rate_date: {type: date, required: true}
+      from_currency: {type: string, required: true, vocabulary: currency}
+      to_currency: {type: string, required: true, vocabulary: currency}
+      spot_rate: {type: double, required: true}
+      average_rate: {type: double, required: true}
+  peer_benchmark:
+    description: Performance of a peer fund in the benchmark universe.
+    grain: One row per peer fund x as-of date
+    primary_key: [peer_fund_id, as_of_date]
+    status: core
+    reference_feed: market_data/peer_benchmarks
+    conformed_as: silver.market_peer_benchmark
+    change_tracking: snapshot
+    columns:
+      as_of_date: {type: date, required: true}
+      strategy: {type: string, vocabulary: strategy}
+      sub_strategy: {type: string, vocabulary: sub_strategy}
+      vintage_year: {type: integer, required: true}
+      peer_fund_id: {type: string, required: true}
+      net_irr: {type: double}
+      tvpi: {type: double}
+      dpi: {type: double}
+      rvpi: {type: double}
+      source: {type: string}
+  sector:
+    description: Sector taxonomy.
+    grain: One row per sector
+    primary_key: [sector]
+    status: core
+    reference_feed: reference/sectors
+    conformed_as: silver.ref_sector
+    change_tracking: scd1
+    columns:
+      sector: {type: string, required: true, vocabulary: sector}
+      sector_code: {type: string}
+      sector_group: {type: string}
+    graph: {node: Sector, label: sector}
+  country:
+    description: Country and region taxonomy.
+    grain: One row per country
+    primary_key: [country_code]
+    status: core
+    reference_feed: reference/countries
+    conformed_as: silver.ref_country
+    change_tracking: scd1
+    columns:
+      country_code: {type: string, required: true}
+      country_name: {type: string}
+      region: {type: string, vocabulary: region}
+    graph:
+      node: Country
+      label: country_name
+      edges:
+      - {edge: IN_REGION, to_node: Region, key: region}

@@ -1,0 +1,62 @@
+# Local Databricks emulation - same code as production, platform boundary swapped by configuration:
+#   Lakeflow pipeline  -> tools/run_pipeline_locally.py (pyspark.pipelines API emulated, Auto Loader -> batch)
+#   SQL warehouse      -> DuckDB over the local warehouse (parquet)
+#   Lakebase Postgres  -> postgres:16 (same psycopg code path; static password instead of OAuth token)
+#   Apps OBO identity  -> demo personas (X-PM-Demo-User header / persona switcher)
+#
+#   docker compose run --rm pipeline     build bronze -> canonical -> silver -> gold -> kg (+ ML/DQ app data)
+#   docker compose run --rm tests        full test suite incl. API tests against Postgres
+#   docker compose up app                LP portal + GP workbench on http://localhost:8000
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: pm_app
+      POSTGRES_PASSWORD: pm_local_only
+      POSTGRES_DB: pm
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pm_app -d pm"]
+      interval: 3s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  pipeline:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: >
+      bash -c "python tools/run_pipeline_locally.py --warehouse /data/warehouse &&
+               PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_local_app_data.py"
+    volumes: [warehouse:/data/warehouse]
+    profiles: [batch]
+
+  tests:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    depends_on: {postgres: {condition: service_healthy}}
+    environment: &pgenv
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: pm
+      PGUSER: pm_app
+      PGPASSWORD: pm_local_only
+      PGSSLMODE: disable
+      PM_WAREHOUSE: /data/warehouse
+      PM_LOCAL_WAREHOUSE: /data/warehouse
+    command: python -m pytest -q tests
+    volumes: [warehouse:/data/warehouse]
+    profiles: [batch]
+
+  app:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    depends_on: {postgres: {condition: service_healthy}}
+    environment:
+      <<: *pgenv
+      PM_APP_MODE: local
+      PM_EXPERIENCE: all
+    working_dir: /repo/src/apps/pm_platform
+    command: uvicorn server.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    volumes: [warehouse:/data/warehouse]
+
+volumes:
+  pgdata: {}
+  warehouse: {}

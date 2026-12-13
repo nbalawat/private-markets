@@ -1,0 +1,2 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+GB01-D4-T001,GB01-D4,GB01,2021-12-31,INITIAL_INVESTMENT,5000000.0,USD,Initial investment

@@ -1,0 +1,5 @@
+fund_id,period_end_date,currency,gross_asset_value,accrued_carried_interest,cumulative_carried_interest_paid,cash_and_equivalents,net_asset_value,report_status,reported_at
+GB01,2023-06-30,USD,60300000.0,12060000.0,8900000.0,200000.0,48240000.0,FINAL,2023-08-14 00:00:00
+GE01,2023-06-30,EUR,25250000.0,650000.0,0.0,0.0,24600000.0,FINAL,2023-08-14 00:00:00
+GC01,2023-06-30,USD,90596319.57,0.0,0.0,0.0,90596319.57,FINAL,2023-08-14 00:00:00
+GL01,2023-06-30,USD,0.0,0.0,0.0,0.0,0.0,FINAL,2023-08-14 00:00:00

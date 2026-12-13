@@ -1,0 +1,26 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-007-T002,INV-F001-007,F001,2022-06-13,FULL_REALIZATION,625641195.75,USD,Sale to strategic acquirer Brookvale Systems
+INV-F004-008-T001,INV-F004-008,F004,2022-04-22,INITIAL_INVESTMENT,116798020.63,USD,Initial investment (control buyout)
+INV-F005-008-T001,INV-F005-008,F005,2022-04-22,INITIAL_INVESTMENT,20763942.98,EUR,Initial investment (control buyout)
+INV-F012-001-T001,INV-F012-001,F012,2022-05-26,INITIAL_INVESTMENT,87002075.44,USD,Initial investment (minority growth equity)
+INV-F013-018-T002,INV-F013-018,F013,2022-05-18,FOLLOW_ON_INVESTMENT,3347781.08,USD,"Series C (pre-money 179m, pro-rata plus)"
+INV-F014-014-T001,INV-F014-014,F014,2022-06-06,INITIAL_INVESTMENT,6046725.36,USD,Initial investment (Series A/B preferred)
+INV-F014-016-T002,INV-F014-016,F014,2022-05-26,FOLLOW_ON_INVESTMENT,8783041.82,USD,"Series C (down round, pre-money 483m, pro-rata plus)"
+INV-F014-019-T001,INV-F014-019,F014,2022-06-20,INITIAL_INVESTMENT,7741332.43,USD,Initial investment (Series A/B preferred)
+INV-F016-002-T001,INV-F016-002,F016,2022-05-20,INITIAL_INVESTMENT,28926804.96,EUR,Initial investment (control buyout)
+INV-F016-009-T002,INV-F016-009,F016,2022-05-06,FOLLOW_ON_INVESTMENT,4106613.26,EUR,Add-on acquisition of Summitwell Medical at 8.9x EBITDA
+INV-F016-009-T003,INV-F016-009,F016,2022-06-28,FOLLOW_ON_INVESTMENT,2360736.77,EUR,Add-on acquisition of Forgepath Home Health at 9.5x EBITDA
+INV-F018-002-T010,INV-F018-002,F018,2022-05-17,PARTIAL_REALIZATION,2318360.38,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T012,INV-F018-003,F018,2022-06-06,PARTIAL_REALIZATION,2960637.84,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T013,INV-F018-004,F018,2022-06-20,PARTIAL_REALIZATION,1171860.26,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T006,INV-F018-005,F018,2022-05-09,PARTIAL_REALIZATION,906566.5,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T012,INV-F018-007,F018,2022-05-04,PARTIAL_REALIZATION,2660866.35,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T006,INV-F018-008,F018,2022-05-11,PARTIAL_REALIZATION,863575.95,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T012,INV-F018-009,F018,2022-05-23,PARTIAL_REALIZATION,1752114.04,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-013-T007,INV-F018-013,F018,2022-04-25,PARTIAL_REALIZATION,1980615.32,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T006,INV-F018-014,F018,2022-06-13,PARTIAL_REALIZATION,1270073.42,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-015-T010,INV-F018-015,F018,2022-04-05,FULL_REALIZATION,73370331.85,USD,Final distribution on wind-down of the underlying fund
+INV-F018-015-T011,INV-F018-015,F018,2022-06-06,PARTIAL_REALIZATION,4717491.99,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F018-016-T012,INV-F018-016,F018,2022-05-02,PARTIAL_REALIZATION,1801010.86,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T015,INV-F018-017,F018,2022-06-06,PARTIAL_REALIZATION,1422235.38,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-012-T001,INV-F019-012,F019,2022-06-06,INITIAL_INVESTMENT,69672744.69,USD,Secondary purchase of LP interest at 87% of reference NAV

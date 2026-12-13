@@ -1,0 +1,9 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-005-T003,INV-F001-005,F001,2015-11-04,FOLLOW_ON_INVESTMENT,9092449.04,USD,Add-on acquisition of Echobrook Testing Services at 7.7x EBITDA
+INV-F001-007-T001,INV-F001-007,F001,2015-10-05,INITIAL_INVESTMENT,107127908.36,USD,Initial investment (control buyout)
+INV-F001-011-T003,INV-F001-011,F001,2015-11-06,FOLLOW_ON_INVESTMENT,18094680.95,USD,Add-on acquisition of Sterlingbrook Aero Components at 8.5x EBITDA
+INV-F001-012-T002,INV-F001-012,F001,2015-12-10,WRITE_OFF,2570714.22,USD,"Written off: equity impaired, lenders took control in a restructuring"
+INV-F010-005-T001,INV-F010-005,F010,2015-10-12,INITIAL_INVESTMENT,16927527.69,USD,Initial investment (minority growth equity)
+INV-F010-006-T001,INV-F010-006,F010,2015-12-14,INITIAL_INVESTMENT,72438747.74,USD,Initial investment (minority growth equity)
+INV-F010-007-T001,INV-F010-007,F010,2015-11-20,INITIAL_INVESTMENT,7943930.17,USD,Initial investment (minority growth equity)
+INV-F015-008-T001,INV-F015-008,F015,2015-12-31,INITIAL_INVESTMENT,23088677.71,EUR,Initial investment (platform acquisition)

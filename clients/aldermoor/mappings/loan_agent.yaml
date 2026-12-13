@@ -1,0 +1,51 @@
+# Aldermoor's loan agent: loan tape with letter grades, status codes and Y/N flags; coded cash flows.
+mappings:
+  - entity: loan_position
+    source: loan_tape
+    mode: explicit
+    columns:
+      loan_id: {from: FacilityRef}
+      fund_id: {from: Fund}
+      as_of_date: {from: AsOf, date_formats: [dd/MM/yyyy]}
+      principal_outstanding: {from: OutstandingPar}
+      unfunded_commitment: {from: Undrawn}
+      amortized_cost: {from: AmortisedCost}
+      accrued_interest: {from: AccruedInt}
+      fair_value_price: {from: PricePts}
+      fair_value: {from: MarketValue}
+      internal_risk_rating: {from: RiskGrade, value_map: {A: "1", B: "2", C: "3", D: "4", E: "5"}}
+      loan_status:
+        from: StatusCode
+        value_map: {PERF: PERFORMING, WATCH: WATCHLIST, NACC: NON_ACCRUAL, REPD: REPAID, RSTR: RESOLVED_RESTRUCTURED, LOSS: RESOLVED_LOSS}
+      non_accrual_flag: {from: NonAccrual, value_map: {Y: "true", N: "false"}}
+      days_past_due: {from: DPD}
+      currency: {from: Ccy}
+
+  - entity: loan_transaction
+    source: loan_cashflows
+    mode: explicit
+    columns:
+      transaction_id: {from: CashflowId}
+      loan_id: {from: FacilityRef}
+      fund_id: {from: Fund}
+      transaction_date: {from: ValueDate, date_formats: [dd/MM/yyyy]}
+      transaction_type:
+        from: TxnCode
+        value_map:
+          FUND: FUNDING
+          PURCH: PURCHASE
+          RCF_DRAW: REVOLVER_DRAW
+          RCF_REPAY: REVOLVER_REPAYMENT
+          INT: INTEREST
+          PIK: PIK_CAPITALIZATION
+          CMT_FEE: COMMITMENT_FEE
+          AMD_FEE: AMENDMENT_FEE
+          OID: UPFRONT_FEE_AND_OID
+          AMORT: SCHEDULED_AMORTIZATION
+          PREPAY: PREPAYMENT
+          PREPAY_PREM: PREPAYMENT_PREMIUM
+          MATURITY: REPAYMENT_AT_MATURITY
+          RECOV: RECOVERY
+          WO: WRITE_OFF
+      amount: {from: Amount}
+      currency: {from: Ccy}

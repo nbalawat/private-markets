@@ -1,0 +1,38 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-013-T007,INV-F003-013,F003,2025-11-10,FULL_REALIZATION,538336204.77,USD,Sale to strategic acquirer Arden Global Industries
+INV-F003-015-T002,INV-F003-015,F003,2025-10-13,FULL_REALIZATION,92140428.02,USD,Sale to Greywell Capital (sponsor-to-sponsor)
+INV-F004-002-T006,INV-F004-002,F004,2025-12-12,FOLLOW_ON_INVESTMENT,14743702.39,USD,Add-on acquisition of Saffronpeak Technologies at 7.8x EBITDA
+INV-F005-002-T006,INV-F005-002,F005,2025-12-12,FOLLOW_ON_INVESTMENT,2390686.93,EUR,Add-on acquisition of Saffronpeak Technologies at 7.8x EBITDA
+INV-F004-005-T005,INV-F004-005,F004,2025-10-29,FOLLOW_ON_INVESTMENT,49449691.34,USD,Add-on acquisition of Cedarford Payroll Solutions at 9.3x EBITDA
+INV-F005-005-T005,INV-F005-005,F005,2025-10-29,FOLLOW_ON_INVESTMENT,7969392.67,EUR,Add-on acquisition of Cedarford Payroll Solutions at 9.3x EBITDA
+INV-F007-003-T005,INV-F007-003,F007,2025-10-29,FOLLOW_ON_INVESTMENT,11953635.59,USD,Add-on acquisition of Cedarford Payroll Solutions at 9.3x EBITDA
+INV-F006-006-T002,INV-F006-006,F006,2025-12-30,FOLLOW_ON_INVESTMENT,6797183.59,USD,Add-on acquisition of Tidalpoint Facility Services at 8.5x EBITDA
+INV-F006-006-T003,INV-F006-006,F006,2025-12-30,FOLLOW_ON_INVESTMENT,19120253.55,USD,Add-on acquisition of Willowgate Distribution at 9.2x EBITDA
+INV-F011-002-T003,INV-F011-002,F011,2025-12-22,FULL_REALIZATION,101318357.36,USD,Sale to strategic acquirer Arden Global Industries
+INV-F012-008-T003,INV-F012-008,F012,2025-12-26,PARTIAL_REALIZATION,20568418.75,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F013-016-T003,INV-F013-016,F013,2025-11-25,FULL_REALIZATION,356056577.92,USD,Sale to strategic acquirer Norlund AG
+INV-F014-006-T003,INV-F014-006,F014,2025-10-09,FOLLOW_ON_INVESTMENT,2312612.77,USD,"Series D (down round, pre-money 74m, pro-rata plus)"
+INV-F014-008-T002,INV-F014-008,F014,2025-11-03,WRITE_OFF,1450310.51,USD,Written off: company wound down after failing to raise
+INV-F014-024-T003,INV-F014-024,F014,2025-10-17,FOLLOW_ON_INVESTMENT,2967572.44,USD,"Series D (down round, pre-money 57m, pro-rata plus)"
+INV-F018-008-T020,INV-F018-008,F018,2025-11-03,PARTIAL_REALIZATION,599700.39,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-013-T021,INV-F018-013,F018,2025-10-13,FULL_REALIZATION,31648591.46,USD,Final distribution on wind-down of the underlying fund
+INV-F018-013-T022,INV-F018-013,F018,2025-11-10,PARTIAL_REALIZATION,750917.74,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T020,INV-F018-014,F018,2025-12-15,PARTIAL_REALIZATION,1170521.64,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F019-001-T006,INV-F019-001,F019,2025-12-02,PARTIAL_REALIZATION,3799769.18,USD,Distribution from Halverson Gate Capital Fund IX (underlying realisations)
+INV-F019-003-T014,INV-F019-003,F019,2025-10-07,FULL_REALIZATION,145549290.82,USD,Final distribution on wind-down of the underlying fund
+INV-F019-003-T015,INV-F019-003,F019,2025-11-10,PARTIAL_REALIZATION,1670282.45,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T014,INV-F019-004,F019,2025-10-28,PARTIAL_REALIZATION,2249987.71,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T008,INV-F019-005,F019,2025-11-17,PARTIAL_REALIZATION,1942918.01,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T011,INV-F019-006,F019,2025-11-03,PARTIAL_REALIZATION,2444414.71,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-008-T005,INV-F019-008,F019,2025-11-24,PARTIAL_REALIZATION,4954051.25,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-009-T005,INV-F019-009,F019,2025-11-07,PARTIAL_REALIZATION,7439242.91,USD,Distribution from Whitlock Square Capital Fund VII (underlying realisations)
+INV-F019-010-T012,INV-F019-010,F019,2025-10-29,PARTIAL_REALIZATION,3802480.53,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-011-T005,INV-F019-011,F019,2025-10-27,PARTIAL_REALIZATION,2765816.48,USD,Distribution from Calloway Ridge Capital Fund VI (underlying realisations)
+INV-F019-012-T013,INV-F019-012,F019,2025-11-25,PARTIAL_REALIZATION,1945998.88,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T011,INV-F019-013,F019,2025-11-21,PARTIAL_REALIZATION,7349355.33,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T014,INV-F019-014,F019,2025-11-14,PARTIAL_REALIZATION,1315309.15,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-016-T003,INV-F019-016,F019,2025-12-22,PARTIAL_REALIZATION,621659.36,USD,Distribution from Starling Brook Partners Fund VIII (underlying realisations)
+INV-F019-017-T005,INV-F019-017,F019,2025-10-21,PARTIAL_REALIZATION,2765620.41,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-018-T007,INV-F019-018,F019,2025-11-03,PARTIAL_REALIZATION,1457737.88,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-019-T005,INV-F019-019,F019,2025-12-22,PARTIAL_REALIZATION,988573.0,USD,Distribution from Linden Vale Capital Fund VII (underlying realisations)
+INV-F019-020-T008,INV-F019-020,F019,2025-12-02,PARTIAL_REALIZATION,2692354.48,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

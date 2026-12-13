@@ -1,0 +1,506 @@
+<h1 id="knowledge-graphs-on-databricks-whats-typical-whats-recommended-research-note">Knowledge graphs on Databricks: what's typical, what's recommended (research note)</h1>
+<p><em>Researched 2026-12-13. Scope: building and hydrating a knowledge graph (KG) on data in Delta Lake and Unity Catalog (UC), as documented by Databricks and its ecosystem. Each claim cites a URL and a date: the publish date, the page's "last updated" date, or "accessed 2026-12-13" when the page shows no date. Status labels (GA, Public Preview, Beta, Labs, unsupported) are given where the source states them. Items I could not verify are marked </em><em>UNVERIFIED</em><em>.</em></p>
+<hr />
+<h2 id="1-tldr">1. TL;DR</h2>
+<ol>
+<li><strong>Databricks has no first-party "graph database" or graph query language.</strong> As of Dec 2026 there is no GQL, Cypher, SQL/PGQ, or <code>GRAPH_TABLE</code> in Databricks SQL (I searched and found nothing). The native toolkit is: Delta node/edge tables, <strong>recursive CTEs</strong> (GA, DBR 17.0+), SQL table functions in UC, and <strong>GraphFrames</strong> on classic compute only.</li>
+<li><strong>Databricks' own KG and GraphRAG reference material uses Neo4j as the graph store.</strong> Delta and UC act as the system of record, the Neo4j Spark Connector (or now Neo4j Virtual Graph) moves or exposes the data, and the agent is built on Mosaic AI / Agent Bricks. The relevant sources are the GraphRAG blog (2025-04-01) and the <code>graphrag-demo</code> repo. No Databricks document gives a "stay native vs. go external" rule. Their own GraphRAG post warns that graph DBs "can struggle with real-time queries on large or frequently updated datasets" and recommends hybrid dense-plus-graph retrieval.</li>
+<li><strong>The newest Databricks "graph" is Genie Ontology (GA 2026-11-11), and it is a metadata and context graph, not an instance graph.</strong> It learns from UC assets, queries, dashboards, metric views, Pages, and domains. You can't import OWL, define custom entity types, or load row-level instances. Databricks' guidance for existing ontologies is to map them onto UC semantics: metric views, Pages, and UC relationships.</li>
+<li><strong>Our design (Delta <code>kg.nodes</code>/<code>kg.edges</code>, a declarative ontology, a Lakeflow hydration pipeline, UC SQL traversal functions, and an agent with Genie, graph tools, and search) matches the "native Delta + SQL" pattern well.</strong> It is the lowest-friction, fully governed option on serverless. The main changes are to make hydration actually incremental, to fix the CDF approach, to publish our ontology into UC semantics so Genie Ontology picks it up, and to keep a documented escape hatch to Neo4j (Virtual Graph or connector) for deep-path and algorithm workloads.</li>
+</ol>
+<hr />
+<h2 id="2-sourced-findings">2. Sourced findings</h2>
+<h3 id="21-native-graph-storage-and-compute-on-databricks">2.1 Native graph storage and compute on Databricks</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Recursive CTEs (<code>WITH RECURSIVE</code>) were announced in <strong>Public Preview</strong> in DBSQL 2025.20 and DBR 17.0. The announcement covers graph and tree traversal (flight routing, bill of materials, org charts) and says the feature was contributed to OSS Apache Spark. Built-in safeguards: 100 recursion levels and 1M rows.</td>
+<td>Preview at announcement</td>
+<td>https://www.databricks.com/blog/introducing-recursive-common-table-expressions-databricks (2025-07-21)</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>The current CTE reference applies to DBR 17.0+ and DBSQL, with no preview label. <code>MAX RECURSION LEVEL</code> defaults to 100, and the result set is capped at 1,000,000 rows unless the driving SELECT has a <code>LIMIT</code>. <code>LIMIT ALL</code> (DBR 17.2+) removes the cap. There is <strong>no built-in cycle detection</strong>: the doc's example tracks the path in an array and uses <code>array_contains</code>. Recursive CTEs are <strong>not supported in UPDATE/DELETE/MERGE</strong>.</td>
+<td>GA (no preview label). The release notes put GA in DBSQL 2025.25, ~Aug 2025, per the search index; I did not open the release-notes page directly.</td>
+<td>https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte (last updated 2026-09-11)</td>
+</tr>
+<tr>
+<td>N3</td>
+<td><strong>Materialized views that use <code>WITH RECURSIVE</code> are not eligible for incremental refresh</strong> and fall back to full recompute.</td>
+<td>Doc statement</td>
+<td>https://docs.databricks.com/aws/en/optimizations/incremental-refresh (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>UC SQL table functions: <code>CREATE FUNCTION ... RETURNS TABLE</code> is supported for <code>LANGUAGE SQL</code>, and for Python polymorphic UDTFs on DBR 18.1+. A table function body "can only be a query". <strong>UNVERIFIED:</strong> the docs don't say explicitly whether a recursive CTE is allowed inside a SQL table-function body. Test this before relying on it.</td>
+<td>GA</td>
+<td>https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-sql-function (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>The GraphFrames doc page recommends <strong>DBR ML</strong>, which ships an optimized GraphFrames build. Other runtimes need the JAR installed from a volume. The page says nothing about serverless.</td>
+<td>GA library (classic)</td>
+<td>https://docs.databricks.com/aws/en/integrations/graphframes/ (last updated 2026-11-09)</td>
+</tr>
+<tr>
+<td>N6</td>
+<td><strong>DBR 18 LTS ML still ships GraphFrames <code>0.8.4-db1-spark3.5</code></strong> (Spark 4.1 runtime). A Databricks employee said in Nov 2025 that there was "no publicly documented timeline" to upgrade.</td>
+<td>Fact from release notes</td>
+<td>https://docs.databricks.com/aws/en/release-notes/runtime/18ml (accessed 2026-12-13); https://community.databricks.com/t5/data-engineering/inquiry-on-graphframe-library-upgrade-timeline-for-databricks/m-p/136704 (2025-11-02)</td>
+</tr>
+<tr>
+<td>N7</td>
+<td><strong>GraphFrames is not available on serverless or Spark Connect-only compute.</strong> Serverless supports only Spark Connect APIs (no RDD or SparkContext) and no notebook JARs. The Databricks Connect limitations page lists GraphFrames among unavailable libraries.</td>
+<td>Doc limitation</td>
+<td>https://docs.databricks.com/aws/en/compute/serverless/limitations ; https://docs.databricks.com/aws/en/dev-tools/databricks-connect/python/limitations (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>Upstream GraphFrames has been revived. Releases: 0.9.2 (Jul 2025, Spark Connect client), 0.9.3 (Sep 2025, PropertyGraph skeleton), 0.10.0 (Oct 2025, GraphX code vendored in, plus K-Core, cycle detection, variable-length motifs), 0.11.0 (Apr 2026, PySpark property graphs, Spark 4.1 tests, random-walk embeddings), 0.12.x (Jun–Oct 2026, all-paths, HyperANF, Spark 4.2 fixes). The Spark Connect client still needs a <strong>server-side plugin JAR</strong>, which serverless can't load (my inference from N7; <strong>UNVERIFIED</strong> on serverless itself).</td>
+<td>OSS (not Databricks-supported)</td>
+<td>https://github.com/graphframes/graphframes/releases (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>GraphX deprecation: a dev-list <code>[VOTE] Officially Deprecate GraphX in Spark 4</code> thread exists (Sep–Oct 2024), and GraphFrames 0.10 vendored GraphX code and dropped the <code>spark-graphx</code> dependency. <strong>UNVERIFIED:</strong> I couldn't confirm the vote outcome or a formal deprecation notice in the Spark 4.x docs. Treat GraphX as legacy and don't build on it.</td>
+<td>Legacy / unconfirmed</td>
+<td>https://mail-archive.com/dev@spark.apache.org/msg32424.html (2024); https://badges.mvnrepository.com/artifact/io.graphframes/graphframes-spark4_2.13/0.10.0/changes (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>No Databricks SQL property-graph / <code>GRAPH_TABLE</code> / Cypher feature was found. For context, SQL/PGQ was reverted from PostgreSQL 19, so it isn't in Lakebase either.</td>
+<td>Not available</td>
+<td>Search 2026-12-13; https://neon.com/postgresql/postgresql-19/sql-pgq-graph-queries (accessed 2026-12-13)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-graphrag-agents-genie-search">2.2 GraphRAG, agents, Genie, search</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Databricks blog "Building, Improving, and Deploying Knowledge Graph RAG Systems on Databricks" stores the graph in <strong>Neo4j</strong>, loads it from UC via the Neo4j Spark Connector, uses LLM text-to-Cypher plus summarization, and deploys with Agent Bricks/Mosaic AI and MLflow. It says graph and dense retrieval "are not mutually exclusive and are often combined", and that graph DBs "can struggle with real-time queries on large or frequently updated datasets".</td>
+<td>Blog</td>
+<td>https://databricks.com/blog/building-improving-and-deploying-knowledge-graph-rag-systems-databricks (2025-04-01)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td><code>databricks-industry-solutions/graphrag-demo</code> is a set of numbered notebooks: (1) data into UC/Delta, (2) UC to Neo4j, (3) GraphRAG chatbot plus a text2cypher serving example, (4) register the app. It uses LangChain and <code>databricks-agents</code> under the Databricks License.</td>
+<td>Accelerator (unsupported)</td>
+<td>https://github.com/databricks-industry-solutions/graphrag-demo (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>A3</td>
+<td><strong>Genie Ontology is GA.</strong> Also GA: Genie Search, Ontology Snippets, Workday directories, UC Domains/Subdomains, and UC Pages. In Beta: external knowledge sources (Power BI) and SharePoint for Genie Search. Ontology Manager (the visual curation UI) is "coming soon in Beta". Context is exposed to external agents through <strong>Genie MCP</strong>.</td>
+<td>GA</td>
+<td>https://www.databricks.com/blog/announcing-ga-genie-ontology (2026-11-11)</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Genie Ontology docs: "modeled knowledge" comes from UC semantics (metric views, domains, Pages, certification, curated Genie Agents), and "learned knowledge" is snippets auto-extracted from queries, dashboards, metric views, and dbt. Modeled knowledge wins on conflict. Snippets are gated by UC permissions. Learned snippets can't be edited directly. Snippets don't support CMK. The docs don't mention custom entity types or OWL/RDF import.</td>
+<td>GA</td>
+<td>https://docs.databricks.com/aws/en/genie/genie-ontology/ (last updated 2026-12-02)</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>On using an existing ontology or KG with Genie Ontology: "Reuse its trusted business definitions by expressing them through Unity Catalog semantics", which means mapping into metric views, Pages, and <strong>UC relationships</strong>. Databricks calls it "a mapping exercise". Elsewhere Databricks says you don't upload a formal ontology file or connect an external graph DB.</td>
+<td>FAQ</td>
+<td>https://answers.databricks.com/use-existing-ontology-knowledge-graph-genie-ontology (accessed 2026-12-13, undated)</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Genie Ontology was announced in preview at Data + AI Summit 2026 (June 15–18) and described in the keynote as a "living context graph".</td>
+<td>Third-party plus keynote</td>
+<td>https://datapao.com/blog/genie-ontology-ga (accessed 2026-12-13); https://answers.databricks.com/data-ai-summit-keynote-2026-day-1-Qux8E-L1mk8 (2026)</td>
+</tr>
+<tr>
+<td>A7</td>
+<td><strong>Renames (2026):</strong> Genie Spaces are now <strong>Genie Agents</strong>; Genie became <strong>Genie One</strong> (2026-06-09); Vector Search became <strong>AI Search</strong> (2026-06-01). REST paths still use <code>vector-search</code>. AI Search hybrid search runs ANN and full-text in parallel at about 4x the resource cost of ANN. Full-text-only indexes are available.</td>
+<td>GA (renames)</td>
+<td>https://docs.databricks.com/aws/en/genie-agents/ ; https://docs.databricks.com/aws/en/ai-search/ai-search ; https://docs.databricks.com/aws/en/ai-search/best-practices ; https://docs.databricks.com/gcp/en/release-notes/product/2026/june (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>UC functions as agent tools: "Use Unity Catalog functions when your agent needs to run predefined logic" (for example a parameterized SQL query). They are exposed to external clients through the workspace <strong>managed MCP</strong> endpoint, which requires the <em>Managed MCP Servers</em> <strong>preview</strong>. The page gives no guidance on table-valued functions.</td>
+<td>Preview (MCP)</td>
+<td>https://docs.databricks.com/aws/en/agents/agent-framework/create-custom-tool (last updated 2026-11-12)</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Agent Bricks <strong>Supervisor Agent is GA</strong>. Subagents can be Genie Agents, UC functions, AI Search indexes, serving endpoints, or other supervisors (up to 50). The older <strong>Supervisor API reached end of life on 2026-09-30</strong>.</td>
+<td>GA / EOL</td>
+<td>https://www.databricks.com/blog/agent-bricks-governed-enterprise-agent-platform (accessed 2026-12-13, date <strong>UNVERIFIED</strong>); https://docs.databricks.com/aws/en/agents/agent-bricks/supervisor-api (accessed 2026-12-13); https://answers.databricks.com/platform-creating-agents-subagents (undated)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Managed MCP servers for Genie, Vector/AI Search, and UC Functions were announced in 2025.</td>
+<td>Preview at announcement</td>
+<td>https://www.databricks.com/blog/announcing-managed-mcp-servers-unity-catalog-and-mosaic-ai-integration (2025)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-partner-and-external-graph-databases">2.3 Partner and external graph databases</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td><strong>Neo4j Connector for Apache Spark v6 on Databricks:</strong> classic compute, <strong>Dedicated access mode only</strong>. Standard/shared modes are not supported, and serverless is not supported for notebooks or jobs. UC is supported only in Dedicated mode. Relationship writes must use <code>coalesce(1)</code> to avoid deadlocks. Example artifact: <code>org.neo4j.connectors:spark:6.2.0-s_2.13</code>.</td>
+<td>Neo4j-supported</td>
+<td>https://neo4j.com/docs/spark/current/databricks/ (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>P2</td>
+<td><strong>Neo4j Virtual Graph</strong> translates Cypher into SQL and runs it on a Databricks SQL warehouse ("No copy. No pipeline."). It is governed by UC under the connection's identity. Limits: single-column node IDs, unique relationship types, scoped aggregations.</td>
+<td>Was private preview in the dev post</td>
+<td>https://neo4j.com/blog/developer/graph-and-lakehouse-friends-at-last/ (2026-06-17, modified 2026-11-25)</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Neo4j Virtual Graph is <strong>GA in Aura on GCP</strong> (AWS and Azure "soon"). Sources: Snowflake, Databricks, BigQuery, and Iceberg on S3. At GA there is one virtual graph per DBMS and <strong>no graph algorithms</strong>.</td>
+<td>GA (GCP only)</td>
+<td>https://neo4j.com/blog/news/neo4j-virtual-graph-is-now-generally-available/ (date <strong>UNVERIFIED</strong>, after Jun 2026)</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>Neo4j and Agent Bricks: a Neo4j MCP server is available through the Databricks Marketplace/MCP Catalog or a UC HTTP connection. Separately, Aura MCP runs over Unity AI Gateway, with UC governing the connection and keeping OAuth tokens out of agent code.</td>
+<td>Neo4j <strong>Labs</strong> (not officially supported)</td>
+<td>https://neo4j.com/labs/genai-ecosystem/genai-frameworks/databricks-agent-bricks/ ; https://neo4j.com/labs/genai-ecosystem/genai-frameworks/databricks-aura-mcp/ (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>Neo4j describes a UC connector for federated queries as "coming soon via Neo4j Labs". Aura Graph Analytics is serverless GDS. <strong>UNVERIFIED:</strong> I found no Databricks-specific GA announcement for Aura Graph Analytics; the GA I found was for Microsoft Fabric (Oct 2025).</td>
+<td>Unverified</td>
+<td>https://neo4j.com/partners/databricks/ ; https://neo4j.com/blog/news/neo4j-databricks-connector/ (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>P6</td>
+<td><strong>Stardog</strong> has the most explicit Databricks integration of the semantic and RDF vendors: a bundled Databricks SQL driver for virtual graphs, plus virtual-graph materialization executed as a Databricks Spark job. There is also a 2022 joint blog.</td>
+<td>Vendor-supported</td>
+<td>https://docs.stardog.com/virtual-graphs/ ; https://www.databricks.com/blog/2022/06/17/using-a-knowledge-graph-to-power-a-semantic-data-layer-for-databricks.html (2022-06-17)</td>
+</tr>
+<tr>
+<td>P7</td>
+<td><strong>TigerGraph:</strong> a Spark connector exists (Maven <code>com.tigergraph:tigergraph-spark-connector</code>). Its native "Databricks DeltaLake" connector is marked "coming soon". <strong>Amazon Neptune:</strong> no Databricks-specific integration was found, only generic JDBC (openCypher/Gremlin/SPARQL) and pandas.</td>
+<td>Vendor / unverified</td>
+<td>https://www.tigergraph.com/connectors ; https://docs.aws.amazon.com/neptune/latest/userguide/integrations.html (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>P8</td>
+<td><strong>Kùzu (embedded graph DB) was archived on 2025-10-10</strong> and is no longer maintained; forks exist (bighorn, RyuGraph). Don't adopt it.</td>
+<td>Archived</td>
+<td>https://github.com/kuzudb/kuzu ; https://www.theregister.com/2025/10/14/kuzudb_abandoned/ (2025-10-14)</td>
+</tr>
+<tr>
+<td>P9</td>
+<td><strong>OntoBricks</strong> (<code>databrickslabs/ontobricks</code>, v0.9.5) is a Databricks App. It imports UC metadata and uses an LLM to generate R2RML mappings from UC tables or metric views to an OWL/RDFS/SHACL ontology. Graph backends: <strong>Lakebase (default)</strong>, Delta triple tables, Neo4j, or none. It offers SPARQL (read-only) and an auto-generated GraphQL API, and exposes MCP tools. It's a Labs project: "not formally supported", no SLAs, Databricks License.</td>
+<td>Labs / unsupported</td>
+<td>https://github.com/databrickslabs/ontobricks (accessed 2026-12-13; roadmap Dec 2026)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="24-incremental-hydration-and-serving">2.4 Incremental hydration and serving</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td><strong>MV incremental refresh</strong> runs only on serverless pipelines. Supported operators include <code>UNION ALL</code>, joins (inner, left, right, full, semi, anti), <code>GROUP BY</code>, window functions with <code>PARTITION BY</code>, and expectations. <strong><code>current_timestamp()</code>/<code>now()</code> in a SELECT list forces a full recompute</strong>, as does <code>WITH RECURSIVE</code> (N3). SUM/AVG over DOUBLE can force a full refresh; cast to DECIMAL instead. Some operators need <strong>row tracking</strong> on the sources.</td>
+<td>GA</td>
+<td>https://docs.databricks.com/aws/en/optimizations/incremental-refresh (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><strong>Change data feed comes in two forms.</strong> <em>Automatic CDF</em> (DBR 19+, needs row tracking on a UC managed/external Delta table, or Iceberg v3) computes changes at read time. <em>Legacy CDF</em> (<code>delta.enableChangeDataFeed</code>) is still available, but "Databricks recommends that you migrate to automatic". The two can't be combined. The MV incremental-refresh doc says you <strong>don't</strong> need legacy CDF on sources. Auto-CDF queries <strong>fail on tables with row filters or column masks</strong> (<code>DELTA_READ_TIME_CDC_NOT_SUPPORTED_FOR_TABLES_WITH_ACCESS_POLICIES</code>).</td>
+<td>GA (DBR 19)</td>
+<td>https://docs.databricks.com/aws/en/tables/features/change-data-feed (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H3</td>
+<td><code>AUTO CDC</code> / <code>AUTO CDC FROM SNAPSHOT</code> in Lakeflow pipelines handle SCD1, SCD2 (<code>__START_AT</code>/<code>__END_AT</code>), and bitemporal targets from a CDF or snapshots.</td>
+<td>GA</td>
+<td>https://docs.databricks.com/aws/en/ldp/cdc (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H4</td>
+<td><strong>Lakeflow pipeline sinks</strong> (to push graph deltas to an external graph DB): Python custom sinks, <code>foreach_batch_sink</code> (<strong>Public Preview</strong>), and the ForEach row sink (new in Oct 2026). They are streaming-only, append/update flows only, and <strong>expectations don't apply; a full refresh doesn't clear sink data</strong>. Writes must be idempotent (upserts).</td>
+<td>Preview / new</td>
+<td>https://docs.databricks.com/aws/en/ldp/sinks ; https://docs.databricks.com/aws/en/ldp/for-each-sink ; https://docs.databricks.com/aws/en/data-engineering/fan-in-fan-out ; https://docs.databricks.com/aws/en/release-notes/dlt/2026 (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H5</td>
+<td><strong>Lakebase</strong> is GA on AWS (2026-02-02), Azure (FabCon 2026), and GCP (2026-11-02).</td>
+<td>GA</td>
+<td>https://www.databricks.com/blog/databricks-lakebase-generally-available (2026-02-02); https://www.databricks.com/blog/lakebase-postgres-now-generally-available-google-cloud (2026-11-02)</td>
+</tr>
+<tr>
+<td>H6</td>
+<td><strong>Lakebase extensions (PG16–19) do <em>not</em> include Apache AGE.</strong> Graph-relevant extensions that <em>are</em> available: <code>vector</code> (pgvector 0.8.7), <code>lakebase_vector</code> (ANN; requires Lakebase Search), <code>ltree</code>, <code>pgrouting</code>, <code>tablefunc</code>, <code>pg_graphql</code>, <code>hstore</code>, <code>pg_trgm</code>, and <code>fuzzystrmatch</code>. Cypher-in-Postgres therefore isn't an option. Graph serving would have to use recursive SQL, pgRouting, or ltree.</td>
+<td>Doc (verified list)</td>
+<td>https://docs.databricks.com/aws/en/oltp/projects/extensions (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H7</td>
+<td><strong>Synced tables</strong> (UC Delta, Iceberg, views, or MVs to read-only Lakebase tables) are reverse ETL with Snapshot, Triggered, or Continuous modes. Throughput is about 150 rows/s per CU incremental and about 2,000 rows/s per CU snapshot. The guidance is ≤1 TB per refreshed table.</td>
+<td>GA (per Databricks Answers; docs page has no label)</td>
+<td>https://docs.databricks.com/aws/en/oltp/projects/sync-tables ; https://answers.databricks.com/use-lakebase-synced-table-instead-querying-unity-catalog-2 (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>H8</td>
+<td>A <strong>native Lakebase sink for Structured Streaming</strong> (upsert by key) is GA on DBR 18 LTS+. On serverless use <code>Trigger.AvailableNow</code>. It is <strong>not supported inside Declarative Pipelines</strong>.</td>
+<td>GA</td>
+<td>https://www.databricks.com/blog/announcing-general-availability-native-lakebase-postgres-sink-spark-structured-streaming (2026-11-23)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="25-unity-catalog-as-a-metadata-graph-and-semantic-layer">2.5 Unity Catalog as a metadata graph and semantic layer</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td><code>system.access.table_lineage</code> and <code>system.access.column_lineage</code> record one row per read or write event where lineage can be inferred, with 395-day retention (AWS). <code>entity_metadata</code> replaces the deprecated <code>entity_type</code>/<code>entity_id</code>, and <code>genie_space_id</code> and <code>alert_id</code> were added in Mar 2026. External lineage is <strong>not</strong> in the system tables. <code>system.lineage</code> is deprecated.</td>
+<td>GA</td>
+<td>https://docs.databricks.com/aws/en/admin/system-tables/lineage (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>UC semantics components: metric views, domains/subdomains, Pages, <strong>Wikis (Beta)</strong>, and certification/deprecation.</td>
+<td>Mixed (see A3)</td>
+<td>https://docs.databricks.com/aws/en/uc-semantics/ (last updated 2026-11-09)</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>Metric views reached GA as part of "UC Business Semantics" (Apr 2026, per a Databricks X post and third parties). Later GAs: OpenSharing of metric views (2026-09-24), window measures (2026-10-06), Marketplace listings (2026-11-05), parameters (2026-11-13, DBR 18.2+).</td>
+<td>GA</td>
+<td>https://x.com/databricks/status/2046638879894020223 (2026-04-21); https://docs.databricks.com/aws/en/release-notes/product/2026/november ; https://docs.databricks.com/aws/en/release-notes/product/2026/october (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>U4</td>
+<td><strong>UNVERIFIED:</strong> the exact status and syntax of "UC relationships", which Genie Ontology docs (A5) and third parties (multi-fact metric-view relationships reported as Public Preview) refer to. PK/FK informational constraints are a long-standing UC feature. Check the current docs before designing around them.</td>
+<td>Unverified</td>
+<td>https://atlan.com/know/ai-agent/databricks/unity-catalog-business-glossary-domains-which-features-are-ga-preview/ (third-party, accessed 2026-12-13)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="26-entity-resolution">2.6 Entity resolution</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>Source (date)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>The Customer Entity Resolution accelerator uses <strong>Zingg</strong> (ML-based, active learning) for about 5M records.</td>
+<td>Accelerator (2022)</td>
+<td>https://databricks.com/blog/2022/08/04/new-solution-accelerator-customer-entity-resolution.html (2022-08-04)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td><strong>ARC</strong> (<code>auto-data-linkage</code>, built on Splink) has had no development "since early 2022". The maintainers recommend <strong>using Splink directly</strong>. It requires DBR 12.2 LTS ML.</td>
+<td>Inactive</td>
+<td>https://github.com/databricks-industry-solutions/auto-data-linkage (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td><code>ai_query</code> requires serverless (not supported on classic clusters). The AI-enrichment tutorial uses <code>ai_extract</code>/<code>ai_enrich</code> to resolve company names to legal entities and advises returning NULL on ambiguity and monitoring accuracy. No Databricks doc describes <code>ai_query</code> as the pairwise matcher; using an LLM for ambiguous pairs is my recommendation, not a documented pattern.</td>
+<td>GA (functions)</td>
+<td>https://docs.databricks.com/aws/en/large-language-models/ai-query ; https://docs.databricks.com/aws/en/large-language-models/ai-enrich-tutorial (accessed 2026-12-13)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Marketplace and partner ER options: Reltio (embedded ER in Databricks) and Entrada Golden Lake.</td>
+<td>Partner</td>
+<td>https://docs.reltio.com/en/products/reltio-entity-resolution/reltio-entity-resolution-in-databricks-at-a-glance ; https://www.databricks.com/company/partners/consulting-and-si/partner-solutions/golden-lake (accessed 2026-12-13)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-comparison-of-patterns">3. Comparison of patterns</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>A. Native Delta + SQL (our design)</th>
+<th>B. GraphFrames on Delta</th>
+<th>C. External graph DB (Neo4j etc.)</th>
+<th>D. Lakebase (Postgres) serving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td><code>kg.nodes</code> / <code>kg.edges</code> Delta in UC</td>
+<td>Same Delta tables, loaded as DataFrames</td>
+<td>Copy in Neo4j/TigerGraph (connector) <strong>or</strong> zero-copy Neo4j Virtual Graph over a SQL warehouse</td>
+<td>Synced (read-only) copy of node/edge tables</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>SQL joins, recursive CTEs (≤100 levels and ≤1M rows by default, no cycle detection), UC SQL table functions</td>
+<td>Motifs, BFS, PageRank, connected components, label propagation, shortest paths, Pregel</td>
+<td>Cypher, variable-length paths, GDS algorithms (copy mode only; Virtual Graph has no algorithms at GA)</td>
+<td>Recursive SQL, <code>ltree</code>, <code>pgrouting</code>, pgvector. <strong>No Apache AGE / Cypher</strong></td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>Serverless SQL warehouse and serverless pipelines</td>
+<td><strong>Classic only</strong> (DBR ML ships 0.8.4; not on serverless)</td>
+<td>Graph DB plus classic Dedicated cluster for the connector (no serverless), or SQL warehouse for Virtual Graph</td>
+<td>Lakebase compute (scale-to-zero)</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Full UC: grants, row filters, lineage, tags, auditing</td>
+<td>UC on inputs/outputs; job runs as a user</td>
+<td>Outside UC once copied (separate ACLs). Virtual Graph runs as one connection identity. MCP access can be gated by a UC connection</td>
+<td>UC governs the sync; Postgres roles at serving time</td>
+</tr>
+<tr>
+<td>Freshness / incremental</td>
+<td>MV incremental refresh (if the query is eligible) or streaming tables plus AUTO CDC</td>
+<td>Batch recompute</td>
+<td>CDF, then sink/foreachBatch, then idempotent MERGE; Virtual Graph is always live</td>
+<td>Continuous sync in seconds; about 150 rows/s per CU</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>Seconds (warehouse); fine for agent tools and analytics</td>
+<td>Minutes (batch)</td>
+<td>Milliseconds for deep traversals</td>
+<td>Milliseconds for point and neighbor lookups</td>
+</tr>
+<tr>
+<td>Agent integration</td>
+<td>UC functions as tools; Genie Agents; MCP (preview)</td>
+<td>Precompute features into Delta, then same as A</td>
+<td>text2cypher; Neo4j MCP (Labs) via Marketplace or UC connection</td>
+<td>Databricks Apps, Lakebase as app DB</td>
+</tr>
+<tr>
+<td>Databricks docs stance</td>
+<td>Default lakehouse pattern; rCTE explicitly marketed for graph traversal (N1)</td>
+<td>Documented integration, but stale version (N5, N6)</td>
+<td>Databricks' own GraphRAG blog and accelerator use Neo4j (A1, A2)</td>
+<td>Positioned for apps and reverse ETL, not graph</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>≤4–6 hop traversals, time-sliced exposure and look-through, governed Q&amp;A</td>
+<td>Graph algorithms over the whole graph (communities, centrality, connected-component ER clustering)</td>
+<td>Deep or variable-length paths, interactive exploration, GDS, GraphRAG with text2cypher</td>
+<td>Low-latency app reads of neighborhoods, vector plus metadata in one store</td>
+</tr>
+<tr>
+<td>Main risk</td>
+<td>Recursion limits and cost on dense graphs; no cycle detection</td>
+<td>Classic-only, version lag, ops overhead</td>
+<td>Second system of record, copy drift, governance gap, connector restrictions</td>
+<td>Read-only copy, throughput limits, no graph language</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When to go external.</strong> No Databricks page gives an explicit rule. My synthesis from A1, P1–P3, and N2: go external only when you need (a) variable-length or deep path queries at interactive latency, (b) GDS-style algorithms beyond what GraphFrames offers, or (c) a Cypher UI for analysts. In those cases, prefer <strong>Neo4j Virtual Graph</strong> first (zero-copy, UC-governed, but GCP-only GA and no algorithms). Use connector-based copy only when you need algorithms or very low latency.</p>
+<hr />
+<h2 id="4-gap-analysis-against-our-design">4. Gap analysis against our design</h2>
+<p>Our design: <code>model/ontology.yaml</code> (declarative classes and relations with SQL per class or relation, FIBO refs, three layers: business, semantic, metadata); <code>src/pipelines/kg/build_graph.py</code> (Lakeflow MVs <code>kg.ontology_classes</code>, <code>kg.ontology_relations</code>, <code>kg.nodes</code>, <code>kg.edges</code>, <code>kg.graph_quality</code>, with <code>delta.enableChangeDataFeed=true</code>); UC SQL table functions for traversal; and a Mosaic AI agent with Genie, graph functions, and Vector Search.</p>
+<h3 id="41-what-matches-the-typical-architecture">4.1 What matches the typical architecture</h3>
+<ul>
+<li><strong>Graph as Delta node/edge tables in UC, hydrated by Lakeflow from conformed silver and gold.</strong> This is the native pattern. It keeps lineage, grants, and Delta Sharing intact and runs on serverless (A, sections 2.1 and 2.4).</li>
+<li><strong>Declarative ontology to SQL to graph.</strong> This is the same idea as OntoBricks (P9, R2RML mappings from UC tables) and the Genie Ontology advice to treat an existing ontology as "a mapping exercise" onto UC (A5). Our YAML is simpler and testable, and that's fine.</li>
+<li><strong>Ontology queryable as tables</strong> (<code>kg.ontology_classes</code>/<code>relations</code>), <strong>provenance columns</strong> (<code>source</code>, <code>method</code>, <code>confidence</code>), and <strong>integrity checks</strong> (<code>graph_quality</code>). These are good practice and go beyond the Databricks accelerators, which have none.</li>
+<li><strong>Time-aware edges</strong> (<code>valid_from</code>/<code>valid_to</code>, <code>as_of_date</code>, <code>share</code>) make look-through exposure "as of quarter" a plain SQL join. That's a strength of pattern A over a copied graph DB.</li>
+<li><strong>Traversal through UC SQL functions used as agent tools.</strong> This is Databricks' documented way to give agents "predefined logic" (A8). Combined with a Genie Agent for metrics and AI Search for documents in a supervisor, it is the documented Agent Bricks pattern (A9).</li>
+<li><strong>Metadata layer from <code>system.access.table_lineage</code>.</strong> This is the right source (U1).</li>
+</ul>
+<h3 id="42-what-to-change">4.2 What to change</h3>
+<ol>
+<li><strong>Make <code>kg.nodes</code> and <code>kg.edges</code> actually incremental.</strong> <code>withColumn("hydrated_at", F.current_timestamp())</code> in the SELECT list <strong>forces a full recompute on every refresh</strong> (H1). <code>spark.createDataFrame(...)</code> from in-memory model rows is also not an incrementalizable Delta source. Fixes:
+   - Drop <code>hydrated_at</code> from the MV, or move it to a view on top. Use the pipeline update id or event log for freshness.
+   - Land semantic-layer rows in their own small MV or table (<code>kg.semantic_nodes</code> / <code>kg.semantic_edges</code>) and <code>UNION ALL</code> from tables.
+   - Replace <code>dropDuplicates</code> on the union with deterministic <code>QUALIFY ROW_NUMBER() ... PARTITION BY node_id</code> per source, or guarantee uniqueness upstream.
+   - Cast DOUBLE amounts to DECIMAL if any aggregation is added.
+   - Enable row tracking on silver and gold sources.
+   - Verify the result with the <code>planning_information</code> event in the pipeline event log.</li>
+<li><strong>Replace legacy CDF (<code>delta.enableChangeDataFeed</code>) with automatic CDF</strong> (row tracking, DBR 19+). Databricks recommends the migration, and the two can't be combined (H2). The MVs don't need legacy CDF for incremental refresh. Note that auto-CDF reads fail on tables with row filters or column masks, so keep <code>kg.*</code> free of direct row filters and secure it through views or ABAC on consumers.</li>
+<li><strong>Don't put recursive CTEs inside MVs</strong> (N3). Keep recursion in query-time UC functions or ad-hoc SQL. If a closure or reachability table is needed (for example ultimate-parent or look-through chains), materialize it as a <strong>bounded, non-recursive</strong> MV (k fixed joins) or a scheduled job that writes a Delta table.</li>
+<li><strong>Traversal functions.</strong> Always pass <code>MAX RECURSION LEVEL</code>, track <code>path</code> arrays for cycle detection (N2), and filter by <code>as_of_date</code> <em>inside</em> the anchor and recursive member. Test early whether a recursive CTE is accepted in a <code>RETURNS TABLE</code> SQL function body (N4, unverified). If it isn't, use bounded multi-hop SQL functions (1–3 hops cover our ontology: LP → Fund → Company/Loan → Borrower → Sponsor) or a Python UDTF.</li>
+<li><strong>Naming and product currency.</strong> Our docs say "Vector Search", "Genie space", and "Mosaic AI agent". Current names are <strong>AI Search</strong> (A7), <strong>Genie Agent</strong> (A7), and <strong>Agent Bricks / Supervisor Agent</strong> (A9). Don't target the retired Supervisor API.</li>
+<li><strong>Entity resolution (<code>SAME_ENTITY_AS</code>, sponsor-as-GP).</strong> Deterministic normalized-name matching is a fine baseline. For the AI-assisted path, use <strong>Splink directly</strong>, not ARC, which is inactive (E2), or Zingg (E1) for candidate scoring, then <code>ai_query</code> for adjudicating ambiguous pairs, which requires serverless (E3). Write results as edges with <code>method</code> and <code>confidence</code>, plus a curation table. Use <strong>LEI</strong> as the preferred external key, as the ontology already states.</li>
+</ol>
+<h3 id="43-what-to-add">4.3 What to add</h3>
+<ol>
+<li><strong>Publish the ontology into UC semantics so Genie Ontology learns it</strong> (A3–A5). This is the biggest new item. Genie Ontology is GA and is where Databricks agents now get business context.
+   - Put class and relation descriptions into UC table and column <strong>comments</strong>.
+   - Declare <strong>PK/FK informational constraints</strong> on silver dims and facts; they mirror our relations.
+   - Express KPIs as <strong>metric views</strong>.
+   - Create <strong>Pages</strong> for key glossary terms (Investor, Fund, TVPI, look-through exposure).
+   - Assign a private-markets <strong>Domain</strong> and <strong>certify</strong> <code>kg.*</code> and gold.
+   - Add a curated <strong>Genie Agent</strong> whose instructions reference the graph functions.</li>
+</ol>
+<p>Don't try to load <code>kg.nodes</code> into Genie Ontology: it doesn't model instances.
+2. <strong>Agent wiring.</strong> Build a Supervisor Agent (GA) with these subagents:
+   - a Genie Agent (metrics)
+   - UC functions (<code>kg_neighbors</code>, <code>kg_paths</code>, <code>kg_lookthrough_exposure</code>, <code>kg_entity_lookup</code>)
+   - an AI Search index over <code>Document</code> text, with hybrid search on and node ids as metadata filters, so retrieval is "graph-filtered vector search"</p>
+<p>Expose the same functions through managed MCP (preview) for external clients.
+3. <strong>Algorithm layer, only if needed.</strong> For communities, centrality, or connected components (for example ER clustering over <code>SAME_ENTITY_AS</code>), run a small <strong>classic DBR ML job</strong> with GraphFrames that reads <code>kg.edges</code> and writes results back to <code>kg.node_metrics</code>. Pin GraphFrames, which is 0.8.4 on DBR 18 ML (N6), and accept that it won't run on serverless (N7).
+4. <strong>External graph escape hatch (documented, not built).</strong> If deep or variable-length traversal at interactive latency becomes a requirement, add <strong>Neo4j Virtual Graph</strong> on <code>kg.nodes</code>/<code>kg.edges</code> first. Our <code>node_id</code> is already a single-column key, which meets its constraint (P2). Fall back to a connector copy using streaming CDF, a <code>foreach_batch_sink</code>, and idempotent Neo4j MERGE (H4, P1), accepting classic Dedicated compute and a governance gap.
+5. <strong>Lakebase serving (optional).</strong> If the LP portal needs millisecond neighborhood lookups, sync <code>kg.nodes</code>/<code>kg.edges</code> into Lakebase with <strong>synced tables</strong> (H7) and query with recursive SQL or <code>ltree</code>, plus pgvector for embeddings. Don't plan on Apache AGE: it's unavailable (H6).
+6. <strong>Missing artifacts referenced by the design.</strong> <code>notebooks/16_knowledge_graph.py</code> (UC traversal functions and the metadata graph from lineage) and <code>docs/knowledge_graph.md</code> (curation queue) are referenced in <code>ontology.yaml</code> and <code>build_graph.py</code> but <strong>don't exist in the repo</strong> as of this writing.
+7. <strong>Graph quality as expectations.</strong> Promote <code>graph_quality</code> checks (dangling endpoints, domain/range violations) to pipeline expectations or a Lakehouse Monitoring metric. Expectations are compatible with MV incremental refresh (H1).</p>
+<hr />
+<h2 id="5-not-verified-open-items">5. Not verified / open items</h2>
+<ul>
+<li>Whether a recursive CTE is allowed inside a UC SQL <code>RETURNS TABLE</code> function body (N4).</li>
+<li>Formal GraphX deprecation status in Apache Spark 4.x docs (N9).</li>
+<li>Whether any GraphFrames Spark Connect build runs on Databricks serverless (N8): very likely not.</li>
+<li>Exact GA date and URL date for the Agent Bricks platform blog (A9) and the Neo4j Virtual Graph GA post (P3).</li>
+<li>Aura Graph Analytics availability specifically for Databricks (P5).</li>
+<li>Status and syntax of "UC relationships" / multi-fact metric-view relationships (U4).</li>
+<li>Exact GA date of recursive CTEs (DBSQL 2025.25, ~Aug 2025, per search index only).</li>
+<li>Synced-tables GA label: asserted by Databricks Answers, not shown on the docs page (H7).</li>
+</ul>

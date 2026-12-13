@@ -1,0 +1,9 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-004-T002,INV-F001-004,F001,2018-02-05,DIVIDEND,34882025.53,USD,Dividend recapitalisation (re-levered to 4.5x EBITDA)
+INV-F001-008-T003,INV-F001-008,F001,2018-02-09,FOLLOW_ON_INVESTMENT,10768487.05,USD,Add-on acquisition of Willowpoint Physician Partners at 7.8x EBITDA
+INV-F010-008-T002,INV-F010-008,F010,2018-03-30,FULL_REALIZATION,37643159.77,USD,Sale to strategic acquirer Varga Technologies
+INV-F013-005-T001,INV-F013-005,F013,2018-02-22,INITIAL_INVESTMENT,13875078.27,USD,Initial investment (Series A/B preferred)
+INV-F013-010-T001,INV-F013-010,F013,2018-03-26,INITIAL_INVESTMENT,2928066.73,USD,Initial investment (Series A/B preferred)
+INV-F013-016-T002,INV-F013-016,F013,2018-02-19,FOLLOW_ON_INVESTMENT,6157725.06,USD,"Series C (pre-money 166m, pro-rata plus)"
+INV-F015-004-T001,INV-F015-004,F015,2018-03-23,INITIAL_INVESTMENT,9557848.67,EUR,Initial investment (platform acquisition)
+INV-F015-006-T003,INV-F015-006,F015,2018-03-09,DIVIDEND,28767501.09,EUR,Dividend recapitalisation (re-levered to 5.1x EBITDA)

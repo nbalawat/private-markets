@@ -1,0 +1,360 @@
+<h1 id="module-09-the-data-ecosystem-and-operating-model">Module 09 — The Data Ecosystem and Operating Model</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Level: intermediate (essential for data engineers) · Reading time: ~45 min
+Prerequisites: Modules 02–07. Next: <a href="#doc-10-glossary-quick-reference">Module 10 — Glossary</a></p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Map the private markets data ecosystem: fund administrators, portfolio monitoring, loan servicing/agents, market data, documents.</li>
+<li>Recognise the recurring data-quality issues — restatements, units, sign conventions, late data, identifiers, currency — and how each is handled in our pipeline.</li>
+<li>Explain why a canonical data model is the contract boundary of a multi-client product.</li>
+<li>Know the relevant standards (ILPA templates, FIBO, LEI, ISO 4217) and where they fit.</li>
+<li>Trace a number from a raw file through bronze → canonical → silver → gold → semantic/consumption → knowledge graph and agents.</li>
+</ol>
+<hr />
+<h2 id="1-where-the-data-comes-from">1. Where the data comes from</h2>
+<div class="scroll"><pre class="mermaid">flowchart LR
+  subgraph Sources
+    FA[Fund administrator&lt;br/&gt;general ledger, investor register]
+    PM[Portfolio monitoring&lt;br/&gt;company KPIs, valuations, board packs]
+    LS[Loan servicing / agent banks&lt;br/&gt;positions, payments, rate resets]
+    CC[Borrower compliance certificates&lt;br/&gt;PDF/Excel]
+    MD[Market data vendors&lt;br/&gt;indices, SOFR/EURIBOR, FX, peers]
+    DOC[Documents&lt;br/&gt;LPAs, side letters, credit agreements, notices]
+  end
+  Sources --&gt; L[Landing volume&lt;br/&gt;data/raw/system/feed]
+  L --&gt; B[(Bronze&lt;br/&gt;strings + lineage)]
+  B --&gt; C[(Canonical PM-CDM&lt;br/&gt;contract)]
+  C --&gt; S[(Conformed silver&lt;br/&gt;dims &amp; facts, quarantine)]
+  S --&gt; G[(Gold&lt;br/&gt;metrics as-of every quarter)]
+  G --&gt; CV[Consumption views&lt;br/&gt;row filters, masks]
+  CV --&gt; SEM[Semantic metric views]
+  CV --&gt; APPS[Dashboards · Genie · App · Delta Sharing]
+  C -.graph annotations.-&gt; KG[Knowledge graph&lt;br/&gt;Fund, Investor, Company, Borrower, Sector...]
+  KG --&gt; AG[Agents / AI]
+  SEM --&gt; AG
+</pre></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Typical delivery</th>
+<th>Frequency / lag</th>
+<th>Our feeds (<code>data/raw/&lt;system&gt;/&lt;feed&gt;</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fund administrator (third-party or in-house)</td>
+<td>CSV/Excel extracts, APIs, PDF statements</td>
+<td>Cash flows: event-driven; NAV: quarterly, 45–90 days</td>
+<td><code>fund_admin/funds</code>, <code>investors</code>, <code>commitments</code>, <code>fund_cash_flows</code>, <code>investor_cash_flows</code>, <code>fund_nav_reports</code>, <code>capital_account_statements</code> (nested JSON), <code>carried_interest</code></td>
+</tr>
+<tr>
+<td>Portfolio monitoring</td>
+<td>Templates filled by portfolio companies; valuation files</td>
+<td>Quarterly; restatements common</td>
+<td><code>portfolio_monitoring/companies</code>, <code>investments</code>, <code>investment_transactions</code>, <code>valuations</code>, <code>company_financials</code>, <code>board_commentary</code></td>
+</tr>
+<tr>
+<td>Loan servicing / administrative agent</td>
+<td>Position and transaction files, agent notices</td>
+<td>Daily–monthly; quarter-end marks</td>
+<td><code>loan_servicing/borrowers</code>, <code>loan_facilities</code>, <code>loan_positions</code>, <code>loan_transactions</code>, <code>borrower_financials</code>, <code>covenant_tests</code></td>
+</tr>
+<tr>
+<td>Market data</td>
+<td>Vendor files / APIs</td>
+<td>Daily/monthly</td>
+<td><code>market_data/index_levels</code>, <code>index_metadata</code>, <code>reference_rates</code>, <code>fx_rates</code>, <code>peer_benchmarks</code></td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>Taxonomies</td>
+<td>Rarely</td>
+<td><code>reference/sectors</code>, <code>countries</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In total the bundled dataset has <strong>27 feeds from 5 systems</strong> (see <code>docs/metrics_catalog.md</code> §0.1).</p>
+<blockquote>
+<p><strong>Stakeholder lens (Operations):</strong> the fund administrator's books are the <strong>system of record</strong> for LP-facing numbers. If our gold NAV differs from the administrator's, we are wrong until proven otherwise — build reconciliations, not overrides.</p>
+</blockquote>
+<h2 id="2-common-data-quality-issues-and-how-we-handle-them">2. Common data-quality issues (and how we handle them)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Example</th>
+<th>Detection / handling in our pipeline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Restatements &amp; versions</strong></td>
+<td>NAV estimate → final → restated; valuation v1 → v2</td>
+<td><code>fund_nav_report.report_status</code> with precedence RESTATED &gt; FINAL &gt; ESTIMATE via AUTO CDC (<code>status_rank</code>, <code>reported_at</code>) into <code>silver.fact_fund_nav</code>; full history in <code>silver.fund_nav_report_history</code>; <code>valuation.version</code> (highest wins) with <code>was_restated</code>; analytics in <code>gold.nav_restatement_analysis</code> (Q26)</td>
+</tr>
+<tr>
+<td><strong>Units</strong></td>
+<td>Revenue in $ thousands one quarter, $ millions the next</td>
+<td><code>silver.fact_company_financials</code> auto-corrects values ≥ 100× a neighbouring quarter (÷ 1,000) and flags <code>dq_units_error_corrected</code></td>
+</tr>
+<tr>
+<td><strong>Sign conventions</strong></td>
+<td>Loan balance reported negative; distributions signed vs unsigned</td>
+<td>Canonical rule <code>amount &gt; 0</code> with <code>direction</code>; <code>silver.fact_loan_position</code> takes <code>abs(principal_reported)</code> and flags <code>dq_sign_corrected</code></td>
+</tr>
+<tr>
+<td><strong>Duplicates</strong></td>
+<td>Same cash flow delivered twice, or re-sent with a correction</td>
+<td>De-duplication on <code>transaction_id</code>, latest <code>_ingested_at</code> wins</td>
+</tr>
+<tr>
+<td><strong>Null / missing</strong></td>
+<td>Null amounts, missing index days</td>
+<td>Expectations <code>amount_present</code> (drop → <code>silver.fact_fund_cash_flow_quarantine</code>); index gap-fill (<code>is_filled</code>)</td>
+</tr>
+<tr>
+<td><strong>Date formats</strong></td>
+<td><code>MM/dd/yyyy</code> vs ISO</td>
+<td><code>pm_analytics.lakeflow_config.parse_date</code> accepts both and never fails a load</td>
+</tr>
+<tr>
+<td><strong>Identifiers</strong></td>
+<td>Orphan <code>fund_id</code>, different IDs for the same borrower across systems</td>
+<td><code>known_fund</code> expectation; entity resolution needed for cross-source borrowers (LEI where available)</td>
+</tr>
+<tr>
+<td><strong>Late data</strong></td>
+<td>Q3 NAV arrives after Q3 dashboards are published</td>
+<td>As-of time series recomputed each quarter; publish with <code>report_status</code>; never silently overwrite published figures</td>
+</tr>
+<tr>
+<td><strong>Allocation breaks</strong></td>
+<td>Σ LP notices ≠ fund-level call</td>
+<td><code>silver.dq_investor_allocation_reconciliation</code> (<code>is_break</code> if difference &gt; 1.00)</td>
+</tr>
+<tr>
+<td><strong>Roll-forward breaks</strong></td>
+<td>Capital account doesn't roll</td>
+<td><code>balance_rolls_forward</code> expectation on <code>silver.fact_capital_account</code>; NAV bridge <code>other</code> residual</td>
+</tr>
+<tr>
+<td><strong>Currency</strong></td>
+<td>Mixed local currencies</td>
+<td><code>currency_basis</code> LOCAL vs USD; flows at monthly average, balances at month-end spot</td>
+</tr>
+</tbody>
+</table></div>
+<p>The injected defects are documented in <code>data/raw/_manifest/data_quality_defects.json</code>; results roll up into <code>gold.dq_expectation_results</code> and <code>gold.dq_scorecard</code> (<code>notebooks/50_data_quality_monitoring.py</code>).</p>
+<blockquote>
+<p><strong>Pitfall — "fixing" in gold:</strong> corrections belong in silver (with a flag and the original preserved in <code>_source_record</code> / quarantine), never in a gold query. Otherwise two dashboards disagree and nobody can explain why.</p>
+</blockquote>
+<h2 id="3-why-a-canonical-data-model">3. Why a canonical data model</h2>
+<p>Every client (GP or LP) delivers data differently: column names, codes ("CC" vs "CAPITAL_CALL"), date formats, sign conventions, nested JSON. Without a contract, each metric would need client-specific logic.</p>
+<p>Our <strong>Private Markets Canonical Data Model (PM-CDM)</strong> is the <strong>contract boundary</strong>:</p>
+<ul>
+<li>Below it (landing, bronze) everything is client-specific.</li>
+<li>From it upward (conformed silver, gold, semantic, consumption, knowledge graph, apps) everything is the standard product, identical for every client (<code>src/pipelines/canonical/map_to_canonical.py</code>).</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Where</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entities, columns, types, keys, grain</td>
+<td><code>model/canonical/*.yaml</code> (5 domains: fund administration, portfolio monitoring, loan servicing, market &amp; reference, fund finance)</td>
+<td>One definition of each business object</td>
+</tr>
+<tr>
+<td>Controlled vocabularies</td>
+<td><code>model/vocabularies.yaml</code> (<code>closed: true</code> → non-conforming rows fail the contract; <code>closed: false</code> → allowed but flagged)</td>
+<td>Shared codes (e.g. <code>loan_status</code>, <code>covenant_type</code>)</td>
+</tr>
+<tr>
+<td>Client mappings</td>
+<td><code>clients/&lt;client&gt;/mappings/*.yaml</code> (<code>value_map</code> for codes)</td>
+<td>Declarative adapter bronze → canonical</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td><code>pm_canonical.contracts.expectations_for</code></td>
+<td>Data-quality expectations generated from the model (PKs, required, vocabularies, rules)</td>
+</tr>
+<tr>
+<td>Lineage</td>
+<td><code>_source_feed</code>, <code>_source_file</code>, <code>_ingested_at</code>, <code>_source_record</code>, <code>_mapping_version</code> on every canonical row</td>
+<td>Audit from metric back to raw row</td>
+</tr>
+<tr>
+<td>Optional entities</td>
+<td>e.g. <code>facility_amendment</code>, <code>fund_financing_facility</code> (<code>status: optional</code>)</td>
+<td>Published as typed empty tables if a client doesn't deliver them, so downstream code never special-cases</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> the canonical schema is <code>&lt;catalog&gt;.canonical.&lt;entity&gt;</code> (<code>lakeflow_config</code> <code>c()</code>), silver <code>&lt;catalog&gt;.silver.*</code> (<code>s()</code>), gold <code>&lt;catalog&gt;.gold.*</code> (<code>g()</code>).</p>
+<p><strong>Stakeholder lens (Product/BA):</strong> a client request like "we call it 'drawdown type 7'" is a <strong>mapping</strong> change; "we need infrastructure funds" is a <strong>model</strong> change (closed <code>strategy</code> vocabulary) with versioning and downstream impact.</p>
+</blockquote>
+<h2 id="4-standards-worth-knowing">4. Standards worth knowing</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>What it is</th>
+<th>How we use / could use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ILPA Reporting Template v2.0, Performance Template, Capital Call &amp; Distribution Template v2.0</strong></td>
+<td>Industry templates for fees/expenses/carry, performance (gross/net, with/without facilities; Granular vs Gross Up methods), and notices; adoption from Q1 2026 [3, 4]</td>
+<td>Target output formats; drive which fields we require (e.g. call purpose split)</td>
+</tr>
+<tr>
+<td><strong>ILPA Principles 3.0</strong></td>
+<td>Governance and transparency expectations [1]</td>
+<td>Context for LP data requests</td>
+</tr>
+<tr>
+<td><strong>GIPS 2020</strong></td>
+<td>Performance presentation standards incl. money-weighted returns for private funds, sub-line disclosure [7]</td>
+<td>Calculation conventions</td>
+</tr>
+<tr>
+<td><strong>FIBO</strong> (Financial Industry Business Ontology, EDM Council)</td>
+<td>Open (MIT-licensed) OWL ontology, also an OMG standard, with domains for foundations, loans, securities, etc. [13]</td>
+<td>Align knowledge-graph node/edge semantics (e.g. loan contracts, legal entities) to reuse a shared vocabulary</td>
+</tr>
+<tr>
+<td><strong>LEI</strong> (ISO 17442, GLEIF)</td>
+<td>20-character global legal entity identifier [14]</td>
+<td>Entity resolution of borrowers, sponsors, funds, LPs across sources (add an <code>lei</code> attribute)</td>
+</tr>
+<tr>
+<td><strong>ISO 4217</strong></td>
+<td>Currency codes</td>
+<td><code>currency</code> vocabulary</td>
+</tr>
+<tr>
+<td><strong>SOFR / €STR / EURIBOR administrators</strong></td>
+<td>Official base-rate sources [16, 17]</td>
+<td><code>reference_rate</code> data lineage</td>
+</tr>
+<tr>
+<td><strong>Delta Sharing</strong></td>
+<td>Open data-sharing protocol [15]</td>
+<td>LP data delivery (Module 08)</td>
+</tr>
+<tr>
+<td><strong>IPEV Guidelines / ASC 820 / IFRS 13</strong></td>
+<td>Valuation and fair value [8, 10, 11]</td>
+<td><code>valuation_method</code> vocabulary, NAV semantics</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-from-raw-row-to-answer-a-trace">5. From raw row to answer — a trace</h2>
+<p><strong>Question:</strong> "What is Fund X's net IRR as of 30 June 2026, and did it beat its benchmark?"</p>
+<ol>
+<li><strong>Raw:</strong> <code>data/raw/fund_admin/fund_cash_flows/*_2026Q2.csv</code> rows (<code>transaction_id, fund_id, transaction_date, direction, transaction_type, amount, currency</code>); NAV in <code>fund_nav_reports</code>.</li>
+<li><strong>Bronze:</strong> <code>bronze.&lt;feed&gt;</code> via Auto Loader — all strings, <code>_rescued_data</code>, lineage columns.</li>
+<li><strong>Canonical:</strong> <code>canonical.fund_transaction</code>, <code>canonical.fund_nav_report</code> — mapped names/codes, contract expectations recorded as warnings.</li>
+<li><strong>Silver:</strong> <code>silver.fact_fund_cash_flow</code> (deduplicated, typed, signed <code>contribution</code>/<code>distribution</code>, USD, quarantine twin) and <code>silver.fact_fund_nav</code> (latest version).</li>
+<li><strong>Gold:</strong> <code>gold.fund_performance_quarterly</code> — <code>performance_summary</code> computes <code>irr</code>, <code>tvpi</code>, <code>ks_pme</code>, <code>direct_alpha</code> for every <code>as_of_date</code>, <code>currency_basis</code>, <code>benchmark_code</code>.</li>
+<li><strong>Consumption / semantic:</strong> <code>consumption.fund_performance</code> (certified view), <code>semantic.fund_performance_metrics</code> (metric view with <code>MEASURE()</code>).</li>
+<li><strong>Experience:</strong> dashboard, Genie space (<code>src/genie/instructions.md</code>), the app, Delta Sharing, or an AI agent using the knowledge graph to find related entities (the fund's borrowers, sectors, LPs).</li>
+</ol>
+<pre><code class="language-sql">-- step 6, as in Q01
+SELECT fund_name, as_of_date, irr, tvpi, ks_pme, direct_alpha
+FROM ${catalog}.consumption.fund_performance
+WHERE currency_basis = 'LOCAL' AND benchmark_code = primary_benchmark
+  AND as_of_date = DATE'2026-06-30';
+</code></pre>
+<h2 id="6-operating-model-who-owns-what">6. Operating model: who owns what</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Owns</th>
+<th>Typical cadence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data engineering</td>
+<td>Ingestion, canonical mappings, pipeline SLAs, expectations</td>
+<td>Continuous; quarter-end surge</td>
+</tr>
+<tr>
+<td>Data stewards (per domain)</td>
+<td>Quarantine triage, reference data, vocabularies</td>
+<td>Weekly + quarter close</td>
+</tr>
+<tr>
+<td>Fund accounting / administrator liaison</td>
+<td>NAV, capital accounts, reconciliations</td>
+<td>Quarterly close (T+45–90)</td>
+</tr>
+<tr>
+<td>Credit operations / portfolio monitoring</td>
+<td>Borrower financials, covenant tests, ratings inputs</td>
+<td>Quarterly per compliance certificate</td>
+</tr>
+<tr>
+<td>Valuation team</td>
+<td>Marks, methods, versions</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Analytics / product</td>
+<td>Metric definitions (<code>docs/metrics_catalog.md</code>), semantic layer, dashboards</td>
+<td>Per release</td>
+</tr>
+<tr>
+<td>IR</td>
+<td>LP outputs, ILPA templates, sharing recipients</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Risk &amp; compliance</td>
+<td>Access policies, PII, regulatory reporting (e.g. Form PF — compliance date for the 2024 amendments extended to 1 July 2027 as of September 2026 [21])</td>
+<td>Ongoing</td>
+</tr>
+</tbody>
+</table></div>
+<p>A typical <strong>quarter-close calendar</strong>: T+5 estimates and cash flows; T+30–45 portfolio company financials and loan marks; T+45–60 final NAVs and capital accounts; T+60–90 audited year-end. Our as-of time series and <code>report_status</code> handling are designed around this staggered arrival.</p>
+<blockquote>
+<p><strong>Pitfall — "as-of" vs "as-at" vs "reported-at":</strong> distinguish the economic date (<code>as_of_date</code>, <code>period_end_date</code>), the date the source produced it (<code>reported_at</code>, <code>reported_date</code>), and the date we loaded it (<code>_ingested_at</code>). Point-in-time questions ("what did we know on 15 August?") need all three.</p>
+</blockquote>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>Data arrives from administrators, monitoring, servicers, market vendors and documents — late, versioned and inconsistent.</li>
+<li>Most quality issues are predictable (restatements, units, signs, duplicates, identifiers, FX) and are handled in silver with flags and quarantine, never in gold.</li>
+<li>The canonical model is the product's contract boundary: client-specific below, standard above.</li>
+<li>Standards (ILPA templates, GIPS, FIBO, LEI, ISO 4217, Delta Sharing) give shared semantics and output formats.</li>
+<li>Every gold number can be traced back to a raw row through lineage columns.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>A client sends NAVs where some quarters have only an ESTIMATE. What will <code>silver.fact_fund_nav</code> contain, and how would you report the status?</li>
+<li>Where should a units error in company revenue be fixed, and how do we preserve auditability?</li>
+<li>Why are unknown <code>sub_strategy</code> values allowed but unknown <code>strategy</code> values rejected?</li>
+<li>Two systems spell the same borrower differently. What would you add to the model?</li>
+<li>Name three timestamps you need for point-in-time reporting.</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. The ESTIMATE row (until a FINAL/RESTATED arrives); show `report_status` in outputs and use `gold.nav_restatement_analysis` once finals arrive.
+2. In silver (`fact_company_financials`), with `dq_units_error_corrected` and the original raw row retained via lineage.
+3. `sub_strategy` is `closed: false` (extensible, flagged for review); `strategy` is `closed: true` because many downstream metrics depend on it.
+4. A stable cross-system identifier (e.g. LEI) or an entity-resolution mapping table, mapped in the canonical layer.
+5. Economic date (`as_of_date`/`period_end_date`), source report date (`reported_at`), load time (`_ingested_at`).
+</details>

@@ -1,0 +1,2 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-005-T002,INV-F001-005,F001,2014-04-18,FOLLOW_ON_INVESTMENT,3427984.29,USD,Add-on acquisition of Harborfield Environmental at 7.1x EBITDA

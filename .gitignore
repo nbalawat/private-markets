@@ -17,3 +17,12 @@ target/
 *.swp
 .idea/
 .vscode/
+.local_warehouse/
+metastore_db/
+derby.log
+spark-warehouse/
+# Frontend (React app)
+node_modules/
+frontend/dist/
+test-results/
+playwright-report/

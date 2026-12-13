@@ -1,0 +1,228 @@
+<h1 id="private-markets-academy">Private Markets Academy</h1>
+<blockquote>
+<p>A curriculum on private markets with a focus on private credit, written for the data, engineering and analytics team building our private markets performance and reporting platform on Databricks. Research current to <strong>13 December 2026</strong>. Every module links concepts to the entities, tables and columns that hold them in this repository.</p>
+</blockquote>
+<h2 id="who-this-is-for-and-what-you-will-be-able-to-do">Who this is for and what you will be able to do</h2>
+<p>You are technical but new to the asset class. After the core path you should be able to:</p>
+<ul>
+<li><strong>Model the data correctly</strong>: commitments vs paid-in, LP-perspective signs, NAV versions, loan positions vs transactions, point-in-time terms.</li>
+<li><strong>Validate metrics</strong>: re-compute IRR, TVPI, PME, waterfalls, yields, EL by hand and know which engine function produces each number.</li>
+<li><strong>Talk credibly with stakeholders</strong>: investment teams (deals, value creation, loan terms), finance/fund accounting (NAV, capital accounts, fees, carry), investor relations (ILPA templates, LP reporting, Delta Sharing), and risk (ratings, covenants, defaults, concentration, stress).</li>
+</ul>
+<h2 id="modules">Modules</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Module</th>
+<th>Core question</th>
+<th>Est. time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="#doc-01-private-markets-landscape">Private markets landscape</a></td>
+<td>What are the asset classes, how big are they, who does what, how are funds structured?</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="#doc-02-fund-mechanics">Fund mechanics</a></td>
+<td>How does money move between LPs, funds and GPs? Fees, carry, waterfalls, NAV, capital accounts, ILPA templates</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="#doc-03-performance-measurement">Performance measurement</a></td>
+<td>IRR, multiples, gross vs net, J-curve, PME family, quartiles, TWR vs MWR, value creation</td>
+<td>60 min</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="#doc-04-private-credit-fundamentals">Private credit fundamentals</a></td>
+<td>What private credit is, strategies, why it grew, size, vehicles, borrowers</td>
+<td>50 min</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="#doc-05-loan-economics-and-terms">Loan economics and terms</a></td>
+<td>Coupons, floors, OID, PIK, call protection, covenants, amendments; YTM, YTW, duration, WAL</td>
+<td>55 min</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="#doc-06-credit-risk-and-monitoring">Credit risk and monitoring</a></td>
+<td>Ratings, non-accrual, PD/LGD/EAD, vintage curves, migration, concentration, stress, the current cycle</td>
+<td>60 min</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="#doc-07-valuation-and-accounting">Valuation and accounting</a></td>
+<td>Fair value, Level 3, IPEV, valuation methods incl. loan yield analysis, governance, NAV versions</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="#doc-08-lp-perspective">The LP perspective</a></td>
+<td>Portfolio construction, pacing (Takahashi-Alexander), liquidity, look-through, secondaries, Delta Sharing</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="#doc-09-data-and-operating-model">Data and operating model</a></td>
+<td>Data sources, data-quality issues, canonical model, standards, bronze → gold → semantic → graph</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#doc-10-glossary-quick-reference">Glossary and quick reference</a></td>
+<td>170+ terms, each mapped to platform columns where applicable; formula card</td>
+<td>reference</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#doc-11-exercises">Exercises</a></td>
+<td>Hand calculations and SQL on our gold/consumption tables, with answer keys</td>
+<td>3–4 h</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#doc-12-calculation-handbook">Calculation handbook</a></td>
+<td>Every metric family in the registry: question, formula, code-generated worked example, conventions and decisions, gold columns, client explanation</td>
+<td>reference (~2.5 h)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="#doc-13-client-conversations">Client conversations</a></td>
+<td>The 25 questions GPs, LPs and credit PMs ask about performance numbers, with precise answers and the platform proof; buzzwords and red flags</td>
+<td>60 min</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="#doc-14-how-we-verify">How we verify</a></td>
+<td>Metric registry, three verification layers, population tests, explain-this-number, bugs found as teaching cases, definitions under review</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>—</td>
+<td><a href="#doc-references">References</a></td>
+<td>Bibliography with URLs and access dates</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each module opens with <strong>learning objectives</strong> and ends with <strong>key takeaways</strong> and <strong>self-check questions</strong> (answers in a collapsible block). Throughout, three callouts recur:</p>
+<ul>
+<li><strong>In our platform:</strong> where the concept lives — canonical entity (<code>model/canonical/*.yaml</code>), vocabulary (<code>model/vocabularies.yaml</code>), silver/gold table and column, and the <code>pm_analytics</code> function.</li>
+<li><strong>Pitfall:</strong> common mistakes in data or interpretation.</li>
+<li><strong>Stakeholder lens:</strong> how investment, finance, IR or risk colleagues think about the topic.</li>
+</ul>
+<h2 id="learning-paths">Learning paths</h2>
+<div class="scroll"><pre class="mermaid">flowchart LR
+    subgraph Core[Core - everyone]
+      M01[01 Landscape] --&gt; M02[02 Fund mechanics] --&gt; M03[03 Performance]
+      M03 --&gt; M04[04 Private credit] --&gt; M05[05 Loan terms]
+    end
+    M05 --&gt; DE{Path}
+    DE --&gt;|Data engineer| D1[09 Data &amp; operating model] --&gt; D2[07 Valuation: NAV versions] --&gt; D3[06 Credit risk: sections 2-5] --&gt; D4[11 Exercises B, C2, B5, D7]
+    DE --&gt;|Analyst| A1[06 Credit risk] --&gt; A2[07 Valuation] --&gt; A3[08 LP perspective] --&gt; A4[11 Exercises all]
+    DE --&gt;|Product / BA| P1[08 LP perspective] --&gt; P2[09 Data &amp; operating model] --&gt; P3[06 Credit risk: sections 1, 10] --&gt; P4[11 Exercises A, E]
+</pre></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Sequence</th>
+<th>Focus</th>
+<th>Suggested time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data engineer</strong></td>
+<td>01 → 02 → 03 → 04 → 05 → <strong>09</strong> → 07 → 06 → 11</td>
+<td>Grain, keys, versions (estimate/final/restated, SCD2 terms), signs, units, FX, lineage, controls; reproducing metrics from silver</td>
+<td>~2 days</td>
+</tr>
+<tr>
+<td><strong>Analyst</strong></td>
+<td>01 → 02 → 03 → 04 → 05 → <strong>06</strong> → <strong>07</strong> → 08 → 11 → 09</td>
+<td>Metric definitions and interpretation, PME and benchmarking, credit risk analytics, stakeholder narratives</td>
+<td>~2.5 days</td>
+</tr>
+<tr>
+<td><strong>Product / BA</strong></td>
+<td>01 → 02 → 04 → <strong>08</strong> → 09 → 03 (sections 1–7) → 06 (sections 1, 10) → 11 (A, E)</td>
+<td>Users and use cases, ILPA templates and LP reporting, scoping (closed-end vs evergreen, optional entities), stakeholder language</td>
+<td>~1.5 days</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everyone should keep <a href="#doc-10-glossary-quick-reference">Module 10</a> open while working. Anyone who presents numbers to clients should also work through Modules <strong>12 → 13 → 14</strong> (calculation handbook, client conversations, how we verify) after the core path.</p>
+<h2 id="how-to-use-the-academy-with-the-platform">How to use the academy with the platform</h2>
+<ol>
+<li><strong>Read the module, then open the code.</strong> Each "In our platform" callout names the file: e.g. waterfalls → <code>src/pm_analytics/waterfall.py</code>; IRR → <code>cashflows.py</code>; PME → <code>pme.py</code>; yields and EL → <code>credit.py</code>; pacing → <code>forecasting.py</code>; value creation → <code>value_creation.py</code>. The metric-by-metric lineage is in <a href="#doc-metrics-catalog"><code>docs/metrics_catalog.md</code></a>.</li>
+<li><strong>Re-run the worked examples.</strong> The result tables in Modules 12 and 14 are generated by <code>tools/academy_examples.py</code> (<code>PYTHONPATH=src:tests python tools/academy_examples.py --check</code> fails if any is stale). Elsewhere, all numeric examples were verified with the platform's own functions (or plain arithmetic). In a Python environment with the project installed (<code>pip install -e ".[dev]"</code>), for example:
+   <code>python
+   from pm_analytics.fund_metrics import performance_summary
+   s = performance_summary(["2019-12-31","2020-12-31","2021-12-31","2022-12-31","2023-12-31"],
+                           [40,30,20,0,0], [0,0,0,25,40], nav=60, as_of="2024-12-31", commitment=100,
+                           index_at_flow=[100,115,140,125,150], index_at_asof=175)
+   round(s["irr"], 4), round(s["ks_pme"], 3)   # (0.0983, 1.007) — Module 03</code></li>
+<li><strong>Query the data.</strong> Build the lakehouse locally (<code>python tools/run_pipeline_locally.py</code>) or use the dev workspace, then run <code>src/sql/analyst_questions.sql</code> (Q01–Q26) and the <a href="#doc-11-exercises">exercises</a>. Use <code>consumption.*</code> views (governed, row-secured) rather than gold tables directly where possible.</li>
+<li><strong>Mind the grain.</strong> <code>gold.fund_performance_quarterly</code> is fund × <code>as_of_date</code> × <code>currency_basis</code> × <code>benchmark_code</code>; most loan tables are loan × <code>as_of_date</code>. Many "wrong numbers" are grain errors.</li>
+<li><strong>Keep market facts out of code.</strong> Market statistics in Modules 01, 04 and 06 are dated and sourced; they change quarterly. Refresh them from the <a href="#doc-references">references</a> before quoting externally.</li>
+</ol>
+<h2 id="platform-map-one-page">Platform map (one page)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Canonical entities</th>
+<th>Key silver tables</th>
+<th>Key gold tables (consumption view)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fund administration</td>
+<td><code>fund</code>, <code>investor</code>, <code>commitment</code>, <code>fund_transaction</code>, <code>investor_transaction</code>, <code>fund_nav_report</code>, <code>capital_account_statement</code>, <code>carried_interest_payment</code></td>
+<td><code>dim_fund</code> (SCD2), <code>dim_investor</code> (SCD2), <code>fact_commitment</code>, <code>fact_fund_cash_flow</code>, <code>fact_investor_cash_flow</code>, <code>fact_fund_nav</code>, <code>fund_nav_report_history</code>, <code>fact_capital_account</code></td>
+<td><code>fund_performance_quarterly</code> (<code>fund_performance</code>), <code>fund_gross_to_net</code>, <code>fund_peer_ranking</code>, <code>fund_nav_bridge_quarterly</code> (<code>fund_nav_bridge</code>), <code>fund_cash_flow_jcurve</code> (<code>fund_jcurve</code>), <code>firm_aum_quarterly</code> (<code>firm_aum</code>), <code>nav_restatement_analysis</code> (<code>nav_restatements</code>)</td>
+</tr>
+<tr>
+<td>Portfolio monitoring (PE)</td>
+<td><code>portfolio_company</code>, <code>investment</code>, <code>investment_transaction</code>, <code>company_financials</code>, <code>valuation</code>, <code>board_document</code></td>
+<td><code>dim_company</code>, <code>fact_investment</code>, <code>fact_investment_transaction</code>, <code>fact_company_financials</code>, <code>fact_valuation</code></td>
+<td><code>investment_performance_current</code> (<code>deal_performance</code>), <code>portfolio_company_kpis_quarterly</code>, <code>fund_portfolio_risk</code>, <code>fund_exposure_quarterly</code></td>
+</tr>
+<tr>
+<td>Loan servicing (credit)</td>
+<td><code>borrower</code>, <code>loan_facility</code>, <code>loan_position</code>, <code>loan_transaction</code>, <code>borrower_financials</code>, <code>covenant_test</code>, <code>facility_amendment</code> (optional)</td>
+<td><code>dim_borrower</code>, <code>dim_loan_facility</code>, <code>fact_loan_position</code>, <code>fact_loan_transaction</code>, <code>fact_borrower_financials</code>, <code>fact_covenant_test</code></td>
+<td><code>loan_metrics_quarterly</code> (<code>loan_metrics</code>), <code>credit_portfolio_quarterly</code> (<code>credit_portfolio</code>), <code>covenant_monitoring</code>, <code>credit_default_events</code>, <code>credit_vintage_loss_curve</code>, <code>credit_rating_migration</code>, <code>credit_return_attribution_quarterly</code>, <code>loan_performance_quarterly</code></td>
+</tr>
+<tr>
+<td>Investors (LP)</td>
+<td>(above)</td>
+<td><code>fact_capital_account</code>, <code>fact_investor_cash_flow</code></td>
+<td><code>lp_fund_performance_quarterly</code>, <code>lp_portfolio_performance_quarterly</code>, <code>lp_liquidity_quarterly</code>, <code>lp_look_through_exposure</code>, <code>lp_cash_flow_forecast</code>; shared views <code>consumption.shared_lp_*</code></td>
+</tr>
+<tr>
+<td>Fund finance</td>
+<td><code>fund_financing_facility</code>, <code>fund_financing_balance</code> (optional)</td>
+<td>passed through in <code>canonical.*</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Market &amp; reference</td>
+<td><code>market_index</code>, <code>index_level</code>, <code>reference_rate</code>, <code>fx_rate</code>, <code>peer_benchmark</code>, <code>sector</code>, <code>country</code></td>
+<td><code>market_index_level_daily</code>, <code>market_reference_rate_monthly</code>, <code>market_fx_rate_monthly</code>, <code>market_peer_benchmark</code>, <code>ref_sector</code>, <code>ref_country</code></td>
+<td>used by PME, pricing, FX, peers</td>
+</tr>
+</tbody>
+</table></div>
+<p>Semantic metric views: <code>semantic.fund_performance_metrics</code>, <code>semantic.credit_portfolio_metrics</code>, <code>semantic.deal_performance_metrics</code>.</p>
+<h2 id="disclaimer">Disclaimer</h2>
+<p>Educational material for internal use. Company and fund names in worked examples (e.g. <em>Example Fund I</em>, <em>Alder Ridge Software</em>, <em>Harbor Lane Logistics</em>, <em>Bluefin Clinical Services</em>) and the <em>Halcyon Crest Capital</em> synthetic dataset are fictional. Market figures are quoted from published sources as of their stated dates and are not forecasts or investment advice.</p>

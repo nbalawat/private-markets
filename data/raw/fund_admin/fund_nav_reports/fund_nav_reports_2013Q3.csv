@@ -1,0 +1,2 @@
+fund_id,period_end_date,currency,gross_asset_value,accrued_carried_interest,cumulative_carried_interest_paid,cash_and_equivalents,net_asset_value,report_status,reported_at
+F001,2013-06-30,USD,143200042.69,0.0,0.0,0.0,143200042.69,FINAL,2013-08-29 00:00:00

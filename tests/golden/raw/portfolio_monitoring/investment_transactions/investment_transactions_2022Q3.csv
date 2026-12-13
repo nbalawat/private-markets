@@ -1,0 +1,2 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+GB01-D2-T003,GB01-D2,GB01,2022-09-30,DIVIDEND,4000000.0,USD,Dividend recapitalisation

@@ -1,0 +1,59 @@
+"""Product guarantee: two clients delivering the same economics in different source formats produce
+identical canonical, silver and gold tables (only lineage columns differ).
+
+Requires both local warehouses (built by tools/run_pipeline_locally.py):
+  reference: .local_warehouse                     (client halcyon_crest, data/raw)
+  variant:   $PM_VARIANT_WAREHOUSE                (client aldermoor, raw from tools/make_client_variant.py)
+"""
+
+import glob
+import os
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REF = os.environ.get("PM_WAREHOUSE", os.path.join(ROOT, ".local_warehouse"))
+VAR = os.environ.get("PM_VARIANT_WAREHOUSE", "")
+RUN_TIME = {"quarantined_at", "computed_at", "refreshed_at", "_computed_at", "scored_at", "run_at"}  # wall-clock of the run, not data
+LINEAGE = RUN_TIME | {"_source_feed", "_source_file", "_ingested_at", "_source_record", "_mapping_version", "source_record", "_source_system", "_file_modified_at"}
+
+pytestmark = pytest.mark.skipif(not (VAR and os.path.isdir(VAR) and os.path.isdir(REF)), reason="set PM_VARIANT_WAREHOUSE to the second client's warehouse")
+
+
+def _tables():
+    out = []
+    for layer in ("canonical", "silver", "gold"):
+        for p in sorted(glob.glob(os.path.join(REF, f"{layer}.db", "*"))):
+            out.append(f"{layer}.db/{os.path.basename(p)}")
+    return out
+
+
+def _s(series):
+    return series.map(lambda v: "<NULL>" if v is None or (isinstance(v, float) and v != v) else str(v))
+
+
+def _load(wh, t):
+    df = pd.read_parquet(os.path.join(wh, t))
+    cols = sorted(c for c in df.columns if c not in LINEAGE and not c.startswith("__"))
+    df = df[cols].astype(object).where(df[cols].notna(), None)  # one null representation (NaN/NaT/None)
+    for c in cols:  # round floats so ordering is stable across clients' float noise
+        if pd.api.types.is_float_dtype(pd.read_parquet(os.path.join(wh, t), columns=[c])[c]):
+            df[c] = [None if v is None else round(float(v), 6) for v in df[c]]
+    return df.sort_values(cols, key=_s).reset_index(drop=True)
+
+
+@pytest.mark.parametrize("table", _tables() if os.path.isdir(REF) else [])
+def test_identical(table):
+    a, b = _load(REF, table), _load(VAR, table)
+    assert list(a.columns) == list(b.columns)
+    assert len(a) == len(b), f"{table}: {len(a)} vs {len(b)} rows"
+    for c in a.columns:
+        x, y = a[c], b[c]
+        if all(v is None or isinstance(v, float) for v in x) and all(v is None or isinstance(v, float) for v in y):
+            ok = np.isclose(pd.to_numeric(x).to_numpy(float), pd.to_numeric(y).to_numpy(float), rtol=1e-9, atol=1e-5, equal_nan=True)
+            assert ok.all(), f"{table}.{c}: {int((~ok).sum())} differing values"
+        else:
+            bad = _s(x) != _s(y)
+            assert not bad.any(), f"{table}.{c}: {int(bad.sum())} differ, e.g. {x[bad].head(3).tolist()} vs {y[bad].head(3).tolist()}"

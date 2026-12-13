@@ -1,0 +1,70 @@
+resources:
+  dashboards:
+    pm_performance_dashboard:
+      display_name: "Private Markets Performance (${bundle.target})"
+      file_path: ../src/dashboards/private_markets_performance.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+
+  # Lakebase (managed Postgres) for operational workflow state: notices, approvals, LP requests, sign-offs, audit.
+  database_instances:
+    pm_ops_db:
+      name: pm-ops-${bundle.target}
+      capacity: CU_1
+
+  database_catalogs:
+    pm_ops_catalog:
+      # registers the Lakebase database in Unity Catalog so workflow data is queryable / governed alongside the lakehouse
+      name: ${var.catalog}_ops
+      database_instance_name: ${resources.database_instances.pm_ops_db.name}
+      database_name: pm_ops
+      create_database_if_not_exists: true
+
+  # Two Databricks Apps from ONE codebase (src/apps/pm_platform: FastAPI + React), differing only by PM_EXPERIENCE.
+  # On-behalf-of-user auth: SQL runs with the signed-in user's identity, so UC row filters / masks apply.
+  apps:
+    pm_lp_portal:
+      name: pm-lp-portal-${bundle.target}
+      description: "LP portal: programme briefing, funds, cash & liquidity, look-through exposure, notices, requests, Ask"
+      source_code_path: ../src/apps/pm_platform
+      user_api_scopes: [sql, dashboards.genie, serving.serving-endpoints]
+      config: &app_config
+        command: ["uvicorn", "server.main:app", "--host", "0.0.0.0", "--port", "8000"]
+        env:
+          - {name: PM_APP_MODE, value: databricks}
+          - {name: PM_EXPERIENCE, value: lp}
+          - {name: PM_CATALOG, value: "${var.catalog}"}
+          - {name: PM_SERVING_MODEL, value: "${var.serving_model}"}
+          - {name: PM_OPS_SCHEMA, value: pm_ops}
+          - {name: DATABRICKS_WAREHOUSE_ID, value_from: sql-warehouse}
+          - {name: PM_GENIE_SPACE_ID, value_from: genie-space}
+      resources: &app_resources
+        - name: sql-warehouse
+          description: SQL warehouse for the consumption layer, metric views and graph functions
+          sql_warehouse: {id: "${var.warehouse_id}", permission: CAN_USE}
+        - name: ops-db
+          description: Lakebase database for workflow state (PGHOST/PGUSER injected)
+          database:
+            instance_name: ${resources.database_instances.pm_ops_db.name}
+            database_name: pm_ops
+            permission: CAN_CONNECT_AND_CREATE
+        - name: genie-space
+          description: Genie space over the semantic layer (optional)
+          genie_space: {space_id: "${var.genie_space_id}", permission: CAN_RUN}
+
+    pm_gp_workbench:
+      name: pm-gp-workbench-${bundle.target}
+      description: "GP workbench: firm briefing, funds, private equity, private credit, investors, operations (four-eyes workflows), data quality"
+      source_code_path: ../src/apps/pm_platform
+      user_api_scopes: [sql, dashboards.genie, serving.serving-endpoints]
+      config:
+        command: ["uvicorn", "server.main:app", "--host", "0.0.0.0", "--port", "8000"]
+        env:
+          - {name: PM_APP_MODE, value: databricks}
+          - {name: PM_EXPERIENCE, value: gp}
+          - {name: PM_CATALOG, value: "${var.catalog}"}
+          - {name: PM_SERVING_MODEL, value: "${var.serving_model}"}
+          - {name: PM_OPS_SCHEMA, value: pm_ops}
+          - {name: DATABRICKS_WAREHOUSE_ID, value_from: sql-warehouse}
+          - {name: PM_GENIE_SPACE_ID, value_from: genie-space}
+      resources: *app_resources

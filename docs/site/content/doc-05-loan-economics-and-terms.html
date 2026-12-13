@@ -1,0 +1,298 @@
+<h1 id="module-05-loan-economics-and-terms">Module 05 — Loan Economics and Terms</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Level: intermediate · Reading time: ~55 min
+Prerequisite: <a href="#doc-04-private-credit-fundamentals">Module 04</a>. Next: <a href="#doc-06-credit-risk-and-monitoring">Module 06 — Credit risk and monitoring</a></p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Build up a floating-rate loan coupon from base rate, floor and spread, and add PIK.</li>
+<li>Explain OID and upfront fees and convert them into yield using the market's "3-year" convention.</li>
+<li>Describe call protection, amortisation, delayed-draw and revolving facilities, and how each changes the cash-flow profile.</li>
+<li>Distinguish maintenance from incurrence covenants, define leverage, ICR and FCCR, and compute covenant headroom.</li>
+<li>Explain amendments, waivers, PIK toggles and amend-and-extend, and how they show up in data.</li>
+<li>Compute all-in yield, YTM, YTW, duration and WAL for a worked example and reproduce them with the platform's code.</li>
+</ol>
+<hr />
+<h2 id="1-anatomy-of-a-direct-loan">1. Anatomy of a direct loan</h2>
+<p>A typical sponsor-backed direct loan is a <strong>senior secured, floating-rate term loan</strong> (often <strong>unitranche</strong>) of 5–7 years, sometimes with a <strong>revolver</strong> and a <strong>delayed-draw term loan (DDTL)</strong> for acquisitions. The terms are set in a credit agreement negotiated between the lender(s) and the borrower (and its private equity sponsor).</p>
+<div class="scroll"><pre class="mermaid">flowchart LR
+    S[PE sponsor] --&gt;|equity 40-60% of EV| H[HoldCo]
+    H --&gt; B[Borrower OpCo]
+    L1[Direct lender / club] --&gt;|Unitranche term loan + DDTL| B
+    L2[Bank or lender] --&gt;|Revolver, super-senior| B
+    B --&gt;|quarterly interest + amortisation| L1
+    B --&gt;|compliance certificate: EBITDA, leverage, ICR| L1
+</pre></div>
+<blockquote>
+<p><strong>In our platform:</strong> the facility is the canonical <code>loan_facility</code> → <code>silver.dim_loan_facility</code> (one row per <code>loan_id</code>, latest terms, SCD1 on <code>last_modified</code>): <code>facility_type</code> (<code>FIRST_LIEN_TERM_LOAN</code>, <code>UNITRANCHE</code>, <code>SECOND_LIEN_TERM_LOAN</code>, <code>REVOLVER</code>, <code>DELAYED_DRAW_TERM_LOAN</code>, <code>MEZZANINE_NOTE</code>, <code>RESCUE_FINANCING</code>, <code>DISTRESSED_PURCHASE</code>), <code>seniority</code>, <code>commitment_amount</code>, <code>origination_date</code>, <code>maturity_date</code>, <code>rate_type</code>, <code>reference_rate</code>, <code>spread_bps</code>, <code>floor_bps</code>, <code>fixed_coupon</code>, <code>pik_rate</code>, <code>oid_price</code>, <code>upfront_fee_pct</code>, <code>amortization_pct_annual</code>, <code>call_protection</code>, <code>covenant_lite</code>, <code>max_net_leverage_covenant</code>, <code>min_interest_coverage_covenant</code>, entry metrics (<code>entry_senior_leverage</code>, <code>entry_total_leverage</code>, <code>entry_ltv</code>, <code>entry_ev_multiple</code>) and <code>internal_rating_at_close</code>. Quarter-end state is <code>loan_position</code> → <code>silver.fact_loan_position</code>.</p>
+</blockquote>
+<h2 id="2-floating-rate-mechanics">2. Floating-rate mechanics</h2>
+<h3 id="21-base-rates">2.1 Base rates</h3>
+<ul>
+<li><strong>USD:</strong> loans reference <strong>Term SOFR</strong> (typically 1- or 3-month), published by CME based on the Secured Overnight Financing Rate administered by the Federal Reserve Bank of New York (first published April 2018) [16].</li>
+<li><strong>EUR:</strong> <strong>EURIBOR</strong> (administered by EMMI); overnight €STR published by the ECB since October 2019 [17].</li>
+<li><strong>GBP:</strong> SONIA (compounded in arrears).</li>
+</ul>
+<p>USD LIBOR panel settings ended after 30 June 2023 and the last synthetic USD LIBOR settings after 30 September 2024 [19]. Legacy loans that transitioned often added a <strong>credit spread adjustment (CSA)</strong>; the ARRC/ISDA fallback spread for 3-month LIBOR is <strong>26.161 bps</strong> (1M: 11.448 bps; 6M: 42.826 bps) [18]. In new deals CSAs have largely disappeared into the spread.</p>
+<blockquote>
+<p><strong>In our platform:</strong> base rates come from <code>market_data/reference_rates</code> → <code>silver.market_reference_rate_monthly</code> keyed by <code>(rate_code, month_end)</code>; vocabulary <code>reference_rate</code> currently includes <code>USD_3M_TERM_RATE</code> and <code>EUR_3M_INTERBANK</code> (open vocabulary — extend it for SONIA, 1M Term SOFR, etc.).</p>
+</blockquote>
+<h3 id="22-coupon-build-up">2.2 Coupon build-up</h3>
+<p>$$\text{cash coupon} = \max(\text{base rate},\ \text{floor}) + \text{spread}, \qquad \text{total coupon} = \text{cash coupon} + \text{PIK rate}$$</p>
+<p>A <strong>floor</strong> protects the lender if base rates fall: with SOFR at 0.50% and a 0.75% floor, the loan pays 0.75% + spread. Floors were valuable in the 2010s zero-rate era; with base rates well above floors since 2022 they are "out of the money", but they come back into play if rates are cut sharply.</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>pm_analytics.credit.current_coupon</code> → in <code>gold.loan_metrics_quarterly</code>: <code>effective_base_rate = max(base_rate, floor)</code>, <code>floor_in_the_money</code>, <code>cash_coupon</code>, <code>pik_coupon</code>, <code>total_coupon</code>, <code>pik_share_of_coupon</code>. Portfolio roll-ups in <code>gold.credit_portfolio_quarterly</code>: <code>wa_cash_coupon</code>, <code>wa_total_coupon</code>, <code>wa_spread_bps</code>, <code>pct_floating_rate</code>, <code>pct_floors_in_the_money</code>. Q25 lists loans exposed to falling rates.</p>
+</blockquote>
+<h2 id="3-oid-and-upfront-fees">3. OID and upfront fees</h2>
+<p>Lenders often fund a loan at a discount — <strong>original issue discount (OID)</strong>, e.g. a price of 98.0 means the lender wires $98 for every $100 of par — and/or charge an <strong>upfront (closing) fee</strong> (e.g. 1–2%). Economically both increase the lender's yield. The market quotes an <strong>all-in yield</strong> that spreads the discount over an assumed <strong>3-year</strong> life (because most direct loans are refinanced or repaid well before maturity):</p>
+<p>$$\text{all-in yield at par} = \text{total coupon} + \frac{(100 - \text{OID price})/100 + \text{upfront fee}}{3}$$</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>pm_analytics.credit.all_in_yield(total_coupon, oid_price, upfront_fee_pct, assumed_life_years=3.0)</code> → <code>all_in_yield_at_par</code> in <code>gold.loan_metrics_quarterly</code>, <code>wa_all_in_yield_at_par</code> in <code>gold.credit_portfolio_quarterly</code>. At funding, retained OID/fees are a loan transaction of type <code>UPFRONT_FEE_AND_OID</code> (inflow).</p>
+<p><strong>Pitfall (accounting vs analytics):</strong> under US GAAP the OID and most origination fees are deferred and accreted into interest income over the loan's life (effective interest method), which is why <code>amortized_cost</code> on <code>loan_position</code> differs from par. Analytics "all-in yield" conventions are not accounting income.</p>
+</blockquote>
+<h2 id="4-pik-and-pik-toggles">4. PIK and PIK toggles</h2>
+<p><strong>Payment-in-kind (PIK)</strong> interest is not paid in cash; it is added to principal and compounds. A <strong>PIK toggle</strong> lets the borrower elect PIK instead of cash for some periods (sometimes at a higher rate). Example: $100.0m principal with 2% PIK compounding quarterly for 3 years grows to 100 × (1 + 0.02/4)¹² = <strong>$106.17m</strong>.</p>
+<p>PIK at origination is a deliberate structure (e.g. high-growth software borrowers with recurring revenue but little free cash flow). PIK introduced <em>by amendment</em> after a borrower struggles to pay cash interest is a credit warning sign (Module 06 discusses market data on this).</p>
+<blockquote>
+<p><strong>In our platform:</strong> facility <code>pik_rate</code>; amendment type <code>PIK_TOGGLE</code> with boolean <code>pik_toggle</code> on <code>facility_amendment</code>; non-cash loan transaction <code>PIK_CAPITALIZATION</code> (classified <code>NON_CASH</code> in <code>silver.fact_loan_transaction</code> and <strong>excluded from IRR</strong> because no cash moved); portfolio <code>pik_income_share</code> and <code>pct_par_with_pik</code> in <code>gold.credit_portfolio_quarterly</code>. Q17 shows <code>pik_income_pct</code>.</p>
+</blockquote>
+<h2 id="5-repayment-profile-amortisation-prepayment-and-call-protection">5. Repayment profile: amortisation, prepayment and call protection</h2>
+<ul>
+<li><strong>Amortisation:</strong> scheduled principal repayment, typically 1% a year for sponsor-backed term loans (bullet at maturity for the rest); more for non-sponsored or asset-based loans. Field: <code>amortization_pct_annual</code>; transaction <code>SCHEDULED_AMORTIZATION</code>.</li>
+<li><strong>Prepayment:</strong> most private loans can be repaid early (refinancing, sale of the company). Transactions <code>PREPAYMENT</code>, <code>REPAYMENT_AT_MATURITY</code>.</li>
+<li><strong>Call protection:</strong> a prepayment premium for early repayment, quoted like <strong>"102/101"</strong> — 2% premium in year 1, 1% in year 2, par thereafter — or "non-call" periods. Field: <code>call_protection</code>; transaction <code>PREPAYMENT_PREMIUM</code>.</li>
+</ul>
+<h3 id="51-delayed-draw-and-revolvers">5.1 Delayed-draw and revolvers</h3>
+<ul>
+<li><strong>DDTL:</strong> committed but undrawn for an availability period (e.g. 18–24 months) to fund acquisitions; the lender earns a <strong>ticking fee</strong> on undrawn amounts.</li>
+<li><strong>Revolver:</strong> drawn and repaid repeatedly; the lender earns interest on drawn and a <strong>commitment fee</strong> on undrawn amounts. Revolvers are typically super-senior and are drawn heavily just before defaults — the reason exposure at default (EAD) includes part of undrawn commitments (Module 06).</li>
+</ul>
+<blockquote>
+<p><strong>In our platform:</strong> <code>loan_position.unfunded_commitment</code>; transactions <code>REVOLVER_DRAW</code>, <code>REVOLVER_REPAYMENT</code>, <code>COMMITMENT_FEE</code>; <code>ead = principal + 50% × undrawn</code> in <code>gold.loan_metrics_quarterly</code>.</p>
+</blockquote>
+<h2 id="6-covenants">6. Covenants</h2>
+<p><strong>Covenants</strong> are promises by the borrower. <strong>Financial maintenance covenants</strong> are tested every quarter (from the compliance certificate) regardless of what the borrower does; <strong>incurrence covenants</strong> are tested only when the borrower takes an action (raising debt, paying a dividend, making an acquisition). Loans with only incurrence covenants are <strong>covenant-lite</strong> ("cov-lite") — dominant in the broadly syndicated loan market; less so, but growing, in the upper middle market. Maintenance covenants give private lenders an early seat at the table: a breach lets them reprice, demand equity cures or tighten terms long before a payment default.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Covenant</th>
+<th>Definition</th>
+<th>Direction</th>
+<th>Typical setting (illustrative)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Max (net) leverage</td>
+<td>(Net) debt / EBITDA</td>
+<td>MAX</td>
+<td>set with ~25–35% cushion to the sponsor's model</td>
+</tr>
+<tr>
+<td>Min interest coverage (ICR)</td>
+<td>EBITDA / cash interest</td>
+<td>MIN</td>
+<td>e.g. ≥ 1.5–2.0x</td>
+</tr>
+<tr>
+<td>Min fixed-charge coverage (FCCR)</td>
+<td>(EBITDA − capex [− taxes]) / (interest + scheduled principal)</td>
+<td>MIN</td>
+<td>e.g. ≥ 1.0–1.25x</td>
+</tr>
+<tr>
+<td>Max capex</td>
+<td>Capital expenditure</td>
+<td>MAX</td>
+<td>budget + carry-forward</td>
+</tr>
+<tr>
+<td>Min liquidity</td>
+<td>Cash + revolver availability</td>
+<td>MIN</td>
+<td>common in recurring-revenue (ARR) loans</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>EBITDA definitions matter enormously</strong>: "adjusted EBITDA" with add-backs (synergies, cost savings, one-offs) can be 20–30% above reported EBITDA, so a "5.0x" deal may be 6.5x on reported numbers. Recurring-revenue loans may test leverage on ARR instead of EBITDA.</p>
+<p><strong>Headroom</strong> (also called cushion) is the distance to the threshold as a % of the threshold:</p>
+<ul>
+<li>MAX covenant: (threshold − actual) / threshold. Max leverage 6.00x, actual 5.50x → <strong>8.3%</strong> headroom.</li>
+<li>MIN covenant: (actual − threshold) / threshold. Min ICR 2.00x, actual 2.30x → <strong>15.0%</strong> headroom.</li>
+</ul>
+<blockquote>
+<p><strong>In our platform:</strong> borrower statistics from the compliance certificate: <code>borrower_financials</code> → <code>silver.fact_borrower_financials</code> with derived <code>net_debt</code>, <code>net_leverage = net_debt/EBITDA</code>, <code>senior_leverage</code>, <code>interest_coverage = EBITDA/interest</code>, <code>fixed_charge_coverage = (EBITDA − capex)/interest</code> (a simplified FCCR: denominator is interest only), <code>loan_to_value = total debt / EV</code>. Tests: <code>covenant_test</code> → <code>silver.fact_covenant_test</code> (<code>covenant_type</code> ∈ <code>MAX_NET_LEVERAGE</code>, <code>MIN_INTEREST_COVERAGE</code>, <code>MIN_FIXED_CHARGE_COVERAGE</code>, <code>MAX_CAPEX</code>, <code>MIN_LIQUIDITY</code>; <code>threshold</code>, <code>actual_value</code>, <code>direction</code> MAX/MIN, <code>test_result</code> PASS/BREACH, <code>waiver_granted</code>), with <code>headroom_pct</code> and <code>is_breach</code> computed by <code>pm_analytics.credit.covenant_headroom</code>. <code>gold.covenant_monitoring</code> flags <code>early_warning</code> (headroom &lt; 10% and not breached) and <code>deteriorating</code> (headroom down by more than 5 points q/q). In the example above the leverage test would be an <strong>early warning</strong>. Q19.</p>
+</blockquote>
+<h2 id="7-amendments-waivers-and-amend-and-extend">7. Amendments, waivers and amend-and-extend</h2>
+<p>Private loans are amended frequently — far more than bonds — because there is a small group of lenders to negotiate with:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Amendment</th>
+<th>What changes</th>
+<th>Why it matters for data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covenant waiver</td>
+<td>One-off forgiveness of a breach (usually for a fee)</td>
+<td><code>waiver_granted</code> on the test; <code>AMENDMENT_FEE</code> transaction</td>
+</tr>
+<tr>
+<td>Covenant reset</td>
+<td>New thresholds going forward</td>
+<td>Historical headroom must use the threshold <em>in force at the test date</em></td>
+</tr>
+<tr>
+<td>Repricing</td>
+<td>Spread up (stress) or down (strong borrower / competitive market)</td>
+<td><code>old_spread_bps</code> → <code>new_spread_bps</code></td>
+</tr>
+<tr>
+<td>Maturity extension / amend-and-extend (A&amp;E)</td>
+<td>Maturity pushed out, often with higher spread or fees</td>
+<td><code>old_maturity_date</code> → <code>new_maturity_date</code>; changes WAL, YTM</td>
+</tr>
+<tr>
+<td>PIK toggle</td>
+<td>Cash interest switched to PIK</td>
+<td><code>pik_toggle</code>; affects cash yield and non-accrual judgement</td>
+</tr>
+<tr>
+<td>Incremental / accordion</td>
+<td>Additional commitment</td>
+<td><code>incremental_commitment</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> canonical <code>facility_amendment</code> (<code>amendment_type</code> vocabulary: <code>COVENANT_RESET</code>, <code>COVENANT_WAIVER</code>, <code>MATURITY_EXTENSION</code>, <code>REPRICING</code>, <code>PIK_TOGGLE</code>, <code>INCREMENTAL</code>), passed through as <code>canonical.facility_amendment</code>. Because <code>dim_loan_facility</code> holds <strong>latest</strong> terms (SCD1), point-in-time analyses ("what was the spread when we reported Q2 2024?") must replay amendments by <code>effective_date</code>.</p>
+<p><strong>Pitfall:</strong> an "amend-and-extend" that adds PIK and pushes maturity can keep a loan "performing" on paper while economic value falls. Analysts should track amendment counts per borrower alongside ratings and marks; Module 06 covers how the market views this.</p>
+</blockquote>
+<h2 id="8-worked-example-from-term-sheet-to-ytm-ytw-duration-and-wal">8. Worked example: from term sheet to YTM, YTW, duration and WAL</h2>
+<p><em>Alder Ridge Software, Inc.</em> (fictional) borrows a <strong>$100m unitranche</strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base rate</td>
+<td>3M Term SOFR, assumed <strong>3.75%</strong> for this example (illustrative, not a market quote)</td>
+</tr>
+<tr>
+<td>Floor / spread</td>
+<td>0.75% / <strong>525 bps</strong></td>
+</tr>
+<tr>
+<td>OID / upfront fee</td>
+<td><strong>98.0</strong> / <strong>1.0%</strong></td>
+</tr>
+<tr>
+<td>Maturity / amortisation</td>
+<td><strong>5 years</strong> / <strong>1% per year</strong>, quarterly payments, bullet at maturity</td>
+</tr>
+<tr>
+<td>Call protection</td>
+<td><strong>102/101</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 1 — coupon.</strong> max(3.75%, 0.75%) + 5.25% = <strong>9.00%</strong> cash coupon (no PIK). If SOFR fell to 0.50%, the floor would bind: 0.75% + 5.25% = 6.00%.</p>
+<p><strong>Step 2 — all-in yield at par (3-year convention).</strong> Discount = (100 − 98)/100 + 1.0% = 3.0%; 3.0% / 3 = 1.00% → <strong>10.00%</strong>.</p>
+<p><strong>Step 3 — yield to maturity (YTM).</strong> The lender effectively pays 97.0 (98.0 OID less the 1% fee) for quarterly coupons of 9.00% on a balance amortising 0.25% per quarter and a bullet at year 5. Solving price = PV(cash flows) with quarterly compounding gives <strong>YTM ≈ 9.78%</strong>. Assuming repayment at par after 3 years (the convention behind Step 2) gives a <strong>yield to 3 years ≈ 10.19%</strong>. Why does the "3-year" rule of thumb (10.00%) differ from both? Because it is a straight-line approximation that ignores compounding and amortisation; treat it as a quoting convention, not a precise yield.</p>
+<p><strong>Step 4 — duration and WAL at issue (at YTM 9.78%).</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Macaulay duration</td>
+<td style="text-align: right;">3.97 years</td>
+<td>PV-weighted average time of cash flows</td>
+</tr>
+<tr>
+<td>Modified duration</td>
+<td style="text-align: right;">3.88</td>
+<td>% price change for a 1% change in <strong>yield</strong> — for a floater this is <strong>spread duration</strong> (sensitivity to credit spread), because the base rate resets every quarter</td>
+</tr>
+<tr>
+<td>Interest-rate duration of a floater</td>
+<td style="text-align: right;">≈ 0.25 years</td>
+<td>Time to next reset (not computed in our tables)</td>
+</tr>
+<tr>
+<td>Weighted-average life (WAL)</td>
+<td style="text-align: right;">4.88 years</td>
+<td>Principal-weighted average time to repayment</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 5 — secondary mark and yield to worst (YTW).</strong> Eighteen months later (3.5 years remaining) the loan is marked at <strong>101.0</strong> because the borrower has performed well and spreads have tightened. The 102/101 protection means a par call becomes possible at the 2-year anniversary (0.5 years from now). Yields:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: right;">Yield</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YTM (held to maturity)</td>
+<td style="text-align: right;"><strong>8.66%</strong></td>
+</tr>
+<tr>
+<td>Yield if repaid at par in 0.5 years (end of call protection)</td>
+<td style="text-align: right;"><strong>6.95%</strong></td>
+</tr>
+<tr>
+<td><strong>YTW</strong> = minimum</td>
+<td style="text-align: right;"><strong>6.95%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>At a price of <strong>99.0</strong> instead, YTM = YTW = <strong>9.34%</strong> — calls only "hurt" when the loan trades above the call price.</p>
+<p>All figures above were reproduced with <code>pm_analytics.credit</code> (<code>current_coupon</code>, <code>all_in_yield</code>, <code>yield_from_price</code>, <code>durations</code>, <code>credit_yield_frame</code>).</p>
+<blockquote>
+<p><strong>In our platform:</strong> <code>gold.loan_metrics_quarterly</code>: <code>ytm</code>, <code>ytw</code>, <code>yield_to_3yr</code>, <code>spread_to_maturity_bps = ytm − base_rate</code>, <code>current_yield = total_coupon / price</code>, <code>macaulay_duration</code>, <code>modified_duration</code>, <code>wal_years</code>, <code>years_to_maturity</code>, <code>years_since_origination</code>, computed by <code>credit_yield_frame</code> via <code>mapInPandas</code>. Conventions: prices in % of par, quarterly compounding, call schedule parsed from <code>call_protection</code> ("102/101"); loans <strong>without</strong> call protection are assumed freely prepayable at par next quarter for YTW. Portfolio (fair-value-weighted) <code>wa_ytm</code>, <code>wa_ytw</code>, <code>wa_yield_to_3yr</code>, <code>wa_spread_duration</code>, <code>wa_wal_years</code>, <code>wa_remaining_life_years</code> in <code>gold.credit_portfolio_quarterly</code>. Q17, Q25.</p>
+<p><strong>Pitfall — the modelled schedule:</strong> <code>credit._schedule</code> projects cash flows using the <em>current</em> total coupon held flat and no defaults. It is a market convention, not a forecast; amendments, PIK capitalisation and prepayments make actual cash flows differ.</p>
+<p><strong>Stakeholder lens (Investment team / Risk):</strong> "yield" is overloaded. Ask which one: contractual cash coupon, all-in yield at origination (3-year convention), YTM at current mark, YTW, or the fund's realised income return. Our gold layer has a column for each — label dashboards precisely.</p>
+</blockquote>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>Floating coupon = max(base, floor) + spread (+ PIK). SOFR replaced LIBOR for USD; CSAs are legacy.</li>
+<li>OID and upfront fees raise yield; the "3-year" all-in yield is a quoting convention, distinct from YTM.</li>
+<li>PIK compounds principal and is non-cash; PIK added by amendment is a stress signal.</li>
+<li>Call protection caps upside when loans trade above par: YTW ≤ YTM.</li>
+<li>Maintenance covenants (leverage, ICR, FCCR, liquidity) are tested quarterly; headroom &lt; 10% is our early-warning threshold.</li>
+<li>Floaters have near-zero rate duration but meaningful spread duration; WAL tells you when principal comes back.</li>
+<li>Amendments are frequent and must be replayed by effective date for point-in-time history.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>A loan pays SOFR + 600 with a 1.00% floor; SOFR is 0.80%. What is the cash coupon? What does <code>floor_in_the_money</code> show?</li>
+<li>Compute the 3-year all-in yield of a 9.5% coupon loan issued at 98.5 with a 1.5% upfront fee.</li>
+<li>Why does our <code>ytw</code> assume loans without call protection may be repaid at par next quarter?</li>
+<li>A borrower's net debt is 330 and EBITDA 60; the covenant is max 6.0x. Compute leverage and headroom. Is this an early warning?</li>
+<li>What is the difference between <code>modified_duration</code> in our tables and a floater's interest-rate duration?</li>
+<li>Which transaction type is excluded from loan IRR, and why?</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. max(0.80%, 1.00%) + 6.00% = **7.00%**; `floor_in_the_money` = true.
+2. Discount = 1.5% + 1.5% = 3.0% → 9.5% + 1.0% = **10.5%**.
+3. Most private loans are freely prepayable at par after any protection period; YTW takes the worst case for the lender, which for an above-par price is the earliest par repayment.
+4. 330/60 = 5.50x; headroom = (6.0 − 5.5)/6.0 = **8.3%** → yes, below 10% and not breached → `early_warning`.
+5. Ours discounts the projected coupon stream at the yield, i.e. sensitivity to the *discount yield/spread* (spread duration ~3–4 years); the base-rate sensitivity of a floater is only until the next reset (~0.25 years).
+6. `PIK_CAPITALIZATION` (and `WRITE_OFF`) — non-cash events; IRR uses cash flows only, and PIK value is captured in principal/fair value instead.
+</details>

@@ -1,0 +1,717 @@
+{
+  "generated_as_of": "2026-09-30",
+  "seed": 42,
+  "funds": 28,
+  "companies": 218,
+  "loans": 508,
+  "borrowers": 298,
+  "investors": 79,
+  "fund_cash_flows": 4213,
+  "investor_cash_flows": 77358,
+  "facility_amendments": 611,
+  "self_checks": {
+    "max_prorata_deviation": 0.05,
+    "fund_flows_before_first_close": 0,
+    "lp_flows_before_commitment_date": 0,
+    "allocation_breaks": 0,
+    "lp_flows_without_fund_transaction": [],
+    "cas_commitment_mismatches": 0,
+    "latest_cas_vs_register_mismatches": 0
+  },
+  "story": {
+    "continuation_vehicle": {
+      "fund_id": "F009",
+      "source_fund": "F001",
+      "date": "2023-07-14",
+      "companies": [
+        "C001011",
+        "C001008"
+      ],
+      "purchase_price": 1421077130.48,
+      "fund_size": 1634000000.0
+    },
+    "coinvest_spv": {
+      "fund_id": "F008",
+      "project": "Redwoodline Pay Systems"
+    },
+    "nav_facility": {
+      "F003": {
+        "date": "2024-03-28",
+        "amount": 486410432.0
+      }
+    },
+    "sub_line_irr_uplift": {
+      "F002": {
+        "net_irr_with_sub_line": 0.2152,
+        "net_irr_without_sub_line": 0.2069,
+        "uplift_bps": 83.0,
+        "fund_age_years": 11.4,
+        "meaningful": true
+      },
+      "F003": {
+        "net_irr_with_sub_line": 0.1355,
+        "net_irr_without_sub_line": 0.1317,
+        "uplift_bps": 38.0,
+        "fund_age_years": 8.5,
+        "meaningful": true
+      },
+      "F004": {
+        "net_irr_with_sub_line": 0.0309,
+        "net_irr_without_sub_line": 0.0323,
+        "uplift_bps": -14.0,
+        "fund_age_years": 5.6,
+        "meaningful": true
+      },
+      "F005": {
+        "net_irr_with_sub_line": 0.0149,
+        "net_irr_without_sub_line": 0.0163,
+        "uplift_bps": -13.0,
+        "fund_age_years": 5.5,
+        "meaningful": true
+      },
+      "F006": {
+        "net_irr_with_sub_line": -0.1278,
+        "net_irr_without_sub_line": -0.0974,
+        "uplift_bps": -304.0,
+        "fund_age_years": 1.4,
+        "meaningful": false
+      },
+      "F011": {
+        "net_irr_with_sub_line": 0.1033,
+        "net_irr_without_sub_line": 0.101,
+        "uplift_bps": 22.0,
+        "fund_age_years": 8.1,
+        "meaningful": true
+      },
+      "F012": {
+        "net_irr_with_sub_line": 0.0673,
+        "net_irr_without_sub_line": 0.0671,
+        "uplift_bps": 2.0,
+        "fund_age_years": 5.4,
+        "meaningful": true
+      },
+      "F016": {
+        "net_irr_with_sub_line": 0.1363,
+        "net_irr_without_sub_line": 0.1296,
+        "uplift_bps": 67.0,
+        "fund_age_years": 7.9,
+        "meaningful": true
+      },
+      "F017": {
+        "net_irr_with_sub_line": 0.1998,
+        "net_irr_without_sub_line": 0.19,
+        "uplift_bps": 98.0,
+        "fund_age_years": 3.4,
+        "meaningful": true
+      },
+      "F018": {
+        "net_irr_with_sub_line": 0.135,
+        "net_irr_without_sub_line": 0.1299,
+        "uplift_bps": 50.0,
+        "fund_age_years": 9.5,
+        "meaningful": true
+      },
+      "F019": {
+        "net_irr_with_sub_line": 0.1537,
+        "net_irr_without_sub_line": 0.1482,
+        "uplift_bps": 55.0,
+        "fund_age_years": 5.0,
+        "meaningful": true
+      },
+      "F022": {
+        "net_irr_with_sub_line": 0.0884,
+        "net_irr_without_sub_line": 0.087,
+        "uplift_bps": 14.0,
+        "fund_age_years": 5.5,
+        "meaningful": true
+      },
+      "F023": {
+        "net_irr_with_sub_line": 0.0878,
+        "net_irr_without_sub_line": 0.0852,
+        "uplift_bps": 26.0,
+        "fund_age_years": 2.5,
+        "meaningful": false
+      },
+      "F025": {
+        "net_irr_with_sub_line": 0.0681,
+        "net_irr_without_sub_line": 0.0671,
+        "uplift_bps": 9.0,
+        "fund_age_years": 3.6,
+        "meaningful": true
+      },
+      "F028": {
+        "net_irr_with_sub_line": 0.0991,
+        "net_irr_without_sub_line": 0.098,
+        "uplift_bps": 11.0,
+        "fund_age_years": 3.5,
+        "meaningful": true
+      }
+    },
+    "lp_transfer": {
+      "fund_id": "F002",
+      "pct": 0.6,
+      "date": "2024-06-30",
+      "price_pct_nav": 0.91,
+      "seller": "LP022",
+      "seller_name": "Westfield Chemicals Pension Plan",
+      "buyer": "LP008",
+      "original_commitment": 51267968.17,
+      "transfer_value": 2075453.14,
+      "transfer_price": 1888662.36
+    },
+    "equalisation": {
+      "rate": 0.07,
+      "convention": "simple interest from each original call date to the subsequent close",
+      "closes": {
+        "F001": [
+          {
+            "close_date": "2012-07-30",
+            "new_investors": 3,
+            "equalisation_contributions": 5813491.1,
+            "equalisation_interest": 104802.11
+          },
+          {
+            "close_date": "2012-12-12",
+            "new_investors": 10,
+            "equalisation_contributions": 16677610.53,
+            "equalisation_interest": 200789.25
+          }
+        ],
+        "F002": [
+          {
+            "close_date": "2015-09-04",
+            "new_investors": 6,
+            "equalisation_contributions": 6535501.36,
+            "equalisation_interest": 107537.33
+          },
+          {
+            "close_date": "2015-12-21",
+            "new_investors": 9,
+            "equalisation_contributions": 29990927.29,
+            "equalisation_interest": 297121.56
+          }
+        ],
+        "F003": [
+          {
+            "close_date": "2018-08-13",
+            "new_investors": 9,
+            "equalisation_contributions": 8706130.54,
+            "equalisation_interest": 135229.32
+          },
+          {
+            "close_date": "2018-12-12",
+            "new_investors": 11,
+            "equalisation_contributions": 87980291.95,
+            "equalisation_interest": 693792.18
+          }
+        ],
+        "F004": [
+          {
+            "close_date": "2021-06-21",
+            "new_investors": 13,
+            "equalisation_contributions": 13063726.86,
+            "equalisation_interest": 248549.84
+          },
+          {
+            "close_date": "2021-10-19",
+            "new_investors": 14,
+            "equalisation_contributions": 47477562.8,
+            "equalisation_interest": 874064.26
+          }
+        ],
+        "F005": [
+          {
+            "close_date": "2021-06-30",
+            "new_investors": 5,
+            "equalisation_contributions": 2159663.04,
+            "equalisation_interest": 38518.92
+          },
+          {
+            "close_date": "2021-10-15",
+            "new_investors": 6,
+            "equalisation_contributions": 9464601.36,
+            "equalisation_interest": 131288.3
+          }
+        ],
+        "F006": [
+          {
+            "close_date": "2025-11-21",
+            "new_investors": 8,
+            "equalisation_contributions": 301484058.17,
+            "equalisation_interest": 3275208.22
+          },
+          {
+            "close_date": "2026-06-22",
+            "new_investors": 21,
+            "equalisation_contributions": 273025596.96,
+            "equalisation_interest": 10520472.82
+          }
+        ],
+        "F007": [
+          {
+            "close_date": "2019-09-04",
+            "new_investors": 3,
+            "equalisation_contributions": 68302.21,
+            "equalisation_interest": 884.19
+          },
+          {
+            "close_date": "2019-11-19",
+            "new_investors": 4,
+            "equalisation_contributions": 36157.92,
+            "equalisation_interest": 746.6
+          }
+        ],
+        "F010": [
+          {
+            "close_date": "2014-06-30",
+            "new_investors": 4,
+            "equalisation_contributions": 2108736.38,
+            "equalisation_interest": 44081.26
+          },
+          {
+            "close_date": "2014-11-12",
+            "new_investors": 6,
+            "equalisation_contributions": 4845185.01,
+            "equalisation_interest": 61383.48
+          }
+        ],
+        "F011": [
+          {
+            "close_date": "2019-01-09",
+            "new_investors": 4,
+            "equalisation_contributions": 3178707.19,
+            "equalisation_interest": 65228.81
+          },
+          {
+            "close_date": "2019-05-10",
+            "new_investors": 9,
+            "equalisation_contributions": 9030768.29,
+            "equalisation_interest": 101232.08
+          }
+        ],
+        "F012": [
+          {
+            "close_date": "2021-08-16",
+            "new_investors": 6,
+            "equalisation_contributions": 8646109.21,
+            "equalisation_interest": 113027.89
+          },
+          {
+            "close_date": "2021-11-15",
+            "new_investors": 12,
+            "equalisation_contributions": 21662146.36,
+            "equalisation_interest": 227684.51
+          }
+        ],
+        "F013": [
+          {
+            "close_date": "2016-07-27",
+            "new_investors": 4,
+            "equalisation_contributions": 7786661.59,
+            "equalisation_interest": 46623.48
+          },
+          {
+            "close_date": "2016-12-12",
+            "new_investors": 6,
+            "equalisation_contributions": 5527567.95,
+            "equalisation_interest": 144683.81
+          }
+        ],
+        "F014": [
+          {
+            "close_date": "2021-01-04",
+            "new_investors": 4,
+            "equalisation_contributions": 8561225.6,
+            "equalisation_interest": 117566.69
+          },
+          {
+            "close_date": "2021-04-19",
+            "new_investors": 8,
+            "equalisation_contributions": 16638507.16,
+            "equalisation_interest": 316811.42
+          }
+        ],
+        "F015": [
+          {
+            "close_date": "2014-11-17",
+            "new_investors": 5,
+            "equalisation_contributions": 3421828.28,
+            "equalisation_interest": 70874.03
+          },
+          {
+            "close_date": "2015-04-17",
+            "new_investors": 6,
+            "equalisation_contributions": 7741763.59,
+            "equalisation_interest": 191750.17
+          }
+        ],
+        "F016": [
+          {
+            "close_date": "2019-02-22",
+            "new_investors": 6,
+            "equalisation_contributions": 2735194.28,
+            "equalisation_interest": 44889.06
+          },
+          {
+            "close_date": "2019-06-24",
+            "new_investors": 5,
+            "equalisation_contributions": 8694285.85,
+            "equalisation_interest": 210842.86
+          }
+        ],
+        "F017": [
+          {
+            "close_date": "2023-11-27",
+            "new_investors": 5,
+            "equalisation_contributions": 5475502.81,
+            "equalisation_interest": 134792.61
+          },
+          {
+            "close_date": "2024-06-10",
+            "new_investors": 8,
+            "equalisation_contributions": 32634951.82,
+            "equalisation_interest": 831462.07
+          }
+        ],
+        "F018": [
+          {
+            "close_date": "2017-08-18",
+            "new_investors": 4,
+            "equalisation_contributions": 2212626.8,
+            "equalisation_interest": 33193.36
+          },
+          {
+            "close_date": "2017-12-18",
+            "new_investors": 7,
+            "equalisation_contributions": 35016238.71,
+            "equalisation_interest": 547272.95
+          }
+        ],
+        "F019": [
+          {
+            "close_date": "2022-01-28",
+            "new_investors": 6,
+            "equalisation_contributions": 4761605.24,
+            "equalisation_interest": 80935.96
+          },
+          {
+            "close_date": "2022-06-13",
+            "new_investors": 7,
+            "equalisation_contributions": 43748467.98,
+            "equalisation_interest": 494651.98
+          }
+        ],
+        "F020": [
+          {
+            "close_date": "2015-08-05",
+            "new_investors": 4,
+            "equalisation_contributions": 31789565.69,
+            "equalisation_interest": 310985.04
+          },
+          {
+            "close_date": "2015-12-21",
+            "new_investors": 8,
+            "equalisation_contributions": 35768454.44,
+            "equalisation_interest": 998749.83
+          }
+        ],
+        "F021": [
+          {
+            "close_date": "2018-11-05",
+            "new_investors": 4,
+            "equalisation_contributions": 61719035.37,
+            "equalisation_interest": 734479.86
+          },
+          {
+            "close_date": "2019-03-19",
+            "new_investors": 11,
+            "equalisation_contributions": 95226391.58,
+            "equalisation_interest": 2332203.41
+          }
+        ],
+        "F022": [
+          {
+            "close_date": "2021-08-30",
+            "new_investors": 7,
+            "equalisation_contributions": 39176294.7,
+            "equalisation_interest": 240156.64
+          },
+          {
+            "close_date": "2022-01-12",
+            "new_investors": 12,
+            "equalisation_contributions": 78628617.11,
+            "equalisation_interest": 1759570.31
+          }
+        ],
+        "F023": [
+          {
+            "close_date": "2024-08-21",
+            "new_investors": 10,
+            "equalisation_contributions": 50416026.29,
+            "equalisation_interest": 435522.84
+          },
+          {
+            "close_date": "2025-01-21",
+            "new_investors": 11,
+            "equalisation_contributions": 111992103.02,
+            "equalisation_interest": 1362566.19
+          }
+        ],
+        "F024": [
+          {
+            "close_date": "2019-09-16",
+            "new_investors": 4,
+            "equalisation_contributions": 57448706.32,
+            "equalisation_interest": 405132.76
+          },
+          {
+            "close_date": "2020-01-14",
+            "new_investors": 6,
+            "equalisation_contributions": 69837006.94,
+            "equalisation_interest": 1537166.96
+          }
+        ],
+        "F025": [
+          {
+            "close_date": "2023-07-19",
+            "new_investors": 5,
+            "equalisation_contributions": 425728.63,
+            "equalisation_interest": 5931.82
+          },
+          {
+            "close_date": "2023-12-18",
+            "new_investors": 7,
+            "equalisation_contributions": 24925634.43,
+            "equalisation_interest": 475653.57
+          }
+        ],
+        "F026": [
+          {
+            "close_date": "2017-11-17",
+            "new_investors": 3,
+            "equalisation_contributions": 9694345.06,
+            "equalisation_interest": 78756.29
+          },
+          {
+            "close_date": "2018-03-19",
+            "new_investors": 8,
+            "equalisation_contributions": 7020130.42,
+            "equalisation_interest": 220285.58
+          }
+        ],
+        "F027": [
+          {
+            "close_date": "2020-08-18",
+            "new_investors": 5,
+            "equalisation_contributions": 18662304.09,
+            "equalisation_interest": 50835.27
+          },
+          {
+            "close_date": "2020-11-18",
+            "new_investors": 8,
+            "equalisation_contributions": 15894965.48,
+            "equalisation_interest": 240163.4
+          }
+        ],
+        "F028": [
+          {
+            "close_date": "2023-08-07",
+            "new_investors": 7,
+            "equalisation_contributions": 33085363.97,
+            "equalisation_interest": 228732.01
+          },
+          {
+            "close_date": "2023-12-20",
+            "new_investors": 6,
+            "equalisation_contributions": 48946926.86,
+            "equalisation_interest": 529144.56
+          }
+        ]
+      }
+    },
+    "overlap_borrowers": [
+      {
+        "borrower_id": "B0065",
+        "company_id": "C001001",
+        "sponsor": "Whitlock Square Capital"
+      },
+      {
+        "borrower_id": "B0066",
+        "company_id": "C010009",
+        "sponsor": "Ravensmoor Capital"
+      },
+      {
+        "borrower_id": "B0067",
+        "company_id": "C010012",
+        "sponsor": "Linden Vale Capital"
+      },
+      {
+        "borrower_id": "B0068",
+        "company_id": "C002010",
+        "sponsor": "Elmstead Capital"
+      },
+      {
+        "borrower_id": "B0069",
+        "company_id": "C002001",
+        "sponsor": "Ravensmoor Capital"
+      },
+      {
+        "borrower_id": "B0070",
+        "company_id": "C010006",
+        "sponsor": "Penrose Hill Equity"
+      },
+      {
+        "borrower_id": "B0071",
+        "company_id": "C002012",
+        "sponsor": "Ravensmoor Capital"
+      },
+      {
+        "borrower_id": "B0072",
+        "company_id": "C002006",
+        "sponsor": "Merrow Point Capital"
+      },
+      {
+        "borrower_id": "B0073",
+        "company_id": "C010004",
+        "sponsor": "Ellery Park Partners"
+      },
+      {
+        "borrower_id": "B0110",
+        "company_id": "C015002",
+        "sponsor": "Thornfield Equity Partners"
+      },
+      {
+        "borrower_id": "B0111",
+        "company_id": "C015003",
+        "sponsor": "Coldwater Bay Partners"
+      },
+      {
+        "borrower_id": "B0112",
+        "company_id": "C015008",
+        "sponsor": "Ashgrove Harbor Partners"
+      },
+      {
+        "borrower_id": "B0113",
+        "company_id": "C015009",
+        "sponsor": "Vellacott Capital"
+      },
+      {
+        "borrower_id": "B0166",
+        "company_id": "C003014",
+        "sponsor": "Coldwater Bay Partners"
+      },
+      {
+        "borrower_id": "B0217",
+        "company_id": "C016007",
+        "sponsor": "Ashgrove Harbor Partners"
+      },
+      {
+        "borrower_id": "B0218",
+        "company_id": "C015004",
+        "sponsor": "Yarborough Equity"
+      },
+      {
+        "borrower_id": "B0219",
+        "company_id": "C016006",
+        "sponsor": "Linden Vale Capital"
+      },
+      {
+        "borrower_id": "B0220",
+        "company_id": "C015005",
+        "sponsor": "Dunmore Lake Capital"
+      },
+      {
+        "borrower_id": "B0221",
+        "company_id": "C016003",
+        "sponsor": "Ravensmoor Capital"
+      },
+      {
+        "borrower_id": "B0264",
+        "company_id": "C003009",
+        "sponsor": "Coldwater Bay Partners"
+      },
+      {
+        "borrower_id": "B0265",
+        "company_id": "C002004",
+        "sponsor": "Coldwater Bay Partners"
+      },
+      {
+        "borrower_id": "B0266",
+        "company_id": "C011006",
+        "sponsor": "Whitlock Square Capital"
+      },
+      {
+        "borrower_id": "B0267",
+        "company_id": "C003003",
+        "sponsor": "Ravensmoor Capital"
+      },
+      {
+        "borrower_id": "B0268",
+        "company_id": "C003015",
+        "sponsor": "Greywell Capital"
+      },
+      {
+        "borrower_id": "B0269",
+        "company_id": "C003002",
+        "sponsor": "Thornfield Equity Partners"
+      }
+    ]
+  },
+  "defects": [
+    {
+      "feed": "market_data/index_levels",
+      "defect": "missing_business_days",
+      "count": 25
+    },
+    {
+      "feed": "portfolio_monitoring/valuations",
+      "defect": "restated_versions",
+      "count": 126
+    },
+    {
+      "feed": "portfolio_monitoring/company_financials",
+      "defect": "revenue_unit_error_x1000",
+      "count": 3
+    },
+    {
+      "feed": "portfolio_monitoring/company_financials",
+      "defect": "missing_ebitda",
+      "count": 40
+    },
+    {
+      "feed": "loan_servicing/loan_positions",
+      "defect": "negative_principal_sign_error",
+      "count": 5
+    },
+    {
+      "feed": "fund_admin/fund_cash_flows",
+      "defect": "exact_duplicate_rows",
+      "count": 25
+    },
+    {
+      "feed": "fund_admin/fund_cash_flows",
+      "defect": "null_amount",
+      "count": 4
+    },
+    {
+      "feed": "fund_admin/fund_cash_flows",
+      "defect": "alternate_date_format_MM/dd/yyyy",
+      "count": 85
+    },
+    {
+      "feed": "fund_admin/fund_cash_flows",
+      "defect": "orphan_fund_id_F999",
+      "count": 2
+    },
+    {
+      "feed": "fund_admin/fund_cash_flows",
+      "defect": "thousands_separator_in_amount",
+      "count": 6
+    },
+    {
+      "feed": "fund_admin/investor_cash_flows",
+      "defect": "exact_duplicate_rows",
+      "count": 231
+    }
+  ]
+}

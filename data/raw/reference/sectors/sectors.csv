@@ -1,0 +1,9 @@
+sector,sector_code,sector_group
+Technology,TEC,Cyclical
+Healthcare,HCR,Defensive
+Business Services,BSV,Defensive
+Industrials,IND,Cyclical
+Consumer,CON,Cyclical
+Financial Services,FIN,Cyclical
+Energy Transition,ENT,Cyclical
+Media & Telecom,MTL,Defensive

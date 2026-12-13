@@ -1,0 +1,144 @@
+# Private Markets Canonical Data Model (PM-CDM) - Portfolio monitoring (private equity): companies, investments, deal cash flows, valuations, financials, documents
+# Source of truth for the canonical layer. Column definitions come from model/glossary.yaml.
+domain: portfolio_monitoring
+title: 'Portfolio monitoring (private equity): companies, investments, deal cash flows, valuations, financials, documents'
+model: PM-CDM
+version: 1.0.0
+entities:
+  portfolio_company:
+    description: A private company in which a PE fund holds an investment.
+    grain: One row per company
+    primary_key: [company_id]
+    status: core
+    reference_feed: portfolio_monitoring/companies
+    conformed_as: silver.dim_company
+    change_tracking: scd1
+    columns:
+      company_id: {type: string, required: true}
+      company_name: {type: string, required: true}
+      sector: {type: string, vocabulary: sector, references: sector}
+      sector_code: {type: string}
+      country_code: {type: string, references: country}
+      region: {type: string, vocabulary: region}
+      currency: {type: string, vocabulary: currency}
+      founded_year: {type: integer}
+      business_description: {type: string}
+      website: {type: string}
+    graph:
+      node: Company
+      label: company_name
+      edges:
+      - {edge: IN_SECTOR, to_node: Sector, key: sector}
+      - {edge: LOCATED_IN, to_node: Country, key: country_code}
+  investment:
+    description: A fund's investment position in a portfolio company, with entry terms.
+    grain: One row per fund x company investment
+    primary_key: [investment_id]
+    status: core
+    reference_feed: portfolio_monitoring/investments
+    conformed_as: silver.fact_investment
+    change_tracking: scd1
+    columns:
+      investment_id: {type: string, required: true}
+      fund_id: {type: string, required: true, references: fund}
+      company_id: {type: string, required: true, references: portfolio_company}
+      investment_date: {type: date, required: true}
+      security_type: {type: string, vocabulary: security_type}
+      deal_type: {type: string, vocabulary: deal_type}
+      initial_ownership_pct: {type: double}
+      entry_enterprise_value: {type: double}
+      entry_equity_value: {type: double}
+      entry_net_debt: {type: double}
+      entry_revenue_ltm: {type: double}
+      entry_ebitda_ltm: {type: double}
+      entry_multiple: {type: double}
+      valuation_basis: {type: string, vocabulary: valuation_basis}
+      deal_lead: {type: string}
+      currency: {type: string, vocabulary: currency}
+    graph:
+      edge: INVESTED_IN
+      from: fund_id
+      to: company_id
+      properties: [investment_date, deal_type, entry_enterprise_value]
+  investment_transaction:
+    description: A deal-level cash flow between a fund and a portfolio company.
+    grain: One row per transaction
+    primary_key: [transaction_id]
+    status: core
+    reference_feed: portfolio_monitoring/investment_transactions
+    conformed_as: silver.fact_investment_transaction
+    change_tracking: append
+    columns:
+      transaction_id: {type: string, required: true}
+      investment_id: {type: string, required: true, references: investment}
+      fund_id: {type: string, references: fund}
+      transaction_date: {type: date, required: true}
+      transaction_type: {type: string, required: true, vocabulary: investment_transaction_type}
+      amount: {type: double, required: true}
+      currency: {type: string, vocabulary: currency}
+      note: {type: string}
+  company_financials:
+    description: Quarterly last-twelve-month operating metrics reported by a portfolio company.
+    grain: One row per company x period
+    primary_key: [company_id, period_end_date]
+    status: core
+    reference_feed: portfolio_monitoring/company_financials
+    conformed_as: silver.fact_company_financials
+    change_tracking: scd1 (latest reported_date)
+    columns:
+      company_id: {type: string, required: true, references: portfolio_company}
+      period_end_date: {type: date, required: true}
+      reported_date: {type: date}
+      revenue_ltm: {type: double}
+      ebitda_ltm: {type: double}
+      net_debt: {type: double}
+      cash_balance: {type: double}
+      capex_ltm: {type: double}
+      employees: {type: integer}
+      currency: {type: string, vocabulary: currency}
+      reporting_basis: {type: string}
+  valuation:
+    description: A quarter-end fair value mark of an investment (versioned).
+    grain: One row per investment x valuation date x version
+    primary_key: [investment_id, valuation_date, version]
+    status: core
+    reference_feed: portfolio_monitoring/valuations
+    conformed_as: silver.fact_valuation (latest version)
+    change_tracking: versioned; highest version wins
+    columns:
+      investment_id: {type: string, required: true, references: investment}
+      valuation_date: {type: date, required: true}
+      fair_value: {type: double, required: true}
+      cost_basis: {type: double}
+      ownership_pct: {type: double}
+      enterprise_value: {type: double}
+      net_debt: {type: double}
+      equity_value: {type: double}
+      valuation_multiple: {type: double}
+      valuation_metric: {type: string}
+      valuation_method: {type: string, vocabulary: valuation_method}
+      currency: {type: string, vocabulary: currency}
+      version: {type: integer, required: true}
+      reported_at: {type: timestamp}
+  board_document:
+    description: Unstructured board update / management commentary for a portfolio company.
+    grain: One row per document
+    primary_key: [document_id]
+    status: core
+    reference_feed: portfolio_monitoring/board_commentary
+    conformed_as: silver.fact_board_commentary
+    change_tracking: append
+    columns:
+      document_id: {type: string, required: true}
+      company_id: {type: string, required: true, references: portfolio_company}
+      investment_id: {type: string, references: investment}
+      document_type: {type: string}
+      period_end_date: {type: date}
+      author: {type: string}
+      title: {type: string}
+      body: {type: string, required: true}
+    graph:
+      node: Document
+      label: title
+      edges:
+      - {edge: DESCRIBES, to_entity: portfolio_company, key: company_id}

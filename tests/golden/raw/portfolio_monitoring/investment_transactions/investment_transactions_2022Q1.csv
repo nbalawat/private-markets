@@ -1,0 +1,2 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+GE01-D5-T001,GE01-D5,GE01,2022-03-31,INITIAL_INVESTMENT,20000000.0,EUR,Initial investment

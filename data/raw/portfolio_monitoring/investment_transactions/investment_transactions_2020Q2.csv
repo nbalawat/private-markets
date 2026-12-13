@@ -1,0 +1,24 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-009-T002,INV-F003-009,F003,2020-06-10,FOLLOW_ON_INVESTMENT,44693271.53,USD,Add-on acquisition of Quantumhaven Testing Services at 7.3x EBITDA
+INV-F010-010-T004,INV-F010-010,F010,2020-06-23,FULL_REALIZATION,108094632.09,USD,IPO sell-down: final block trade
+INV-F011-004-T001,INV-F011-004,F011,2020-05-05,INITIAL_INVESTMENT,18142592.93,USD,Initial investment (minority growth equity)
+INV-F011-005-T002,INV-F011-005,F011,2020-06-23,FOLLOW_ON_INVESTMENT,10942519.51,USD,"Follow-on growth round (pre-money 230m, pro-rata plus)"
+INV-F011-009-T001,INV-F011-009,F011,2020-06-08,INITIAL_INVESTMENT,48851837.01,USD,Initial investment (minority growth equity)
+INV-F013-017-T002,INV-F013-017,F013,2020-05-18,FOLLOW_ON_INVESTMENT,1848649.06,USD,"Series C (pre-money 105m, pro-rata plus)"
+INV-F013-018-T001,INV-F013-018,F013,2020-06-08,INITIAL_INVESTMENT,4184726.35,USD,Initial investment (Series A/B preferred)
+INV-F016-005-T001,INV-F016-005,F016,2020-05-05,INITIAL_INVESTMENT,39589791.95,EUR,Initial investment (control buyout)
+INV-F018-001-T010,INV-F018-001,F018,2020-04-27,PARTIAL_REALIZATION,380117.36,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-002-T002,INV-F018-002,F018,2020-05-28,PARTIAL_REALIZATION,380264.64,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T004,INV-F018-003,F018,2020-06-03,PARTIAL_REALIZATION,966417.34,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T005,INV-F018-004,F018,2020-05-28,PARTIAL_REALIZATION,172436.64,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-006-T010,INV-F018-006,F018,2020-05-25,PARTIAL_REALIZATION,204442.68,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-007-T004,INV-F018-007,F018,2020-04-20,PARTIAL_REALIZATION,583360.72,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-009-T004,INV-F018-009,F018,2020-05-29,PARTIAL_REALIZATION,360978.17,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-010-T005,INV-F018-010,F018,2020-06-01,PARTIAL_REALIZATION,75432.24,USD,Distribution from Elmstead Capital Fund V (underlying realisations)
+INV-F018-011-T006,INV-F018-011,F018,2020-06-08,PARTIAL_REALIZATION,736107.01,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T010,INV-F018-012,F018,2020-05-11,PARTIAL_REALIZATION,395643.37,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-013-T001,INV-F018-013,F018,2020-04-17,INITIAL_INVESTMENT,38143102.71,USD,Secondary purchase of LP interest at 83% of reference NAV
+INV-F018-015-T002,INV-F018-015,F018,2020-05-11,PARTIAL_REALIZATION,352617.97,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F018-016-T004,INV-F018-016,F018,2020-05-18,PARTIAL_REALIZATION,253355.29,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T007,INV-F018-017,F018,2020-05-07,PARTIAL_REALIZATION,324460.43,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T004,INV-F018-018,F018,2020-05-05,PARTIAL_REALIZATION,588281.69,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)

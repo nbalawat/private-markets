@@ -1,0 +1,2 @@
+investment_id,valuation_date,fair_value,cost_basis,ownership_pct,enterprise_value,net_debt,equity_value,valuation_multiple,valuation_metric,valuation_method,currency,version,reported_at
+GB01-D1,2021-03-31,40000000.0,40000000.0,0.8,100000000.0,50000000.0,50000000.0,10.0,EV/EBITDA,RECENT_TRANSACTION,USD,1,2021-05-10 00:00:00

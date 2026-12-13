@@ -1,0 +1,5 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-004-T001,INV-F001-004,F001,2014-12-02,INITIAL_INVESTMENT,26315509.84,USD,Initial investment (platform acquisition)
+INV-F010-008-T001,INV-F010-008,F010,2014-10-16,INITIAL_INVESTMENT,32685222.78,USD,Initial investment (minority growth equity)
+INV-F010-010-T001,INV-F010-010,F010,2014-11-18,INITIAL_INVESTMENT,37580068.03,USD,Initial investment (minority growth equity)
+INV-F015-002-T001,INV-F015-002,F015,2014-12-08,INITIAL_INVESTMENT,24702035.23,EUR,Initial investment (control buyout)

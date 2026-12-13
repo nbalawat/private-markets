@@ -1,0 +1,404 @@
+<h1 id="module-04-private-credit-fundamentals">Module 04 — Private Credit Fundamentals</h1>
+<blockquote>
+<p><strong>Private Markets Academy</strong> · Level: foundation → intermediate · Reading time: ~50 min
+Prerequisite: <a href="#doc-01-private-markets-landscape">Module 01</a>. Next: <a href="#doc-05-loan-economics-and-terms">Module 05 — Loan economics and terms</a></p>
+</blockquote>
+<h2 id="learning-objectives">Learning objectives</h2>
+<ol>
+<li>Define private credit and place it relative to bank loans, broadly syndicated loans (BSL) and high-yield bonds.</li>
+<li>Describe the main strategies — direct lending (senior, unitranche), mezzanine, asset-based finance, opportunistic/distressed, venture debt, specialty finance, NAV lending/fund finance — and their risk/return profiles.</li>
+<li>Explain why the market grew: bank retrenchment and regulation, sponsor demand for speed and certainty, and investor demand for floating-rate income.</li>
+<li>Quote sourced market-size figures with definitions and dates.</li>
+<li>Compare vehicles: closed-end funds, BDCs, interval/tender-offer funds, evergreen funds, SMAs, CLOs and rated feeders.</li>
+<li>Profile typical borrowers and distinguish sponsored from non-sponsored lending.</li>
+<li>Locate private-credit concepts in our canonical model and gold tables.</li>
+</ol>
+<hr />
+<h2 id="1-what-is-private-credit">1. What is private credit?</h2>
+<p><strong>Private credit</strong> (also "private debt") is lending by <strong>non-bank</strong> investors — funds, BDCs, insurers — through loans that are <strong>privately negotiated</strong> and usually <strong>held to maturity</strong> rather than traded. Compared with the main alternatives:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Bank loan (held)</th>
+<th>Broadly syndicated loan (BSL)</th>
+<th>High-yield bond</th>
+<th><strong>Private credit (direct loan)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lender(s)</td>
+<td>One or a few banks</td>
+<td>Many institutional investors (CLOs, funds) via arranger</td>
+<td>Bondholders</td>
+<td>One lender or a small "club"</td>
+</tr>
+<tr>
+<td>Rate</td>
+<td>Floating</td>
+<td>Floating</td>
+<td>Usually fixed</td>
+<td>Usually floating</td>
+</tr>
+<tr>
+<td>Covenants</td>
+<td>Maintenance</td>
+<td>Mostly cov-lite</td>
+<td>Incurrence only</td>
+<td>Often maintenance (less so in larger deals)</td>
+</tr>
+<tr>
+<td>Price discovery</td>
+<td>None</td>
+<td>Daily quotes</td>
+<td>Daily quotes</td>
+<td>None — Level 3 valuation</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>Weeks</td>
+<td>Market-dependent; ratings required</td>
+<td>Market-dependent; ratings, disclosure</td>
+<td>Certain, fast, confidential</td>
+</tr>
+<tr>
+<td>Typical spread (illustrative)</td>
+<td>Lower</td>
+<td>Lower</td>
+<td>n/a</td>
+<td>Higher ("illiquidity and complexity premium")</td>
+</tr>
+</tbody>
+</table></div>
+<p>Direct lending spreads vary with the cycle: KBRA DLD reports private lenders' best spreads widening to about SOFR + 500–525 bps in Q1 2026, with a current starting point around S + 450, while single-B BSL deals priced below S + 300 [55]. Treat any spread level as <strong>as of</strong> its date.</p>
+<blockquote>
+<p><strong>In our platform:</strong> strategy <code>PRIVATE_CREDIT</code>; sub-strategies <code>DIRECT_LENDING</code>, <code>MEZZANINE</code>, <code>OPPORTUNISTIC_CREDIT</code> (open vocabulary — add <code>ASSET_BASED_FINANCE</code>, <code>VENTURE_DEBT</code>, etc. as needed). The loan servicing domain (<code>model/canonical/loan_servicing.yaml</code>) holds <code>borrower</code>, <code>loan_facility</code>, <code>loan_position</code>, <code>loan_transaction</code>, <code>borrower_financials</code>, <code>covenant_test</code>, <code>facility_amendment</code>.</p>
+</blockquote>
+<h2 id="2-strategies">2. Strategies</h2>
+<div class="scroll"><pre class="mermaid">quadrantChart
+    title Private credit strategies (illustrative positioning)
+    x-axis Lower risk --&gt; Higher risk
+    y-axis Lower target return --&gt; Higher target return
+    quadrant-1 Equity-like
+    quadrant-2 Niche premium
+    quadrant-3 Core income
+    quadrant-4 Avoid
+    Senior direct lending: [0.25, 0.3]
+    Unitranche: [0.35, 0.4]
+    Asset-based finance: [0.3, 0.35]
+    NAV lending: [0.3, 0.32]
+    Mezzanine: [0.6, 0.6]
+    Venture debt: [0.65, 0.62]
+    Specialty finance: [0.5, 0.5]
+    Opportunistic and distressed: [0.85, 0.85]
+</pre></div>
+<p><em>(Positions are qualitative, for orientation only.)</em></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>What it is</th>
+<th>Security / ranking</th>
+<th>Return drivers</th>
+<th>Our model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Senior direct lending</strong></td>
+<td>First-lien term loans (+ revolver, DDTL) to middle-market companies, mostly PE-sponsored</td>
+<td>First lien</td>
+<td>Spread, OID/fees; low losses</td>
+<td><code>facility_type = FIRST_LIEN_TERM_LOAN</code>, <code>seniority = FIRST_LIEN</code></td>
+</tr>
+<tr>
+<td><strong>Unitranche</strong></td>
+<td>One loan replacing senior + junior debt; sometimes split behind the scenes via an "agreement among lenders" into first-out/last-out</td>
+<td>Blended first lien</td>
+<td>Higher spread than pure senior</td>
+<td><code>UNITRANCHE</code></td>
+</tr>
+<tr>
+<td><strong>Second lien / mezzanine</strong></td>
+<td>Subordinated debt, often fixed or PIK coupons, sometimes warrants ("equity kickers")</td>
+<td>Second lien / unsecured</td>
+<td>High coupon, PIK, equity upside; higher LGD</td>
+<td><code>SECOND_LIEN_TERM_LOAN</code>, <code>MEZZANINE_NOTE</code>; <code>seniority = SECOND_LIEN / MEZZANINE</code></td>
+</tr>
+<tr>
+<td><strong>Asset-based finance (ABF)</strong></td>
+<td>Loans secured on pools of assets (receivables, consumer loans, equipment, royalties, inventory) rather than enterprise cash flows; borrowing base and advance rates</td>
+<td>Collateral pool</td>
+<td>Spread, structure, collateral performance</td>
+<td>(extend: <code>ASSET_BACKED_LEVERAGE</code> exists for fund-level ABL)</td>
+</tr>
+<tr>
+<td><strong>Opportunistic / distressed / special situations</strong></td>
+<td>Rescue financing, discounted debt purchases, capital solutions</td>
+<td>Varies</td>
+<td>Price discount, restructuring outcomes</td>
+<td><code>RESCUE_FINANCING</code>, <code>DISTRESSED_PURCHASE</code>; transaction <code>PURCHASE</code></td>
+</tr>
+<tr>
+<td><strong>Venture debt</strong></td>
+<td>Loans to VC-backed companies, often with warrants</td>
+<td>Senior but weak cash flow</td>
+<td>Coupon + warrants; reliance on next equity round</td>
+<td>(extend sub-strategy)</td>
+</tr>
+<tr>
+<td><strong>Specialty finance</strong></td>
+<td>Lending platforms (e.g. fund-owned consumer or SME lenders), litigation finance, royalties</td>
+<td>Varies</td>
+<td>Origination economics</td>
+<td>(extend)</td>
+</tr>
+<tr>
+<td><strong>NAV lending / fund finance</strong></td>
+<td>Loans to funds secured on portfolio NAV (NAV facilities) or LP commitments (subscription lines)</td>
+<td>Fund-level collateral</td>
+<td>Spread on diversified collateral; LTV limits</td>
+<td><code>fund_finance</code> domain: <code>NAV_FACILITY</code>, <code>SUBSCRIPTION_LINE</code>, <code>HYBRID</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Academic surveys describe the core of the market: Block, Jang, Kaplan and Schulze find private debt funds lend mainly against cash flow to smaller, riskier, often PE-sponsored borrowers, use less leverage than banks or CLOs, and target gross IRRs in roughly the low-to-mid teens [88].</p>
+<h2 id="3-why-private-credit-grew">3. Why private credit grew</h2>
+<ol>
+<li><strong>Bank retrenchment and regulation.</strong> Post-2008 capital rules (Basel III), stress tests and US leveraged-lending guidance (2013) made it costlier for banks to hold highly levered middle-market loans. Chernenko, Erel and Prilmeier find about one-third of middle-market loans come from non-banks, and that bank regulation of unprofitable or highly levered borrowers (EBITDA &lt; 0 or debt/EBITDA &gt; 6x) explains much of this lending, with those borrowers paying higher spreads [90]. (As of December 2025 the OCC and FDIC withdrew the 2013 interagency leveraged-lending guidance, citing the migration of leveraged lending to non-banks [26]; US Basel III "endgame" rules were re-proposed in March 2026 — status: proposal, not final, as of this writing.)</li>
+<li><strong>Sponsor demand.</strong> PE sponsors value speed, certainty of execution, confidentiality, flexible structures (DDTLs, PIK options) and a single relationship lender who can amend quickly. In volatile markets (2022) BSL markets shut while direct lenders kept lending.</li>
+<li><strong>Investor demand.</strong> Floating-rate income with contractual cash flows, lower reported volatility (appraisal-based), and historically low realised losses attracted pensions, insurers and — increasingly — private wealth via BDCs and evergreen funds.</li>
+<li><strong>Banks as partners, not only competitors.</strong> Banks lend <em>to</em> private credit vehicles (subscription lines, back-leverage, NAV facilities) and co-originate. The Fed reports bank commitments to non-bank financial institutions exceeding $2.8tn in Q2 2026, with PE, BDCs and private credit about one-quarter of that [32]; the FSB estimates direct bank lines to private credit funds at about $220bn [35].</li>
+</ol>
+<h2 id="4-how-big-is-it-as-of-the-stated-dates">4. How big is it? (as of the stated dates)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Definition</th>
+<th>As of</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~$2.1tn</td>
+<td>Global assets + undeployed commitments; ~¾ US; &gt;⅓ of borrowers had interest costs above earnings</td>
+<td>2023</td>
+<td>IMF GFSR April 2024 [27]</td>
+</tr>
+<tr>
+<td>~$1.9tn (US-domiciled) / ~$2.6tn incl. foreign funds investing in US</td>
+<td>Vehicle assets: private debt funds $940bn, BDCs $570bn, interval/tender-offer $290bn, MM CLOs $50bn</td>
+<td>YE2025</td>
+<td>Fed FEDS Note, Nov 2026 [31]</td>
+</tr>
+<tr>
+<td>~6% of US non-financial business debt (vs ~1% in 2012)</td>
+<td>Private credit share</td>
+<td>2026</td>
+<td>Fed Financial Stability Report, Nov 2026 [32]</td>
+</tr>
+<tr>
+<td>&gt;$2.5tn AUM; &gt;$1.2tn loans outstanding; US &gt;87%</td>
+<td>Global</td>
+<td>early 2025</td>
+<td>BIS Quarterly Review, Mar 2025 [38]</td>
+</tr>
+<tr>
+<td>$305bn (2024), $327bn (2025)</td>
+<td>US direct lending volume</td>
+<td>annual</td>
+<td>KBRA DLD [55]</td>
+</tr>
+<tr>
+<td>&gt;$500bn; 19% of direct loans</td>
+<td>Software-as-a-service (SaaS) loans by private credit (from ~$8bn in 2015)</td>
+<td>end-2025</td>
+<td>BIS Quarterly Review, Mar 2026 [39]</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Pitfall:</strong> these figures are not additive or interchangeable. The Fed's vehicle-asset figure includes leverage; the IMF figure includes dry powder; the BIS loans figure excludes uncalled capital. In our firm-level reporting, <code>gold.firm_aum_quarterly.aum_usd = nav + unfunded</code> — i.e. <em>our</em> AUM definition includes dry powder, like the IMF's.</p>
+</blockquote>
+<h2 id="5-vehicles">5. Vehicles</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vehicle</th>
+<th>Liquidity for investors</th>
+<th>Leverage</th>
+<th>Who invests</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Closed-end drawdown fund</strong></td>
+<td>None (secondaries only); 6–8 year life</td>
+<td>Often fund-level (sub line, ABL back-leverage)</td>
+<td>Institutions</td>
+<td>Calls and distributions like PE; IRR/multiples apply</td>
+</tr>
+<tr>
+<td><strong>SMA / fund-of-one</strong></td>
+<td>Negotiated</td>
+<td>Negotiated</td>
+<td>Large institutions, insurers</td>
+<td>Custom guidelines</td>
+</tr>
+<tr>
+<td><strong>BDC — publicly traded</strong></td>
+<td>Exchange-listed shares</td>
+<td>US 1940 Act asset coverage limit (150% asset coverage, i.e. up to ~2:1 debt/equity, if elected)</td>
+<td>Retail and institutions</td>
+<td>Must distribute ≥90% of taxable income as a RIC; quarterly NAV; Rule 2a-5 valuation</td>
+</tr>
+<tr>
+<td><strong>BDC — non-traded / private (perpetual)</strong></td>
+<td>Quarterly tender offers, typically capped at 5% of NAV</td>
+<td>As above</td>
+<td>Private wealth (non-traded), institutions (private)</td>
+<td>Monthly NAV; redemption queues in stress</td>
+</tr>
+<tr>
+<td><strong>Interval / tender-offer funds</strong></td>
+<td>Periodic repurchases (interval funds: 5–25% per period)</td>
+<td>Limited</td>
+<td>Private wealth</td>
+<td>1940 Act registered</td>
+</tr>
+<tr>
+<td><strong>European semi-liquid</strong> (ELTIF 2.0, UK LTAF, Part II UCI)</td>
+<td>Periodic, with notice</td>
+<td>Limited</td>
+<td>Wealth, DC pensions</td>
+<td>AIFMD II loan-origination rules apply to EU AIFs [23]</td>
+</tr>
+<tr>
+<td><strong>CLO (incl. middle-market CLOs)</strong></td>
+<td>Tradable notes</td>
+<td>Securitised (tranches)</td>
+<td>Insurers, banks, funds</td>
+<td>Coverage tests (OC/IC); ratings</td>
+</tr>
+<tr>
+<td><strong>Rated feeders / rated note feeders</strong></td>
+<td>Notes</td>
+<td>Structured</td>
+<td>Insurers</td>
+<td>Capital efficiency under insurance rules</td>
+</tr>
+</tbody>
+</table></div>
+<p>As of the BDC data in Houlihan Lokey's spring 2026 monitor, total BDC investments at fair value were $550.9bn at Q4 2025, with private BDCs about 71% [50].</p>
+<p><strong>AIFMD II and loan origination (EU).</strong> Directive (EU) 2024/927 (transposition deadline 16 April 2026) sets rules for AIFs that originate loans, including leverage caps of 175% of NAV for open-ended and 300% for closed-ended loan-originating funds (commitment method), 5% risk retention on loans transferred, a 20% single-borrower limit when lending to financial undertakings, a closed-ended requirement unless liquidity management is shown to be compatible with redemptions, and grandfathering until April 2029 for funds constituted before April 2024 (figures per law-firm summaries; consult the Official Journal text) [23].</p>
+<blockquote>
+<p><strong>In our platform:</strong> today our model is built around closed-end funds (commitments, calls, distributions, NAV reports). BDCs and evergreen vehicles are represented as funds, but metrics such as redemption queues, NAV per share or asset coverage are not modelled — a known gap. Fund-level leverage lives in the optional <code>fund_finance</code> domain.</p>
+<p><strong>Stakeholder lens (Risk):</strong> in 2026 redemption requests at several large non-traded BDCs exceeded their 5% caps, and Fitch reported average requests of 9.8% of shares at 13 of 15 perpetual non-traded BDCs in Q3 2026 [66]. Liquidity terms are part of credit risk for evergreen vehicles; see Module 06.</p>
+</blockquote>
+<h2 id="6-the-borrower">6. The borrower</h2>
+<p>A typical direct-lending borrower is a <strong>middle-market company</strong> — often defined by EBITDA of roughly $10m–$100m (lower middle market below ~$10–25m, upper middle market above ~$50–100m; definitions vary by provider) — owned by a <strong>private equity sponsor</strong>, in a defensive, recurring-revenue sector (software, healthcare services, business services, insurance brokerage). As of Q3 2026 KBRA reports a median middle-market leverage of <strong>6.2x</strong> and median interest coverage of <strong>1.6x</strong> [56]. Software is a large concentration: about one-fifth of direct-lending loans per the IMF and BIS [28, 39].</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Sponsored</th>
+<th>Non-sponsored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>PE fund</td>
+<td>Founder/family/corporate</td>
+</tr>
+<tr>
+<td>Deal flow</td>
+<td>Repeat relationships with sponsors; competitive</td>
+<td>Proprietary origination; less competitive</td>
+</tr>
+<tr>
+<td>Pricing</td>
+<td>Tighter</td>
+<td>Wider spreads, more fees</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>Higher leverage, more add-backs, sometimes cov-lite</td>
+<td>Lower leverage, tighter covenants, more amortisation</td>
+</tr>
+<tr>
+<td>Downside support</td>
+<td>Sponsor may inject equity to protect its investment; also sponsor-driven aggressive amendments</td>
+<td>No sponsor equity cushion but often stronger documentation</td>
+</tr>
+<tr>
+<td>Workout</td>
+<td>Negotiated with sponsor; lender may take the keys</td>
+<td>Direct negotiation with owners</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>In our platform:</strong> <code>borrower</code> → <code>silver.dim_borrower</code>: <code>sector</code>, <code>sector_code</code>, <code>country_code</code>, <code>sponsor_name</code>, <code>sponsor_backed</code>, <code>ebitda_at_close</code>. Portfolio composition in <code>gold.credit_portfolio_quarterly</code>: <code>pct_sponsor_backed</code>, <code>pct_first_lien</code>, <code>pct_floating_rate</code>, <code>pct_covenant_lite</code>, <code>pct_par_with_pik</code>, <code>borrower_count</code>, <code>sector_hhi</code>, <code>largest_sector_weight</code>. The knowledge-graph annotations on <code>borrower</code> in <code>model/canonical/loan_servicing.yaml</code> define edges <code>IN_SECTOR</code>, <code>LOCATED_IN</code> and <code>SPONSORED_BY</code>, and <code>loan_facility</code> defines <code>LENDS_TO</code> (fund → borrower) — useful for questions like "which sponsors' companies do we lend to across funds?"</p>
+</blockquote>
+<h2 id="7-the-cash-flow-life-of-a-direct-loan">7. The cash-flow life of a direct loan</h2>
+<div class="scroll"><pre class="mermaid">sequenceDiagram
+    participant Fund
+    participant Borrower
+    Fund-&gt;&gt;Borrower: FUNDING (par less OID, UPFRONT_FEE_AND_OID retained)
+    loop every quarter
+      Borrower--&gt;&gt;Fund: INTEREST (cash) [+ PIK_CAPITALIZATION non-cash]
+      Borrower--&gt;&gt;Fund: SCHEDULED_AMORTIZATION
+      Borrower--&gt;&gt;Fund: COMMITMENT_FEE on undrawn
+      Fund-&gt;&gt;Fund: loan_position snapshot: principal, FV, rating, status
+    end
+    alt healthy
+      Borrower--&gt;&gt;Fund: PREPAYMENT (+ PREPAYMENT_PREMIUM) or REPAYMENT_AT_MATURITY
+    else stressed
+      Borrower--&gt;&gt;Fund: AMENDMENT_FEE (waiver/reset)
+      Fund-&gt;&gt;Fund: NON_ACCRUAL -&gt; RECOVERY / WRITE_OFF
+    end
+</pre></div>
+<blockquote>
+<p><strong>In our platform:</strong> <code>loan_transaction</code> → <code>silver.fact_loan_transaction</code> with <code>transaction_type</code> in the closed <code>loan_transaction_type</code> vocabulary (shown above, plus <code>PURCHASE</code>, <code>REVOLVER_DRAW</code>, <code>REVOLVER_REPAYMENT</code>), classified into <code>cash_flow_class</code> (FUNDING / INCOME / PRINCIPAL / NON_CASH) for loan IRR (<code>gold.loan_performance_quarterly</code>: <code>loan_irr</code>, <code>moic</code>, <code>funded_amount</code>, <code>cash_received</code>, <code>ks_pme</code>, <code>direct_alpha</code> vs the leveraged loan or HY index). Quarter-end snapshots in <code>silver.fact_loan_position</code> with <code>loan_status</code> ∈ <code>PERFORMING</code>, <code>WATCHLIST</code>, <code>NON_ACCRUAL</code>, <code>REPAID</code>, <code>RESOLVED_RESTRUCTURED</code>, <code>RESOLVED_LOSS</code> and derived <code>is_open</code>.</p>
+</blockquote>
+<h2 id="8-how-private-credit-performs-evidence-with-caveats">8. How private credit performs (evidence, with caveats)</h2>
+<ul>
+<li>The <strong>Cliffwater Direct Lending Index</strong> (CDLI; inception September 2004; &gt;23,000 loans, ~$550bn) reported a 7.5% trailing one-year total return to 30 September 2026, with realised losses below its ~1.0% per year long-term average (per a December 2026 release reported secondarily) [65, 60].</li>
+<li>Munday et al. found private credit funds matched or beat leveraged-loan, high-yield and BDC indices on a PME basis, with direct lending showing low beta [87]; Erel, Flanagan and Weisbach argue that once both debt and equity risk factors are used, net abnormal returns are statistically insignificant — private debt carries equity-like risk [89].</li>
+</ul>
+<blockquote>
+<p><strong>Stakeholder lens (Investment committee):</strong> "income return" and "capital return" tell different stories. A fund can show steady income while marks drift down. Our <code>gold.credit_return_attribution_quarterly</code> splits <code>income_return</code> and <code>capital_return</code> (Q24).</p>
+</blockquote>
+<hr />
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>Private credit = non-bank, privately negotiated, mostly floating-rate loans held to maturity; direct lending to PE-backed middle-market companies is the core.</li>
+<li>Strategies range from senior/unitranche (low loss, moderate return) to mezzanine, ABF, venture debt and opportunistic (higher risk). NAV lending and sub lines lend to funds themselves.</li>
+<li>Growth drivers: bank regulation and retrenchment, sponsor demand for certainty and flexibility, investor demand for floating-rate income, and bank financing of the lenders.</li>
+<li>Size depends on definition: ~$2.1tn (IMF, 2023, incl. dry powder); ~$1.9tn US vehicle assets (Fed, YE2025); ~6% of US business debt (Fed, 2026).</li>
+<li>Vehicles matter: BDCs and evergreen funds add liquidity-mismatch and redemption risk; EU loan-origination funds face AIFMD II rules.</li>
+<li>Our platform models facilities, positions, transactions, borrower financials, covenants and amendments; extend sub-strategies for ABF and venture debt.</li>
+</ul>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol>
+<li>Give three reasons a PE sponsor might choose a unitranche from a direct lender over a BSL.</li>
+<li>Why might a non-sponsored loan carry a wider spread but lower leverage than a sponsored loan?</li>
+<li>Which loan transaction types are non-cash, and why does that matter for IRR?</li>
+<li>A BDC has $1.0bn of assets and $550m of debt. Roughly what is its asset coverage ratio, and is it within the 150% limit?</li>
+<li>Name two definitional reasons the IMF's $2.1tn and the Fed's $1.9tn are not comparable.</li>
+<li>Which columns would show how concentrated a credit fund is by borrower and sector?</li>
+</ol>
+<details><summary>Answers</summary>
+
+1. Certainty and speed of execution, no rating/marketing process, confidentiality, flexible terms (DDTL, PIK), one relationship lender for amendments.
+2. Less competition and less sponsor equity support/repeat flow → higher price; lenders compensate for weaker support with lower leverage, tighter covenants and amortisation.
+3. `PIK_CAPITALIZATION` and `WRITE_OFF`; IRR uses cash flows only, so they are excluded (their economics show up in principal and fair value).
+4. Asset coverage ≈ (assets − non-debt liabilities) / debt ≈ 1,000/550 ≈ 182% → within the 150% minimum (debt/equity ≈ 550/450 ≈ 1.2x).
+5. Different dates (2023 vs YE2025), dry powder included (IMF) vs vehicle assets including leverage (Fed), global vs US-domiciled.
+6. `top10_obligor_concentration`, `obligor_hhi`, `sector_hhi`, `largest_sector_weight`, `borrower_count` in `gold.credit_portfolio_quarterly`.
+</details>

@@ -1,0 +1,9 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+F001-TX00010,F001,2012-12-14,2012-12-03,CALL,CAPITAL_CALL,INVESTMENT,35854797.12,USD,False,Capital call for new investment
+F001-EQ02-INTD,F001,2012-12-12,2012-11-30,DISTRIBUTION,DISTRIBUTION,EQUALIZATION_INTEREST,200789.25,USD,False,Equalisation interest paid to earlier-close investors (not recallable)
+F001-EQ02-RET,F001,2012-12-12,2012-11-30,DISTRIBUTION,DISTRIBUTION,EQUALIZATION_RETURN,16677610.53,USD,True,Equalisation: excess contributions returned to earlier-close investors (recallable)
+F001-EQ02-CC,F001,2012-12-12,2012-11-30,CALL,CAPITAL_CALL,EQUALIZATION,11433613.34,USD,False,Equalisation: subsequent-close investors' share of capital call called before 2012-12-12
+F001-EQ02-MF,F001,2012-12-12,2012-11-30,CALL,CAPITAL_CALL,EQUALIZATION,5042304.99,USD,False,Equalisation: subsequent-close investors' share of management fee called before 2012-12-12
+F001-EQ02-EX,F001,2012-12-12,2012-11-30,CALL,CAPITAL_CALL,EQUALIZATION,201692.2,USD,False,Equalisation: subsequent-close investors' share of fund expenses called before 2012-12-12
+F001-TX00009,F001,2012-12-07,2012-11-23,CALL,CAPITAL_CALL,INVESTMENT,49885814.83,USD,False,Capital call for new investment
+F001-EQ02-INTC,F001,2012-12-12,2012-11-30,CALL,CAPITAL_CALL,EQUALIZATION_INTEREST,200789.26,USD,False,Equalisation interest (7% p.a. simple) charged to subsequent-close investors

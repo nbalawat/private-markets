@@ -1,0 +1,29 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-003-T004,INV-F003-003,F003,2022-12-05,FOLLOW_ON_INVESTMENT,25452981.48,USD,Add-on acquisition of Umberfield Solar at 7.5x EBITDA
+INV-F003-011-T002,INV-F003-011,F003,2022-11-01,FOLLOW_ON_INVESTMENT,3206363.11,USD,Add-on acquisition of Willowmont Behavioral Health at 8.0x EBITDA
+INV-F004-005-T002,INV-F004-005,F004,2022-10-31,FOLLOW_ON_INVESTMENT,10370889.79,USD,Add-on acquisition of Meridianridge Environmental at 8.1x EBITDA
+INV-F005-005-T002,INV-F005-005,F005,2022-10-31,FOLLOW_ON_INVESTMENT,1994778.04,EUR,Add-on acquisition of Meridianridge Environmental at 8.1x EBITDA
+INV-F007-003-T002,INV-F007-003,F007,2022-10-31,FOLLOW_ON_INVESTMENT,2506989.1,USD,Add-on acquisition of Meridianridge Environmental at 8.1x EBITDA
+INV-F010-001-T005,INV-F010-001,F010,2022-12-05,FULL_REALIZATION,29714067.61,USD,IPO sell-down: final block trade
+INV-F012-010-T001,INV-F012-010,F012,2022-12-26,INITIAL_INVESTMENT,116803486.16,USD,Initial investment (minority growth equity)
+INV-F013-011-T002,INV-F013-011,F013,2022-11-04,WRITE_OFF,268468.48,USD,Written off: company wound down after failing to raise
+INV-F014-009-T001,INV-F014-009,F014,2022-10-06,INITIAL_INVESTMENT,6542467.5,USD,Initial investment (Series A/B preferred)
+INV-F014-022-T002,INV-F014-022,F014,2022-12-09,WRITE_OFF,962884.31,USD,Written off: company wound down after failing to raise
+INV-F016-009-T004,INV-F016-009,F016,2022-11-14,FOLLOW_ON_INVESTMENT,7692453.28,EUR,Add-on acquisition of Summitbrook Veterinary Group at 8.6x EBITDA
+INV-F018-002-T012,INV-F018-002,F018,2022-11-28,PARTIAL_REALIZATION,810277.84,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T014,INV-F018-003,F018,2022-12-16,PARTIAL_REALIZATION,913740.94,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T015,INV-F018-004,F018,2022-11-21,PARTIAL_REALIZATION,279127.83,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T008,INV-F018-005,F018,2022-11-21,PARTIAL_REALIZATION,976883.02,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T014,INV-F018-007,F018,2022-11-15,PARTIAL_REALIZATION,1040393.15,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T008,INV-F018-008,F018,2022-11-09,PARTIAL_REALIZATION,247608.94,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T014,INV-F018-009,F018,2022-11-21,PARTIAL_REALIZATION,805451.47,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-013-T009,INV-F018-013,F018,2022-12-08,PARTIAL_REALIZATION,270473.43,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T008,INV-F018-014,F018,2022-12-05,PARTIAL_REALIZATION,904909.6,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-016-T014,INV-F018-016,F018,2022-12-06,PARTIAL_REALIZATION,555848.47,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T017,INV-F018-017,F018,2022-11-21,PARTIAL_REALIZATION,167499.31,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F019-002-T002,INV-F019-002,F019,2022-11-07,PARTIAL_REALIZATION,813360.21,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)
+INV-F019-003-T002,INV-F019-003,F019,2022-11-25,PARTIAL_REALIZATION,2608515.28,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T002,INV-F019-004,F019,2022-11-07,PARTIAL_REALIZATION,379719.09,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-006-T001,INV-F019-006,F019,2022-11-21,INITIAL_INVESTMENT,53507897.3,USD,Secondary purchase of LP interest at 80% of reference NAV
+INV-F019-013-T001,INV-F019-013,F019,2022-12-06,INITIAL_INVESTMENT,154267507.63,USD,Secondary purchase of LP interest at 86% of reference NAV
+INV-F019-014-T002,INV-F019-014,F019,2022-12-12,PARTIAL_REALIZATION,707169.8,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)

@@ -1,0 +1,18 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-003-T002,INV-F002-003,F002,2019-04-09,FOLLOW_ON_INVESTMENT,33061159.76,USD,Add-on acquisition of Orbitpath Distribution at 8.9x EBITDA
+INV-F002-003-T003,INV-F002-003,F002,2019-05-01,FOLLOW_ON_INVESTMENT,25514681.91,USD,Add-on acquisition of Prairiewell Payroll Solutions at 8.2x EBITDA
+INV-F002-005-T003,INV-F002-005,F002,2019-06-10,PARTIAL_REALIZATION,77705411.18,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F002-011-T002,INV-F002-011,F002,2019-05-01,DIVIDEND,34431558.7,USD,Dividend recapitalisation (re-levered to 5.1x EBITDA)
+INV-F003-014-T001,INV-F003-014,F003,2019-06-07,INITIAL_INVESTMENT,127630720.37,USD,Initial investment (control buyout)
+INV-F010-012-T002,INV-F010-012,F010,2019-06-11,FULL_REALIZATION,38137682.08,USD,Sale to Linden Vale Capital (sponsor-to-sponsor)
+INV-F011-005-T001,INV-F011-005,F011,2019-04-02,INITIAL_INVESTMENT,34683603.23,USD,Initial investment (minority growth equity)
+INV-F011-014-T001,INV-F011-014,F011,2019-05-27,INITIAL_INVESTMENT,13669196.99,USD,Initial investment (minority growth equity)
+INV-F013-019-T002,INV-F013-019,F013,2019-06-11,FOLLOW_ON_INVESTMENT,4224047.51,USD,"Series C (pre-money 101m, pro-rata plus)"
+INV-F015-006-T004,INV-F015-006,F015,2019-05-01,FOLLOW_ON_INVESTMENT,5477402.79,EUR,Add-on acquisition of Summitview Precision at 8.4x EBITDA
+INV-F015-007-T002,INV-F015-007,F015,2019-04-10,FULL_REALIZATION,71517183.28,EUR,Sale to strategic acquirer Tessaline Corporation
+INV-F015-008-T003,INV-F015-008,F015,2019-04-22,FOLLOW_ON_INVESTMENT,12071651.49,EUR,Add-on acquisition of Glacierpath Software at 9.8x EBITDA
+INV-F018-001-T006,INV-F018-001,F018,2019-05-27,PARTIAL_REALIZATION,2075733.55,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-006-T006,INV-F018-006,F018,2019-05-10,PARTIAL_REALIZATION,721488.58,USD,Distribution from Penrose Hill Equity Fund IV (underlying realisations)
+INV-F018-011-T002,INV-F018-011,F018,2019-06-17,PARTIAL_REALIZATION,1852000.1,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-012-T006,INV-F018-012,F018,2019-04-23,PARTIAL_REALIZATION,1960890.93,USD,Distribution from Ironbark Partners Fund VI (underlying realisations)
+INV-F018-017-T003,INV-F018-017,F018,2019-06-10,PARTIAL_REALIZATION,1166491.7,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)

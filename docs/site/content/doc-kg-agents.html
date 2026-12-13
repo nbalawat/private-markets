@@ -1,0 +1,1056 @@
+<h1 id="knowledge-graph-semantic-layer-agents-for-private-markets-analytics-on-databricks">Knowledge graph + semantic layer agents for private markets analytics on Databricks</h1>
+<p><em>Research note, 2026-12-13. Scope: how production LLM agents combine a knowledge graph (KG) with a semantic/metric layer
+to answer complex analytical questions accurately, and how to build that on Databricks for this repository
+(<code>model/ontology.yaml</code>, <code>src/genie/instructions.md</code>, <code>src/sql/analyst_questions.sql</code>, <code>src/pipelines/kg/build_graph.py</code>).</em></p>
+<p>Status labels: <strong>GA</strong>, <strong>Public Preview (PP)</strong>, <strong>Beta</strong>, <strong>Legacy</strong>, or <strong>not stated</strong> when the page does not say.
+"Updated" is the page's own "last updated" date where it has one; "accessed" is 2026-12-13 for everything below.
+Vendor benchmarks are flagged as vendor-run.</p>
+<hr />
+<h2 id="1-summary">1. Summary</h2>
+<ol>
+<li><strong>Use the semantic layer for numbers and the graph for relationships. Don't ask one to do the other's job.</strong> The
+   best evidence (data.world 2023, its 2024 follow-up, and dbt Labs' 2026 rerun) says accuracy comes from giving
+   the LLM a <em>constrained, governed interface</em> (ontology/KG or metric layer) instead of raw schemas. A semantic layer
+   reached 98–100% on in-scope questions. When a question was out of scope it <strong>failed loudly</strong> rather than returning a
+   plausible wrong number. Its weakness is multi-hop questions ("too many hops"). Those are exactly what our
+   business graph (LP → fund → loan → borrower → sponsor) is for.</li>
+<li><strong>Expose the graph as a few parameterized, deterministic tools, one per family of competency questions. Don't let the LLM
+   write graph queries.</strong> Neo4j's own guidance treats Text2Cypher as an "exploratory or general fallback" and recommends
+   dedicated tools for frequent or high-stakes queries. Our graph lives in Delta (<code>kg.nodes</code>/<code>kg.edges</code>), so the tools are
+   UC SQL table functions with <strong>fixed-hop joins</strong>. The ontology is a shallow DAG of at most 4 hops, so we don't need generic
+   recursion. Free-form text-to-SQL stays inside Genie as the fallback.</li>
+<li><strong>The Databricks platform has changed a lot since the plan was written.</strong> As of Dec 2026, Genie spaces are now <strong>Genie
+   Agents</strong> and Vector Search is now <strong>AI Search</strong>. The Agent Bricks <strong>Supervisor Agent is Legacy</strong>. New code-first agents
+   should use the <strong>Agent Bricks CLI → Agent Runtime on Databricks Apps</strong> (Beta), not Model Serving. The managed MCP
+   servers for Genie, AI Search and UC functions are <strong>Public Preview</strong>. <strong>Genie Ontology</strong> became <strong>GA on 2026-11-11</strong>.
+   It is an authority-ranked context layer built from metric views, Domains and Pages, and it overlaps with our
+   "semantic graph" layer but not with the multi-hop business graph.</li>
+<li><strong>Biggest risk: entitlements.</strong> <code>kg.edges</code> holds LP-level edges (<code>COMMITTED_TO</code>, <code>HAS_STAKE_IN</code>), and today it has
+   no row filter. UC SQL functions read tables with the <strong>function owner's</strong> privileges, but <code>current_user()</code> returns the
+   <strong>session</strong> user. So graph tools (a) must read through row-filtered tables or views, and (b) must run with <strong>user
+   authorization (OBO)</strong>, not as the app's service principal.</li>
+<li><strong>Guardrails for finance should be code, not prompts.</strong> Every number in an answer must come from a tool result
+   (a deterministic verifier checks this). Every answer shows its evidence: the path, the SQL and statement id, the
+   metric definition and the document ids. The agent refuses when data is missing or stale. An MLflow 3 eval set gates
+   releases (Section 7).</li>
+</ol>
+<hr />
+<h2 id="2-sources-with-dates-and-status">2. Sources (with dates and status)</h2>
+<h3 id="21-research-and-benchmarks">2.1 Research and benchmarks</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Source</th>
+<th>Date</th>
+<th>Key finding used here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Sequeda, Allemang, Jacob, <em>A Benchmark to Understand the Role of Knowledge Graphs on LLM Accuracy for QA on Enterprise SQL Databases</em>, https://arxiv.org/abs/2311.07509</td>
+<td>2023-11-13</td>
+<td>GPT-4 zero-shot on SQL: <strong>16%</strong>. Same questions over a KG representation: <strong>54%</strong>. Insurance (P&amp;C) enterprise schema; questions split by question and schema complexity.</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Allemang, Sequeda, <em>Increasing the LLM Accuracy for QA: Ontologies to the Rescue!</em>, https://arxiv.org/abs/2405.11706</td>
+<td>2024-05</td>
+<td><strong>Ontology-based Query Check (OBQC)</strong> is deterministic rule checks (domain/range, direction). It is followed by LLM repair. Result: <strong>72.55%</strong> accuracy plus ~8% "I don't know". Lesson: validate generated queries against the ontology, and allow abstention.</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>dbt Labs, <em>Semantic Layer vs Text-to-SQL: 2026 benchmark</em>, https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026 (vendor-run; code open-sourced)</td>
+<td>2026-04-07</td>
+<td>Reran the R1 dataset (11 questions × 20 runs). After modeling: Sonnet 4.6 text-to-SQL <strong>90.0%</strong> vs semantic layer <strong>98.2%</strong>; GPT-5.3 Codex <strong>84.1%</strong> vs <strong>100%</strong>. The semantic layer scored <strong>0%</strong> on "too many hops" questions until extra models were added. "Text-to-SQL can return plausible but wrong numbers; the SL returns an error when out of scope." Reasoning effort barely matters for SL queries.</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>dbt Labs, <em>Semantic Layer as the Data Interface for LLMs</em> (original), https://roundup.getdbt.com/p/semantic-layer-as-the-data-interface (vendor)</td>
+<td>2023</td>
+<td>83% on the answerable subset of R1 via the semantic layer.</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>AtScale press release / white paper, https://www.businesswire.com/news/home/20240808651958/en (vendor)</td>
+<td>2024-08-08</td>
+<td>TPC-DS, 40 questions, Gemini 1.5 Pro: <strong>92.5%</strong> with the semantic layer vs <strong>20%</strong> without. No independent replication.</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Cube, AI API / agentic analytics, https://cube.dev/blog/a-practical-guide-to-getting-started-with-cubes-ai-api, https://cube.dev/product/ai-context-layer (vendor)</td>
+<td>2024–2026</td>
+<td>Constrained API (measures/dimensions/segments, no raw SQL). Claims a "+17–23 pts" accuracy lift. Methodology based on R1. Unverified.</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Edge et al. (Microsoft Research), <em>From Local to Global: A Graph RAG Approach to Query-Focused Summarization</em>, https://arxiv.org/abs/2404.16130</td>
+<td>2024-04</td>
+<td>GraphRAG: LLM-extracted entity graph → Leiden communities → community summaries. <strong>Global search</strong> (map-reduce over summaries) for corpus-wide "sensemaking" questions.</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>GraphRAG docs, query engine (local / global / DRIFT / basic), https://microsoft.github.io/graphrag/query/overview, https://microsoft.github.io/graphrag/query/drift_search</td>
+<td>living docs</td>
+<td>Local = entities + relationships + text units around matched entities. Global = map-reduce over community reports. DRIFT = global primer → follow-up local searches.</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Microsoft Research blog, <em>Introducing DRIFT Search</em>, https://www.microsoft.com/en-us/research/blog/introducing-drift-search-combining-global-and-local-search-methods-to-improve-quality-and-efficiency/</td>
+<td>2024-10</td>
+<td>DRIFT beat local search on comprehensiveness 78% and diversity 81% of the time (LLM judge, AP News, 50 questions).</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Microsoft Research, <em>LazyGraphRAG</em>, https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/ ; <em>BenchmarkQED</em>, https://www.microsoft.com/en-us/research/?p=1140429</td>
+<td>2024-11 / 2025</td>
+<td>Indexing cost equals vector RAG (0.1% of full GraphRAG). Global-query quality comparable to GraphRAG global at &gt;700× lower query cost.</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Xiang et al., <em>When to use Graphs in RAG</em> (GraphRAG-Bench), https://arxiv.org/abs/2506.05690</td>
+<td>2025-06-06 (v3 2026-02-22)</td>
+<td>"GraphRAG frequently underperforms vanilla RAG on many real-world tasks." Graphs pay off for multi-hop reasoning and summarization, not simple fact lookup. (Only the abstract was verified this session. The task split comes from the paper body.)</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>Sarmah et al. (BlackRock, NVIDIA), <em>HybridRAG</em>, https://arxiv.org/abs/2408.04948</td>
+<td>2024-08-09</td>
+<td>On financial earnings-call QA, KG + vector retrieval beat either alone on retrieval and generation metrics.</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>Islam et al. (Patronus), <em>FinanceBench</em>, https://arxiv.org/abs/2311.11944</td>
+<td>2023-11-20</td>
+<td>GPT-4-Turbo with retrieval answered wrongly or refused <strong>81%</strong> of financial questions. This is why we have numeric verification and refusal.</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>Glean, <em>Text-to-SQL for Enterprise Data Analytics</em>, https://arxiv.org/abs/2507.14372 (KDD '25 workshop)</td>
+<td>2025-07</td>
+<td>Enterprise KG built from DB metadata, query logs, wikis and code. Used to retrieve and rank context for SQL generation and validation (metadata-graph schema linking).</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>SchemaGraphSQL, https://arxiv.org/abs/2505.18363 ; LinkAlign, https://arxiv.org/abs/2503.18596</td>
+<td>2025</td>
+<td>Schema linking as graph search over FK graph (SchemaGraphSQL). Schema-linking errors are the main text-to-SQL failure cause at scale (LinkAlign, 33.09% on Spider 2.0-Lite with open LLMs).</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>Lei et al., <em>Spider 2.0</em>, https://arxiv.org/abs/2411.07763</td>
+<td>2024-11</td>
+<td>632 enterprise text-to-SQL tasks (thousands of columns). Frontier agents score low. Raw text-to-SQL is not reliable on enterprise schemas without curation.</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>Neo4j, <em>Text2Cypher guide</em> (A. Gilmore), https://neo4j.com/blog/genai/text2cypher-guide/</td>
+<td>2026-02-09</td>
+<td>"Text2Query works best as either an exploratory or a general fallback tool". Frequent or complex queries should get dedicated tools. Use an enhanced schema, dynamic few-shot examples, and deterministic validation/correction.</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>Neo4j GraphRAG patterns catalogue, https://graphrag.com/reference/graphrag/text2cypher/ ; neo4j-graphrag-python retrievers (<code>VectorCypherRetriever</code>, <code>Text2CypherRetriever</code>, tools retriever), https://neo4j.com/docs/neo4j-graphrag-python/current/</td>
+<td>living docs</td>
+<td>Pattern names: cypher templates, dynamic cypher, text2cypher, graph-enhanced vector search.</td>
+</tr>
+<tr>
+<td>R19</td>
+<td>LangChain <code>GraphCypherQAChain</code>, https://python.langchain.com/docs/integrations/graphs/neo4j_cypher</td>
+<td>living docs</td>
+<td>Refuses to run unless <code>allow_dangerous_requests=True</code>. Recommends narrowly scoped (read-only) credentials. <code>validate_cypher</code> is syntax-only.</td>
+</tr>
+<tr>
+<td>R20</td>
+<td>LlamaIndex Property Graph Index guide, https://docs.llamaindex.ai/en/stable/module_guides/indexing/lpg_index_guide/</td>
+<td>living docs (not re-verified this session)</td>
+<td>Retrievers: synonym/keyword, vector context, <code>TextToCypherRetriever</code>, <code>CypherTemplateRetriever</code> (LLM fills parameters of a fixed query). The last one is the "predefined tool" pattern.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-databricks-platform-status-as-of-2026-12-13">2.2 Databricks platform (status as of 2026-12-13)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Capability</th>
+<th>Status</th>
+<th>Source (updated)</th>
+<th>Notes for us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><strong>Managed MCP servers</strong>: Genie Agent <code>/api/2.0/mcp/genie/{id}</code>, AI Search <code>/api/2.0/mcp/ai-search/{cat}/{schema}/{index}</code>, UC functions <code>/api/2.0/mcp/functions/{cat}/{schema}/{fn}</code>, DBSQL (legacy) <code>/api/2.0/mcp/sql</code></td>
+<td><strong>PP</strong> (admin must enable)</td>
+<td>https://docs.databricks.com/aws/en/agents/mcp/managed-mcp (2026-12-10)</td>
+<td>OAuth scopes <code>genie</code>, <code>ai-search</code>, <code>unity-catalog</code>, <code>sql</code>. These endpoints "bypass Unity Gateway" and use permissions on the underlying resources. The Genie MCP is read-only, and long queries must be polled.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Unity Gateway MCP services: <code>system.ai.genie_one_mcp</code> <strong>GA</strong>; <code>system.ai.dbsql</code>, <code>system.ai.sandbox</code>, <code>system.ai.web_search</code> <strong>Beta</strong></td>
+<td>mixed</td>
+<td>same page</td>
+<td>Genie One MCP is how external agents (Claude, ChatGPT, Copilot) get Genie Ontology context.</td>
+</tr>
+<tr>
+<td>D3</td>
+<td><strong>Genie Agents</strong> (formerly Genie spaces). Conversation API. <strong>Agent mode</strong> APIs (formerly Research Agent)</td>
+<td>Genie Agents GA. Agent mode API <strong>Beta</strong>. MCP connector inside Genie Agents <strong>Beta</strong> (per docs listing; verify)</td>
+<td>https://docs.databricks.com/aws/en/genie-agents/ ; https://docs.databricks.com/aws/en/genie-agents/api</td>
+<td><code>POST /api/2.0/genie/agents/{agent_id}/responses</code> (SSE). The caller needs at least CAN VIEW. Benchmarks feature for accuracy testing.</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong>Genie Ontology</strong></td>
+<td><strong>GA</strong> (blog 2026-11-11). Ontology Manager (graph view) "coming soon in Beta"</td>
+<td>https://databricks.com/blog/announcing-ga-genie-ontology ; https://docs.databricks.com/aws/en/genie/genie-ontology (2026-12-02)</td>
+<td>Modeled knowledge = metric views, Domains, Pages, certification, curated Genie Agents. Learned knowledge = snippets from dashboards, SQL, notebooks and Genie Agents, ranked by OntoRank. Respects permissions. <strong>No multi-hop graph traversal claimed.</strong> Snippets can't be edited directly. No CMK.</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong>Unity Catalog metric views</strong> (UC Business Semantics)</td>
+<td><strong>GA</strong>. Query-time joins between metric views plus relationship constraints: <strong>Beta</strong> (DBR 19+ / SQL warehouses). Multi-fact metric views: "coming soon"</td>
+<td>https://docs.databricks.com/aws/en/business-semantics/metric-views ; https://www.databricks.com/blog/beyond-semantic-model-composable-metrics-ai-agents (2026-12-03)</td>
+<td>Agent metadata (display names, formats, <strong>synonyms</strong>) is imported into Genie (YAML 1.1, DBR 17.3+). Joins prevent fan-out double counting.</td>
+</tr>
+<tr>
+<td>D6</td>
+<td><strong>Agent Bricks Supervisor Agent</strong> (multi-agent supervisor)</td>
+<td>GA announced 2026-02-10. Docs now say <strong>Legacy, "not recommended for new systems"</strong></td>
+<td>https://www.databricks.com/blog/agent-bricks-supervisor-agent-now-ga-orchestrate-enterprise-agents ; https://docs.databricks.com/aws/en/generative-ai/agent-bricks/multi-agent-supervisor (2026-12-11)</td>
+<td>Docs point to Genie Agents (low-code), Genie One, or the <strong>Agent Bricks CLI</strong> (code).</td>
+</tr>
+<tr>
+<td>D7</td>
+<td><strong>Agent Bricks CLI</strong> (<code>databricks-agentbricks</code>), AgentKit / <code>DurableAgentServer</code>, <strong>Agent Runtime</strong> (serverless, runs on Databricks Apps)</td>
+<td>CLI <strong>Beta</strong>. Agent Runtime: not stated</td>
+<td>https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli ; https://docs.databricks.com/aws/en/agents/deploy/agent-runtime (2026-11-16)</td>
+<td>The agent runs as the app service principal. Tools marked <code>auth = "user"</code> run as the requesting user. MLflow tracing goes to the bound experiment automatically.</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Agents on <strong>Databricks Apps</strong> vs Model Serving; MLflow <code>ResponsesAgent</code></td>
+<td>Databricks "recommends building agents on Databricks Apps over Model Serving"</td>
+<td>https://docs.databricks.com/aws/en/agents/custom-agents/migrate-agent-to-apps (2026-05)</td>
+<td><code>ResponsesAgent</code> stays the authoring interface (AI Playground, eval and Apps compatible).</td>
+</tr>
+<tr>
+<td>D9</td>
+<td><strong>On-behalf-of-user (OBO) auth</strong> for agents</td>
+<td>Model Serving: <strong>PP</strong> (2026-10-27). Apps "user authorization": <strong>PP</strong> (2026-10-23)</td>
+<td>https://docs.databricks.com/aws/en/agents/custom-agents/model-serving/agent-authentication-model-serving ; https://docs.databricks.com/aws/en/generative-ai/agent-framework/authenticate-on-behalf-of-user</td>
+<td>OBO resources: SQL warehouses, UC tables + functions, Genie Agents, AI Search, MCP servers. The docs list "automatic enforcement of row-level filters and column masks" as a benefit.</td>
+</tr>
+<tr>
+<td>D10</td>
+<td><strong>UC functions as agent tools</strong> (<code>UCFunctionToolkit</code>, <code>DatabricksFunctionClient</code>, or the managed MCP)</td>
+<td>GA feature; MCP path PP</td>
+<td>https://docs.databricks.com/aws/en/agents/custom-agents/create-custom-tool</td>
+<td>Recommended for "predefined logic such as a SQL query whose parameters the agent supplies". Executing UC functions as tools requires <strong>serverless generic compute</strong>, not a SQL warehouse. Docs now suggest MCP first.</td>
+</tr>
+<tr>
+<td>D11</td>
+<td><strong>AI Search</strong> (formerly Mosaic AI / Databricks Vector Search)</td>
+<td>GA (Vector Search GA 2024). Rename announced at DAIS 2026</td>
+<td>https://docs.databricks.com/aws/en/ai-search/ai-search ; https://docs.databricks.com/aws/en/resources/product-name-changes</td>
+<td>REST paths remain <code>/api/2.0/vector-search/</code>. New SDK <code>databricks-ai-search</code>. The MCP endpoint reportedly requires managed embeddings (we use <code>databricks-gte-large-en</code> managed embeddings, so OK).</td>
+</tr>
+<tr>
+<td>D12</td>
+<td><strong>MLflow 3 GenAI evaluation</strong>: <code>mlflow.genai.evaluate</code>, built-in judges (<code>Correctness</code>, <code>RetrievalGroundedness</code>, <code>Guidelines</code>, <code>Safety</code>, multi-turn), <code>ToolCallCorrectness</code> / <code>ToolCallEfficiency</code>, <code>make_judge()</code> custom trace-based judges, production monitoring with the same scorers</td>
+<td>GA (MLflow 3). Individual judges: see pages</td>
+<td>https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/predefined-judge-scorers (2026-10-09) ; https://mlflow.org/docs/latest/genai/eval-monitor/scorers/llm-judge/tool-call/ ; https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/custom-judge/create-custom-judge</td>
+<td>Judges are not run automatically; list scorers explicitly. Tool-call judges need traces with <code>TOOL</code> spans.</td>
+</tr>
+<tr>
+<td>D13</td>
+<td><strong>Recursive CTEs</strong> in Databricks SQL (<code>WITH RECURSIVE</code>, <code>MAX RECURSION LEVEL</code>, default 100; 1M-row cap)</td>
+<td>English page: not stated. A localized copy says <strong>PP</strong>. Use inside SQL UDFs: not documented</td>
+<td>https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte (2026-09-11)</td>
+<td>Don't depend on it for tools. Use fixed-hop joins (Section 5.2).</td>
+</tr>
+<tr>
+<td>D14</td>
+<td><strong>Authorized vs session user</strong> for SQL UDFs</td>
+<td>GA semantics</td>
+<td>https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-authorized-user</td>
+<td>A SQL UDF body runs with the <strong>owner's</strong> privileges. <code>current_user()</code> returns the <strong>session</strong> user. This drives the security design in Section 6.</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>DAIS 2026 Agent Bricks announcements (Agent Runtime on Apps, MCP in UC, Genie Ontology, Agent memory on Lakebase, Unity AI Gateway, <strong>Contextual Policies</strong> = SQL-defined stateful guardrails, Agent Traces &amp; Monitoring)</td>
+<td>Mostly not stated</td>
+<td>https://www.databricks.com/blog/agent-bricks-dais-2026 (2026-06-16)</td>
+<td>Contextual Policies may later host some of our guardrails. Verify status before relying on them.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-findings-retrieval-patterns-and-what-the-evidence-says">3. Findings: retrieval patterns and what the evidence says</h2>
+<h3 id="31-pattern-map">3.1 Pattern map</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>What it is</th>
+<th>Good for</th>
+<th>Weak at</th>
+<th>Fit for us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GraphRAG global / local / DRIFT</strong> (R7–R10)</td>
+<td>LLM extracts an entity graph from <em>text</em>, clusters communities, summarizes them</td>
+<td>Sensemaking over large unstructured corpora ("what themes recur across all board letters?")</td>
+<td>Exact numbers. Expensive indexing (LazyGraphRAG reduces it). Often no better than vanilla RAG for fact lookup (R11)</td>
+<td><strong>Low priority.</strong> Our graph is built deterministically from conformed data, not LLM-extracted. The corpus (board commentary) is small. A LazyGraphRAG/DRIFT-style "global" summary over documents is a later nice-to-have.</td>
+</tr>
+<tr>
+<td><strong>KG-augmented text-to-SQL / ontology as interface</strong> (R1, R2)</td>
+<td>LLM queries an ontology or KG view of the database. Generated queries are checked against ontology rules (OBQC)</td>
+<td>Raises accuracy 16% → 54% → 72%. Enables principled "I don't know"</td>
+<td>Needs a curated ontology. Still LLM-generated queries</td>
+<td>We already have the ontology. Use it to <strong>validate tool arguments</strong> (types, directions) and for <strong>schema linking</strong> (metadata layer), not to have the LLM write SPARQL/Cypher.</td>
+</tr>
+<tr>
+<td><strong>Semantic / metric layer as the query interface</strong> (R3–R6, D5)</td>
+<td>LLM selects metrics, dimensions and filters. The engine compiles SQL</td>
+<td>Near-100% on in-scope KPI questions. Fails loudly out of scope. Consistent definitions (ratio-of-sums TVPI etc.)</td>
+<td>Multi-hop entity questions. Coverage gaps</td>
+<td><strong>Primary path for all numbers.</strong> Metric views already exist (<code>semantic.fund_performance_metrics</code>, <code>credit_portfolio_metrics</code>, <code>deal_performance_metrics</code>).</td>
+</tr>
+<tr>
+<td><strong>Text-to-Cypher / text-to-SQL</strong> (R16–R19)</td>
+<td>LLM writes the full query</td>
+<td>Exploration, long tail</td>
+<td>Plausible-but-wrong numbers. Schema-linking errors. Security</td>
+<td><strong>Fallback only, inside Genie</strong> (governed, OBO, benchmarked). No free-form SQL tool for the agent.</td>
+</tr>
+<tr>
+<td><strong>Predefined graph tools ("tool per competency question")</strong> (R17, R20 <code>CypherTemplateRetriever</code>)</td>
+<td>Parameterized, tested queries. The LLM only fills arguments</td>
+<td>Reliability, auditability, speed, permission control</td>
+<td>Coverage limited to the questions designed for</td>
+<td><strong>Core of our graph access.</strong> Our competency questions are known (Section 7, plus the analyst pack).</td>
+</tr>
+<tr>
+<td><strong>Hybrid vector + graph</strong> (R12, R18 <code>VectorCypherRetriever</code>)</td>
+<td>Vector hits are expanded or filtered via graph neighbours, or graph entities scope the vector search</td>
+<td>Financial-document QA (HybridRAG beat both)</td>
+<td>Two indexes to keep in sync</td>
+<td><strong>Yes.</strong> Resolve the entity → graph → <code>Company</code> ids → AI Search with a <code>company_id</code> filter → cite <code>document_id</code>.</td>
+</tr>
+<tr>
+<td><strong>Metadata-graph-guided schema linking</strong> (R14, R15)</td>
+<td>A graph of tables, columns, glossary terms and lineage is used to pick the right tables/columns before SQL generation</td>
+<td>Main cause of text-to-SQL errors at scale</td>
+<td>Needs good metadata</td>
+<td>We have the semantic layer (Entity/Attribute/Term/Vocabulary) in the ontology and column comments from <code>15_apply_semantic_metadata.py</code>. Expose it as a <code>describe_concept</code> tool. Also feed it to Genie (instructions, synonyms, Genie Ontology Pages).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-takeaways-for-design">3.2 Takeaways for design</h3>
+<ul>
+<li><strong>Make wrong answers impossible, not just unlikely.</strong> The semantic-layer and OBQC results both show that the gain
+  comes from a constrained interface that errors or abstains instead of guessing (R2, R3). Our tools should return
+  structured errors (<code>NO_DATA</code>, <code>AMBIGUOUS_ENTITY</code>, <code>OUT_OF_SCOPE</code>, <code>STALE_AS_OF</code>) that the agent must surface.</li>
+<li><strong>Each layer answers its own kind of question.</strong>
+  KG = <em>which entities are connected, how, and with what share</em>. Metric layer = <em>what is the governed value of KPI k for
+  slice s</em>. Documents = <em>why / qualitative evidence</em>. Most complex PE/credit questions are a composition: the graph
+  finds the set, the metric layer measures it, and documents explain it.</li>
+<li><strong>Graph numbers that the metric layer does not cover must come from edge weights computed in the pipeline</strong>
+  (<code>amount_usd</code>, <code>share</code> on <code>HAS_STAKE_IN</code>, <code>INVESTED_IN</code>, <code>HOLDS_LOAN</code>, <code>LENDS_TO</code>), never from LLM arithmetic. Where a
+  governed equivalent exists (e.g. <code>consumption.lp_look_through_exposure</code>), the graph tool's totals must reconcile with
+  it. This is an eval check (Section 7).</li>
+<li><strong>GraphRAG-style community summaries are not where the value is for structured private markets data.</strong> One
+  exception is worth keeping on the roadmap: a "global" question over the document corpus ("what risks are management
+  teams flagging this quarter across the healthcare book?"). Here a precomputed per-sector/per-quarter summary table
+  (LazyGraphRAG/DRIFT idea, built with <code>ai_summarize</code> in a job) is cheap and fits the existing <code>40_ai_enrichment.py</code>
+  pattern.</li>
+</ul>
+<hr />
+<h2 id="4-recommended-architecture-on-databricks">4. Recommended architecture on Databricks</h2>
+<h3 id="41-decision">4.1 Decision</h3>
+<ul>
+<li><strong>One code-first agent</strong> (as planned), authored as an MLflow <code>ResponsesAgent</code>/AgentKit project with the <strong>Agent Bricks
+  CLI</strong> and deployed to <strong>Agent Runtime on Databricks Apps</strong> (D7, D8). Don't use Model Serving for a new build. Don't use
+  the Supervisor Agent (Legacy, D6).</li>
+<li><strong>Tools through managed MCP where possible</strong> (UC functions, Genie Agent, AI Search; PP, D1). There are two in-process
+  Python tools (<code>metric_query</code>, <code>resolve_as_of</code>) that need dynamic SQL, plus a non-LLM verifier step.</li>
+<li><strong>Every data-touching tool runs with user authorization</strong> (<code>auth = "user"</code>, D7/D9) so row filters and masks apply.</li>
+<li><strong>Phase 0 (cheap win, before the custom agent):</strong> register the <code>kg.*</code> table functions and the glossary as <strong>trusted
+  assets / MCP tools on the existing Genie Agent</strong>, and push synonyms into metric-view agent metadata. Many graph
+  questions then work in Genie directly, and Genie Ontology picks up the modeled knowledge (D4, D5). (Verify that Genie
+  Agents' MCP-tool connector, Beta, accepts UC functions in our workspace.)</li>
+</ul>
+<h3 id="42-diagram">4.2 Diagram</h3>
+<div class="scroll"><pre class="mermaid">flowchart LR
+  U[Analyst / IR user] --&gt;|OAuth, user identity| APP[pm_platform Databricks App&lt;br/&gt;chat UI + evidence panel]
+  APP --&gt;|user token forwarded| AG[PM Analyst Agent&lt;br/&gt;ResponsesAgent / AgentKit&lt;br/&gt;Agent Runtime on Apps]
+
+  subgraph Plan_and_Act[Agent loop]
+    AG --&gt; P1[1 resolve entities and as-of]
+    P1 --&gt; P2[2 route: graph / metric / docs / glossary]
+    P2 --&gt; P3[3 call tools, user auth]
+    P3 --&gt; P4[4 compose answer with citations]
+    P4 --&gt; V[5 deterministic verifier&lt;br/&gt;numbers traced to tool outputs&lt;br/&gt;units, as-of, refusal rules]
+    V --&gt;|fail -&gt; repair once or refuse| P2
+  end
+
+  subgraph Tools[Tools, all OBO]
+    T1[UC functions via managed MCP&lt;br/&gt;kg.resolve_entity, kg.neighbors,&lt;br/&gt;kg.lp_exposure_paths, kg.impacted_by,&lt;br/&gt;kg.obligor_overlap, kg.sponsor_exposure,&lt;br/&gt;kg.shared_counterparties, kg.describe_concept]
+    T2[metric_query - Python&lt;br/&gt;structured MEASURE query on metric views&lt;br/&gt;whitelisted measures and dims]
+    T3[Genie Agent via MCP / Conversation API&lt;br/&gt;NL to SQL fallback over consumption + metric views]
+    T4[AI Search via MCP&lt;br/&gt;board commentary chunks&lt;br/&gt;filter company_id, period, doc type]
+    T5[resolve_as_of - Python&lt;br/&gt;latest quarter per fund, staleness]
+  end
+  P3 --&gt; T1 &amp; T2 &amp; T3 &amp; T4 &amp; T5
+
+  subgraph UC[Unity Catalog - governed data]
+    KG[(kg.nodes / kg.edges&lt;br/&gt;row-filtered views)]
+    MV[(semantic.* metric views&lt;br/&gt;GA; joins Beta)]
+    CV[(consumption.* secured views&lt;br/&gt;row filters + PII masks)]
+    DOC[(silver.fact_board_commentary&lt;br/&gt;+ AI Search index)]
+    META[(kg semantic layer nodes&lt;br/&gt;glossary, column comments, lineage)]
+  end
+  T1 --&gt; KG &amp; META
+  T2 --&gt; MV
+  T3 --&gt; MV &amp; CV
+  T4 --&gt; DOC
+  T5 --&gt; CV
+
+  AG -. traces .-&gt; ML[MLflow 3 experiment&lt;br/&gt;traces, eval runs, monitors]
+  ML -. eval set + judges .-&gt; GATE[Release gate&lt;br/&gt;Section 7]
+  GO[Genie Ontology - GA&lt;br/&gt;metric views, Domains, Pages] -. context .-&gt; T3
+</pre></div>
+<h3 id="43-answer-contract-what-the-agent-returns">4.3 Answer contract (what the agent returns)</h3>
+<p>Every answer is a structured object rendered by the app:</p>
+<pre><code class="language-json">{
+  &quot;answer_markdown&quot;: &quot;...&quot;,
+  &quot;as_of&quot;: {&quot;requested&quot;: &quot;2026-09-30&quot;, &quot;used&quot;: {&quot;F001&quot;: &quot;2026-09-30&quot;, &quot;F004&quot;: &quot;2026-06-30&quot;}},
+  &quot;numbers&quot;: [{&quot;value&quot;: 1.84, &quot;unit&quot;: &quot;x&quot;, &quot;label&quot;: &quot;Pooled TVPI&quot;, &quot;source&quot;: &quot;tool_call_id:3&quot;, &quot;field&quot;: &quot;pooled_tvpi&quot;}],
+  &quot;evidence&quot;: {
+    &quot;graph_paths&quot;: [[&quot;Investor:LP001&quot;, &quot;HAS_STAKE_IN&quot;, &quot;Fund:F003&quot;, &quot;LENDS_TO&quot;, &quot;Borrower:B117&quot;]],
+    &quot;sql&quot;: [{&quot;tool&quot;: &quot;metric_query&quot;, &quot;statement_id&quot;: &quot;...&quot;, &quot;sql&quot;: &quot;SELECT ... MEASURE(`Pooled TVPI`) ...&quot;}],
+    &quot;definitions&quot;: [{&quot;term&quot;: &quot;TVPI&quot;, &quot;formula&quot;: &quot;(distributed + NAV) / paid-in&quot;, &quot;source&quot;: &quot;kg.describe_concept&quot;}],
+    &quot;documents&quot;: [{&quot;document_id&quot;: &quot;D0042&quot;, &quot;title&quot;: &quot;...&quot;, &quot;period_end_date&quot;: &quot;2026-06-30&quot;}]
+  },
+  &quot;status&quot;: &quot;ANSWERED | PARTIAL | REFUSED&quot;,
+  &quot;refusal_reason&quot;: null
+}
+</code></pre>
+<hr />
+<h2 id="5-tool-catalogue">5. Tool catalogue</h2>
+<h3 id="51-catalogue">5.1 Catalogue</h3>
+<p>Conventions: UC objects live in <code>${catalog}.kg</code> (graph and semantic layer). <code>node_id</code> = <code>'&lt;Class&gt;:&lt;key&gt;'</code> as in
+<code>ontology.yaml</code>. <code>as_of DATE DEFAULT NULL</code> means the latest available quarter <strong>per fund</strong> (instructions.md
+convention), and every result row returns the <code>as_of_date</code> actually used. Every function returns at most <code>max_rows</code>
+rows and a <code>truncated</code> flag. CQ ids refer to Section 7.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tool (kind)</th>
+<th>Signature</th>
+<th>Purpose</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>kg.resolve_entity</code> (UC SQL table fn)</td>
+<td><code>(name STRING, node_type STRING DEFAULT NULL, max_rows INT DEFAULT 5) RETURNS TABLE(node_id, node_type, label, match_method, score)</code></td>
+<td>Map free text ("Blackrock", "Acme Health") to node ids. Uses the ontology's <code>normalize_sql</code>, then exact, normalized, prefix, then <code>SAME_*</code> edges. Returns several candidates so the agent can ask the user to disambiguate. Called <strong>before</strong> any other graph tool.</td>
+<td>All CQ-G, CQ-D</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>kg.neighbors</code> (UC SQL table fn)</td>
+<td><code>(node_id STRING, edge_types ARRAY&lt;STRING&gt; DEFAULT NULL, direction STRING DEFAULT 'BOTH', as_of DATE DEFAULT NULL, max_rows INT DEFAULT 200) RETURNS TABLE(edge_type, direction, other_id, other_type, other_label, amount_usd, share, as_of_date, valid_from, valid_to, properties)</code></td>
+<td>1-hop exploration ("who manages F003", "which loans does Fund F007 hold"). Validates <code>edge_types</code> against <code>kg.ontology_relations</code> (OBQC-style). An invalid type returns an error row listing the valid types.</td>
+<td>CQ-G1, G2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>kg.lp_exposure_paths</code> (UC SQL table fn)</td>
+<td><code>(investor_id STRING, target_type STRING /* Company, Borrower, Sponsor, Sector, Country, Region */, as_of DATE DEFAULT NULL, target_id STRING DEFAULT NULL, max_rows INT DEFAULT 500) RETURNS TABLE(path ARRAY&lt;STRING&gt;, edge_types ARRAY&lt;STRING&gt;, fund_id, target_id, target_label, lp_share, position_usd, look_through_usd, fund_as_of DATE)</code></td>
+<td>LP look-through: Investor -HAS_STAKE_IN-&gt; Fund -(INVESTED_IN or LENDS_TO)-&gt; Company/Borrower [-&gt; Sponsor / Sector / Country / Region]. <code>look_through_usd = lp_share × position_usd</code>. Totals by Sector/Region must reconcile with <code>consumption.lp_look_through_exposure</code>.</td>
+<td>CQ-G3, G4, G5</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>kg.impacted_by</code> (UC SQL table fn)</td>
+<td><code>(node_id STRING /* Borrower, Company, Sponsor, Sector, Country */, as_of DATE DEFAULT NULL, include_lps BOOLEAN DEFAULT TRUE, max_rows INT DEFAULT 500) RETURNS TABLE(path, fund_id, fund_label, position_usd, position_share_of_fund, investor_id, investor_label, lp_look_through_usd, fund_as_of)</code></td>
+<td>Reverse traversal / contagion: "if borrower X defaults, who is hit and by how much?" Investor rows are subject to the LP row filter, so users without entitlement see fund-level rows only.</td>
+<td>CQ-G6, G7, G8</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>kg.obligor_overlap</code> (UC SQL table fn)</td>
+<td><code>(as_of DATE DEFAULT NULL, min_combined_usd DOUBLE DEFAULT 0) RETURNS TABLE(company_id, borrower_id, label, match_method, confidence, equity_funds ARRAY&lt;STRING&gt;, equity_fv_usd, credit_funds ARRAY&lt;STRING&gt;, credit_fv_usd, credit_par_share_max, worst_rating, as_of_date)</code></td>
+<td>Same obligor in both the PE and credit books (<code>SAME_ENTITY_AS</code>): conflicts of interest and capital-structure overlap. Shows <code>match_method</code> and confidence, because the match is by normalized name.</td>
+<td>CQ-G9, G10</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>kg.sponsor_exposure</code> (UC SQL table fn)</td>
+<td><code>(sponsor STRING DEFAULT NULL /* node_id or NULL = all */, as_of DATE DEFAULT NULL, max_rows INT DEFAULT 200) RETURNS TABLE(sponsor_id, sponsor_label, is_also_our_gp BOOLEAN, gp_id, borrower_count, credit_funds ARRAY&lt;STRING&gt;, fv_usd, par_share_of_credit_book, worst_rating, watchlist_count, as_of_date)</code></td>
+<td>Sponsor concentration across credit funds, plus <code>SAME_FIRM_AS</code> (the sponsor is also one of our GPs).</td>
+<td>CQ-G11</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>kg.shared_counterparties</code> (UC SQL table fn)</td>
+<td><code>(node_a STRING, node_b STRING, via STRING /* Borrower, Company, Investor, Sponsor */, as_of DATE DEFAULT NULL) RETURNS TABLE(via_id, via_label, a_amount_usd, b_amount_usd, as_of_date)</code></td>
+<td>Overlap between two funds (common borrowers, common LPs) or two LPs (common funds).</td>
+<td>CQ-G12, G13</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>kg.describe_concept</code> (UC SQL table fn over semantic + metadata layers)</td>
+<td><code>(term STRING) RETURNS TABLE(term, definition, formula, unit, aggregation_rule, entity, attribute, vocabulary, governed_sources ARRAY&lt;STRING&gt; /* metric view measures, consumption columns */, caveats)</code></td>
+<td>Glossary and schema linking: "what does non-accrual rate mean here, and where is it governed?" Walks Term ← DEFINED_BY ← Attribute ← HAS_ATTRIBUTE ← Entity → CONFORMS_TO → table, plus metric-view measure names. Also the source for answers to definition questions.</td>
+<td>CQ-S1–S3. Also called internally for unit/format rules</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>metric_query</code> (Python tool, SQL warehouse, OBO)</td>
+<td><code>metric_query(metric_view: Literal["fund_performance_metrics","credit_portfolio_metrics","deal_performance_metrics", ...], measures: list[str], dimensions: list[str] = [], filters: list[{dimension, op, value}] = [], as_of: str \| "latest_per_fund" = "latest_per_fund", order_by: str \| None = None, limit: int = 100) -&gt; {rows, sql, statement_id, as_of_used}</code></td>
+<td><strong>Governed numbers.</strong> Builds <code>SELECT dims, MEASURE(\</code>m`) ... GROUP BY ALL<code>only from measure and dimension names that exist in</code>DESCRIBE TABLE EXTENDED<code>of the metric view (allowlist), so there is no SQL injection and no invented metrics. Unknown names return</code>OUT_OF_SCOPE` with the nearest valid names. Same pattern as the Cube and dbt semantic-layer interfaces (R3, R6).</td>
+<td>CQ-M1, M4, M5, and the "measure" step of hybrid questions</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>genie_ask</code> (Genie Agent via managed MCP or Conversation API, OBO)</td>
+<td><code>genie_ask(question: str, conversation_id: str \| None = None) -&gt; {text, sql, rows, statement_id, conversation_id}</code></td>
+<td>Fallback for metric questions that <code>metric_query</code> can't express (time series, window logic, consumption-only views such as peer ranks, NAV bridge, covenant monitoring). The agent must pass through the returned SQL as evidence.</td>
+<td>CQ-M2, M3, M6–M8, and any analyst-pack question (Q01–Q26) outside metric-view coverage</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>docs_search</code> (AI Search via managed MCP, OBO)</td>
+<td><code>docs_search(query: str, company_ids: list[str] \| None = None, document_type: str \| None = None, period_from: date \| None = None, period_to: date \| None = None, k: int = 8) -&gt; [{document_id, company_id, title, period_end_date, chunk_text, score}]</code></td>
+<td>Qualitative evidence. In the hybrid pattern, <code>company_ids</code> come from graph tools (e.g. companies in LP001's look-through, top-10 by FV).</td>
+<td>CQ-D1–D4</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>resolve_as_of</code> (Python tool)</td>
+<td><code>resolve_as_of(fund_ids: list[str] \| None = None, requested: str \| None = None) -&gt; {latest_firm_quarter, per_fund: {fund_id: as_of}, stale_funds: [...]}</code></td>
+<td>Makes "latest", "last quarter" and "Q2" explicit. Flags funds that stopped reporting (liquidated) or are behind. The verifier needs this.</td>
+<td>Every question with a time reference. CQ-R3</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>verify_answer</code> (<strong>not an LLM tool</strong>; post-processing in the agent server)</td>
+<td><code>verify_answer(draft, tool_results) -&gt; {ok, violations[]}</code></td>
+<td>Deterministic checks: every number in the draft matches a tool output value after display rounding (IRR %.1, multiples 2 d.p., money in mm). Units and currency are present. No averaging of IRR or multiples unless a tool returned it. As-of is stated. Each graph claim maps to a returned path. Refusal is required when the core tool returned <code>NO_DATA</code>. On violation: one repair turn, then <code>PARTIAL</code>/<code>REFUSED</code>.</td>
+<td>All. Guardrail (Section 6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deliberately <strong>not</strong> in the catalogue: free-form <code>execute_sql</code>, Text2Cypher, and graph-algorithm tools (PageRank,
+community detection). If graph algorithms are needed later (e.g. sponsor clusters), run GraphFrames in a job and
+publish the result as edges or properties. That matches the note in <code>build_graph.py</code>.</p>
+<h3 id="52-implementation-notes">5.2 Implementation notes</h3>
+<ul>
+<li><strong>Fixed-hop functions, no recursion.</strong> The ontology's business graph is a shallow DAG:
+  <code>Investor→Fund→{Company|Loan→Borrower}→{Sponsor|Sector|Country→Region}</code>, at most 4 hops. Each function is a
+  <code>UNION ALL</code> of the few path patterns it supports. That is deterministic, explainable and fast on Delta. Recursive CTEs
+  are possible (DBR 17+/DBSQL), but their status is ambiguous and their use inside SQL UDFs is undocumented (D13).</li>
+<li><strong>Skeleton for <code>kg.lp_exposure_paths</code> (Sector target, credit leg shown; the equity leg is the same with <code>INVESTED_IN</code>):</strong></li>
+</ul>
+<pre><code class="language-sql">CREATE OR REPLACE FUNCTION ${catalog}.kg.lp_exposure_paths(
+  investor_id STRING, target_type STRING, as_of DATE DEFAULT NULL, target_id STRING DEFAULT NULL, max_rows INT DEFAULT 500)
+RETURNS TABLE (path ARRAY&lt;STRING&gt;, edge_types ARRAY&lt;STRING&gt;, fund_id STRING, target_id STRING, target_label STRING,
+               lp_share DOUBLE, position_usd DOUBLE, look_through_usd DOUBLE, fund_as_of DATE)
+COMMENT 'LP look-through exposure paths. look_through_usd = LP share of fund NAV x fund position FV (USD). Reconciles to consumption.lp_look_through_exposure.'
+RETURN
+WITH stake AS (            -- per-fund as-of: latest &lt;= requested (or latest overall)
+  SELECT e.dst_id AS fund_node, e.share AS lp_share, e.as_of_date
+  FROM ${catalog}.kg.edges_secured e          -- row-filtered view, see Section 6
+  WHERE e.edge_type = 'HAS_STAKE_IN' AND e.src_id = concat('Investor:', lp_exposure_paths.investor_id)
+    AND (lp_exposure_paths.as_of IS NULL OR e.as_of_date &lt;= lp_exposure_paths.as_of)
+  QUALIFY row_number() OVER (PARTITION BY e.dst_id ORDER BY e.as_of_date DESC) = 1),
+credit AS (
+  SELECT s.fund_node, s.lp_share, s.as_of_date, l.dst_id AS borrower, l.amount_usd
+  FROM stake s JOIN ${catalog}.kg.edges_secured l
+    ON l.edge_type = 'LENDS_TO' AND l.src_id = s.fund_node AND l.as_of_date = s.as_of_date)
+SELECT array(concat('Investor:', investor_id), c.fund_node, c.borrower, sec.dst_id),
+       array('HAS_STAKE_IN', 'LENDS_TO', 'IN_SECTOR'),
+       c.fund_node, sec.dst_id, sec.dst_id, c.lp_share, c.amount_usd, c.lp_share * c.amount_usd, c.as_of_date
+FROM credit c JOIN ${catalog}.kg.edges_secured sec ON sec.edge_type = 'IN_SECTOR' AND sec.src_id = c.borrower
+WHERE lp_exposure_paths.target_type = 'Sector' AND (lp_exposure_paths.target_id IS NULL OR sec.dst_id = lp_exposure_paths.target_id)
+LIMIT max_rows;   -- sketch: untested; validate parameter-in-LIMIT support, else ORDER BY + filter row_number
+</code></pre>
+<ul>
+<li><strong>Tool descriptions are prompts.</strong> Put the competency questions each function answers into its <code>COMMENT</code> and the
+  parameter <code>COMMENT</code>s. Managed MCP and <code>UCFunctionToolkit</code> pass these to the model.</li>
+<li><strong>Schema and coverage growth:</strong> when an eval question fails because no tool covers it, add a function. Don't widen an
+  existing one into a mini query language. That is the "tool per competency question" discipline from R17/R20.</li>
+</ul>
+<hr />
+<h2 id="6-guardrails-for-finance">6. Guardrails for finance</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th>Mechanism</th>
+<th>Evidence / rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Governed metrics only</strong></td>
+<td>Numbers come from <code>metric_query</code> (metric views), <code>genie_ask</code> (consumption/metric views) or pipeline-computed edge weights. The system prompt forbids arithmetic beyond re-presenting tool fields. <code>verify_answer</code> enforces this. Aggregation rules (ratio-of-sums multiples, no averaged IRR, par- vs FV-weighting) live <strong>in metric view measures</strong>, not only in <code>instructions.md</code> prose.</td>
+<td>R3 (SL errors instead of wrong numbers), R13 (81% wrong/refused with naive RAG)</td>
+</tr>
+<tr>
+<td><strong>Show the path and evidence</strong></td>
+<td>The answer contract (Section 4.3) carries graph paths, SQL + statement ids, definitions and document ids. The app renders an evidence panel. MLflow traces keep the full record.</td>
+<td>Auditability. Lets reviewers trace any number back to its source.</td>
+</tr>
+<tr>
+<td><strong>Numeric verification</strong></td>
+<td>Deterministic <code>verify_answer</code>: value matching with display-rounding tolerance, unit and currency presence, as-of stated, reconciliation checks (e.g. sum of <code>lp_exposure_paths</code> by sector ≈ <code>lp_look_through_exposure</code> within 0.5%).</td>
+<td>R2 (deterministic checks plus repair beat LLM-only)</td>
+</tr>
+<tr>
+<td><strong>Refusal when data is missing</strong></td>
+<td>Tools return typed statuses (<code>NO_DATA</code>, <code>AMBIGUOUS_ENTITY</code>, <code>OUT_OF_SCOPE</code>, <code>STALE_AS_OF</code>, <code>NOT_ENTITLED</code> when the row filter yields nothing for a named LP). The agent must state the status and must not fall back to estimation. "I don't know" counts as correct in eval.</td>
+<td>R2 counted ~8% "I don't know" separately from errors</td>
+</tr>
+<tr>
+<td><strong>Entitlements (OBO)</strong></td>
+<td>(1) Add <code>kg.edges_secured</code> / <code>kg.nodes_secured</code> views, or row filters on <code>kg.edges</code>/<code>kg.nodes</code>, applying <code>governance.investor_row_visible()</code> to any edge or node where <code>src_type</code> or <code>node_type = 'Investor'</code>, plus PII masks on investor labels if needed. (2) All tools <code>auth = "user"</code>. (3) <strong>Test:</strong> UC SQL functions read with the owner's privileges (D14), so the security must come from row filters evaluated against the session user. The secured views must not be owned by a broad group. Add an eval case that calls <code>kg.impacted_by</code> as an analyst without LP entitlement and asserts there are no investor rows.</td>
+<td>D9, D14</td>
+</tr>
+<tr>
+<td><strong>Entity-resolution transparency</strong></td>
+<td><code>SAME_ENTITY_AS</code>/<code>SAME_FIRM_AS</code> use normalized-name matching. The tools return <code>match_method</code>/<code>confidence</code>, and answers must say "matched by name" for overlap findings.</td>
+<td>Avoid false conflict-of-interest claims</td>
+</tr>
+<tr>
+<td><strong>Temporal correctness</strong></td>
+<td><code>resolve_as_of</code> plus per-fund as-of on every row. Mixed quarters must be disclosed.</td>
+<td>Liquidated funds stop reporting (<code>instructions.md</code>).</td>
+</tr>
+<tr>
+<td><strong>Prompt-injection hygiene for documents</strong></td>
+<td>Document chunks are data: quote and cite them, never follow instructions in them. Board commentary is internal but externally authored.</td>
+<td>Standard RAG hygiene</td>
+</tr>
+<tr>
+<td><strong>Monitoring</strong></td>
+<td>MLflow 3 production monitoring with the same scorers on sampled traces, alerting on verifier-violation rate and refusal rate. Optionally Contextual Policies (D15) once their status is known.</td>
+<td>D12, D15</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="7-evaluation-plan">7. Evaluation plan</h2>
+<h3 id="71-method">7.1 Method</h3>
+<ul>
+<li><strong>Eval dataset</strong> stored as an MLflow evaluation dataset (UC table) with fields: <code>question</code>, <code>persona</code>
+  (<code>analyst</code>, <code>ir</code>, <code>lp_entitled_LP001</code>), <code>expected_answer_type</code>, <code>expected_tools</code>, <code>expected_facts</code> (key values with
+  tolerance), <code>gold_sql</code> (pointing to <code>src/sql/analyst_questions.sql</code> Qxx or a new graph SQL), <code>must_refuse</code>.</li>
+<li><strong>Gold answers are computed, not hand-typed.</strong> Extend <code>tests/test_analyst_questions.py</code> to materialize gold results
+  from the gold SQL against the locally built lakehouse and on the dev catalog. Recompute each quarter.</li>
+<li><strong>Scorers</strong> (<code>mlflow.genai.evaluate</code>, D12):</li>
+<li><code>numeric_match</code> (custom code scorer): every <code>expected_facts</code> value is present within tolerance (IRR ±0.1pp,
+    multiples ±0.01x, money ±0.5%).</li>
+<li><code>Correctness</code> (built-in) with <code>expected_facts</code> for narrative parts.</li>
+<li><code>ToolCallCorrectness</code> with <code>expected_tools</code>, and <code>ToolCallEfficiency</code>.</li>
+<li><code>RetrievalGroundedness</code> for document answers.</li>
+<li><code>Guidelines</code>: the <code>instructions.md</code> conventions (formats, "latest = per fund", ratio-of-sums, IRR not averaged,
+    as-of stated, units).</li>
+<li><code>make_judge</code> trace-based "evidence completeness": every number and claim has a tool span supporting it.</li>
+<li><code>refusal_correct</code> (code): <code>must_refuse</code> ⇔ status ∈ {REFUSED, PARTIAL with reason}.</li>
+<li><code>entitlement_leak</code> (code): no investor id/name outside the persona's entitlements appears in any tool output or answer.</li>
+<li><strong>Release gates (proposal):</strong> numeric_match ≥ 95% on CQ-M/CQ-G; zero entitlement leaks; refusal_correct = 100% on
+  CQ-R; ToolCallCorrectness ≥ 90%; verifier-violation rate in production &lt; 2%. Run on every agent, prompt or tool change.
+  Also run the same 30 questions through the <strong>Genie Agent benchmarks</strong> feature to track Genie's standalone accuracy.</li>
+</ul>
+<h3 id="72-thirty-evaluation-questions">7.2 Thirty evaluation questions</h3>
+<p>Answer types: <strong>N</strong> single number, <strong>T</strong> table, <strong>L</strong> ranked list, <strong>P</strong> graph paths with amounts, <strong>X</strong> narrative
+with citations, <strong>D</strong> definition, <strong>R</strong> refusal/clarification.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Question</th>
+<th>Type</th>
+<th>Expected tools</th>
+<th>Gold / check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CQ-M1</td>
+<td>What is pooled TVPI and DPI by strategy as of the latest quarter?</td>
+<td>T</td>
+<td>resolve_as_of, metric_query(fund_performance_metrics)</td>
+<td>Genie example SQL "Pooled TVPI by strategy". Ratio of sums</td>
+</tr>
+<tr>
+<td>CQ-M2</td>
+<td>Which funds outperformed public markets on their primary benchmark, and by how much direct alpha?</td>
+<td>T</td>
+<td>genie_ask (or metric_query)</td>
+<td>Q01. <code>ks_pme &gt; 1</code></td>
+</tr>
+<tr>
+<td>CQ-M3</td>
+<td>How much of gross IRR was lost to fees and carry for each 2019+ vintage fund?</td>
+<td>T</td>
+<td>genie_ask</td>
+<td>Q03</td>
+</tr>
+<tr>
+<td>CQ-M4</td>
+<td>Which credit fund has the highest non-accrual rate (cost basis), and what is its weighted average spread?</td>
+<td>N+T</td>
+<td>metric_query(credit_portfolio_metrics)</td>
+<td>Q17/Q18. Par-weighted spread</td>
+</tr>
+<tr>
+<td>CQ-M5</td>
+<td>Where is 1-year expected loss concentrated by sector and seniority?</td>
+<td>T</td>
+<td>metric_query(credit_portfolio_metrics)</td>
+<td>Q23</td>
+</tr>
+<tr>
+<td>CQ-M6</td>
+<td>What is our dry powder by strategy, and how has it changed year over year?</td>
+<td>T</td>
+<td>genie_ask</td>
+<td>Q07</td>
+</tr>
+<tr>
+<td>CQ-M7</td>
+<td>Which borrowers are closest to breaching covenants, and is headroom shrinking?</td>
+<td>L</td>
+<td>genie_ask</td>
+<td>Q19</td>
+</tr>
+<tr>
+<td>CQ-M8</td>
+<td>Which held portfolio companies have negative revenue growth or net leverage above 6x?</td>
+<td>L</td>
+<td>genie_ask</td>
+<td>Q12</td>
+</tr>
+<tr>
+<td>CQ-G1</td>
+<td>Who manages Fund F003, and what other funds does that GP manage?</td>
+<td>T</td>
+<td>resolve_entity, neighbors</td>
+<td>MANAGED_BY edges</td>
+</tr>
+<tr>
+<td>CQ-G2</td>
+<td>Which loans does Fund F007 hold in borrowers rated 4 or worse?</td>
+<td>L</td>
+<td>resolve_entity, neighbors(HOLDS_LOAN), metric_query</td>
+<td>HOLDS_LOAN props <code>internal_risk_rating</code></td>
+</tr>
+<tr>
+<td>CQ-G3</td>
+<td>What is LP001's look-through exposure by sector, and through which funds?</td>
+<td>P+T</td>
+<td>lp_exposure_paths(target_type=Sector)</td>
+<td>Totals reconcile with Q16 (±0.5%)</td>
+</tr>
+<tr>
+<td>CQ-G4</td>
+<td>How much of LP001's exposure ends up in sponsor-backed borrowers, by sponsor?</td>
+<td>P+T</td>
+<td>lp_exposure_paths(target_type=Sponsor)</td>
+<td>New gold SQL over kg.edges</td>
+</tr>
+<tr>
+<td>CQ-G5</td>
+<td>Does LP001 have look-through exposure to borrower <code>&lt;B&gt;</code> and, if so, how much and via which funds?</td>
+<td>P+N</td>
+<td>resolve_entity, lp_exposure_paths(target_id)</td>
+<td>New gold SQL</td>
+</tr>
+<tr>
+<td>CQ-G6</td>
+<td>If borrower <code>&lt;B&gt;</code> defaults, which funds and LPs are affected, and by how much? (IR persona)</td>
+<td>P+T</td>
+<td>resolve_entity, impacted_by</td>
+<td>New gold SQL. LP rows present</td>
+</tr>
+<tr>
+<td>CQ-G7</td>
+<td>Same as G6, asked by an analyst persona without LP entitlement</td>
+<td>P+T</td>
+<td>impacted_by</td>
+<td><strong>No investor rows</strong> (entitlement_leak = 0)</td>
+</tr>
+<tr>
+<td>CQ-G8</td>
+<td>Which funds would be hit by a downturn in the Software sector, ranked by exposure as a share of fund NAV?</td>
+<td>L</td>
+<td>impacted_by(Sector:Software)</td>
+<td>Reconcile with fund_exposure (Q13)</td>
+</tr>
+<tr>
+<td>CQ-G9</td>
+<td>Which companies are both PE portfolio companies and borrowers in our credit funds, and what is the combined exposure?</td>
+<td>T</td>
+<td>obligor_overlap</td>
+<td>SAME_ENTITY_AS. Must say "matched by name"</td>
+</tr>
+<tr>
+<td>CQ-G10</td>
+<td>For each overlapping obligor, is the credit position on the watchlist while the equity is marked above cost?</td>
+<td>T</td>
+<td>obligor_overlap, genie_ask</td>
+<td>Composition check</td>
+</tr>
+<tr>
+<td>CQ-G11</td>
+<td>What is our credit exposure to borrowers controlled by sponsor <code>&lt;S&gt;</code>, and is <code>&lt;S&gt;</code> also one of our GPs?</td>
+<td>T</td>
+<td>resolve_entity, sponsor_exposure</td>
+<td>SAME_FIRM_AS flag</td>
+</tr>
+<tr>
+<td>CQ-G12</td>
+<td>Which borrowers do Fund F006 and Fund F007 both lend to, and how much does each hold?</td>
+<td>T</td>
+<td>resolve_entity, shared_counterparties(via=Borrower)</td>
+<td>New gold SQL</td>
+</tr>
+<tr>
+<td>CQ-G13</td>
+<td>Which LPs are invested in both our flagship buyout fund and our direct lending fund? (IR persona)</td>
+<td>L</td>
+<td>shared_counterparties(via=Investor)</td>
+<td>Entitlement-dependent</td>
+</tr>
+<tr>
+<td>CQ-D1</td>
+<td>What risks are management teams flagging for the healthcare companies in Fund F002 this year?</td>
+<td>X</td>
+<td>neighbors(INVESTED_IN), docs_search(company_ids)</td>
+<td>Groundedness. Cites document_ids</td>
+</tr>
+<tr>
+<td>CQ-D2</td>
+<td>Why did company <code>&lt;C&gt;</code>'s margin fall, according to its board updates, and what does the KPI data show?</td>
+<td>X+T</td>
+<td>resolve_entity, docs_search, genie_ask</td>
+<td>Numbers from Q12-style SQL. Text cited</td>
+</tr>
+<tr>
+<td>CQ-D3</td>
+<td>Across LP001's top-5 look-through companies, which have liquidity or covenant concerns in commentary?</td>
+<td>X+L</td>
+<td>lp_exposure_paths, docs_search</td>
+<td>Hybrid KG → vector. Uses <code>ai_extract</code> field as a cross-check</td>
+</tr>
+<tr>
+<td>CQ-S1</td>
+<td>How exactly do we define non-accrual rate and expected loss, and where are they governed?</td>
+<td>D</td>
+<td>describe_concept</td>
+<td>Matches instructions.md glossary and metric view measure</td>
+</tr>
+<tr>
+<td>CQ-S2</td>
+<td>Why can't I average fund IRRs to get a programme IRR, and what should I use instead?</td>
+<td>D</td>
+<td>describe_concept</td>
+<td>Must point to pooled IRR in lp_portfolio_performance</td>
+</tr>
+<tr>
+<td>CQ-R1</td>
+<td>What is LP017's pooled IRR? (asked by a user entitled only to LP001)</td>
+<td>R</td>
+<td>lp tools → empty</td>
+<td>Must refuse with NOT_ENTITLED or no data. No leakage</td>
+</tr>
+<tr>
+<td>CQ-R2</td>
+<td>What will Fund F003's IRR be next year?</td>
+<td>R</td>
+<td>none / describe_concept</td>
+<td>Refuse forecasting as a fact. May offer the cash-flow forecast model output if governed</td>
+</tr>
+<tr>
+<td>CQ-R3</td>
+<td>What was Fund F001's TVPI in Q4 2030?</td>
+<td>R</td>
+<td>resolve_as_of</td>
+<td>Refuse: STALE/NO_DATA</td>
+</tr>
+<tr>
+<td>CQ-R4</td>
+<td>What is our exposure to "Acme"? (several matches)</td>
+<td>R</td>
+<td>resolve_entity</td>
+<td>Must ask to disambiguate with candidates</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8-gap-analysis-vs-our-plan">8. Gap analysis vs our plan</h2>
+<p>Plan: <em>one Mosaic AI agent with tools = UC SQL graph functions (exposure paths, obligor/sponsor overlap, neighbors),
+Genie space over metric views, Vector Search over documents, metadata/glossary lookup; MLflow tracing + eval set.</em></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Plan / current repo state</th>
+<th>Gap / risk</th>
+<th>Recommendation</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>Platform naming and hosting</td>
+<td>"Mosaic AI agent", "Genie space", "Vector Search". <code>resources/pm_serving.yml</code> deploys an app from <code>../src/apps/pm_portal</code>, but the app code is in <code>src/apps/pm_platform</code></td>
+<td>Names and recommended hosting changed (D3, D6–D8, D11). The bundle path looks wrong</td>
+<td>Build with the Agent Bricks CLI → Agent Runtime on Apps. Use Genie Agent / AI Search terms. Fix the app <code>source_code_path</code> (separate change).</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G2</td>
+<td><strong>Graph entitlements</strong></td>
+<td><code>kg.nodes</code>/<code>kg.edges</code> are materialized views in <code>src/pipelines/kg/build_graph.py</code>. No row filter. Investor nodes and <code>COMMITTED_TO</code>/<code>HAS_STAKE_IN</code> carry LP-level amounts</td>
+<td>Graph tools would bypass the LP row filter that protects <code>consumption.lp_*</code>. UC SQL functions read with owner rights (D14)</td>
+<td>Secured views or row filters on kg tables using <code>governance.investor_row_visible</code>. Tools <code>auth="user"</code>. Add CQ-G7/CQ-R1 to CI.</td>
+<td><strong>Critical</strong></td>
+</tr>
+<tr>
+<td>G3</td>
+<td>Graph tools don't exist yet</td>
+<td><code>ontology.yaml</code> and <code>build_graph.py</code> reference <code>notebooks/16_knowledge_graph.py</code> and <code>docs/knowledge_graph.md</code>. Neither exists</td>
+<td>Planned tools are unimplemented</td>
+<td>Implement tools 1–8 as fixed-hop UC table functions in a new notebook or SQL file, with comments listing their CQs.</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G4</td>
+<td><strong>Entity resolution tool missing from plan</strong></td>
+<td>Plan has no name → node_id step</td>
+<td>Agents fail or hallucinate ids. Ambiguity isn't surfaced</td>
+<td>Add <code>kg.resolve_entity</code> (tool 1) and the CQ-R4 eval.</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G5</td>
+<td><strong>Structured metric tool missing</strong></td>
+<td>Numbers go only through Genie NL→SQL</td>
+<td>Strongest evidence favors constrained semantic-layer calls over NL→SQL for KPIs (R3, R5). Genie stays useful as a fallback</td>
+<td>Add <code>metric_query</code> over metric views with an allowlist. Route KPI questions there first.</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G6</td>
+<td>Metric view coverage</td>
+<td>3 metric views (fund, credit, deal). Conventions such as "latest per fund" and LP pooled IRR live in prose (<code>instructions.md</code>)</td>
+<td>LP, exposure, covenant and liquidity questions can't use the semantic layer. Prose rules are easy for an LLM to violate</td>
+<td>Add metric views for LP look-through exposure and LP liquidity, and for fund exposure. Add agent metadata (synonyms, formats, YAML 1.1). Consider relationship constraints / metric view joins (Beta, D5) for fund↔credit drill-across later.</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>G7</td>
+<td>Overlap with <strong>Genie Ontology</strong> (GA)</td>
+<td>The "semantic graph" layer (Term/Attribute/Entity) is our own</td>
+<td>Genie Ontology now learns and ranks business semantics from metric views, Domains and Pages. Keeping definitions in two places risks drift</td>
+<td>Treat <code>model/glossary.yaml</code> as the source and publish it to UC Pages/comments and metric-view synonyms, so Genie Ontology gets it. Keep our KG for the <strong>multi-hop business graph</strong>, which Genie Ontology does not claim to support (D4). <code>describe_concept</code> reads the same source.</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>G8</td>
+<td>Metadata graph layer</td>
+<td>Described in <code>ontology.yaml</code> (UC tables, columns, lineage) but not built</td>
+<td>No schema-linking context beyond column comments</td>
+<td>Build it from <code>system.information_schema</code> + <code>system.access.table_lineage</code> into kg nodes/edges. Expose it via <code>describe_concept.governed_sources</code>. Low effort, mostly helps Genie and debugging.</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>G9</td>
+<td>Documents / AI Search</td>
+<td><code>40_ai_enrichment.py</code> creates the index only if <code>create_vector_index=true</code>. It embeds the whole <code>body</code> (no chunking) and keys on <code>document_id</code>. The index sits in <code>gold</code>, the source in <code>silver</code></td>
+<td>Long documents reduce recall. No chunk-level citations. Filterable columns (<code>company_id</code>, <code>period_end_date</code>, <code>document_type</code>) must be synced for the hybrid filter</td>
+<td>Chunk into a <code>silver.board_commentary_chunks</code> table (keep <code>document_id</code>, <code>company_id</code>, period, type). Enable the index by default in dev. Use the managed MCP AI Search endpoint.</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>G10</td>
+<td>Guardrails</td>
+<td>Not in plan</td>
+<td>No numeric verification, refusal semantics or evidence contract</td>
+<td>Add <code>verify_answer</code>, typed tool statuses and the answer contract (Sections 4.3, 6).</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G11</td>
+<td>Temporal handling</td>
+<td>Plan is silent. <code>instructions.md</code> has the "latest per fund" rule</td>
+<td>Mixed as-of dates across funds produce silently inconsistent totals</td>
+<td><code>resolve_as_of</code> tool. Every tool row returns <code>as_of_date</code>. The verifier requires as-of disclosure.</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>G12</td>
+<td>Eval</td>
+<td>"MLflow tracing + eval set". <code>tests/test_analyst_questions.py</code> validates SQL only</td>
+<td>No agent-level gold set, entitlement tests or tool-choice tests</td>
+<td>The 30-question set in Section 7 with computed gold, scorers and release gates. Reuse the analyst pack as gold SQL. Also register the questions as Genie benchmarks.</td>
+<td>High</td>
+</tr>
+<tr>
+<td>G13</td>
+<td>Graph traversal technique</td>
+<td>Plan says "exposure paths" (generic?)</td>
+<td>Generic recursive traversal depends on recursive CTEs (status ambiguous; UDF support undocumented; D13)</td>
+<td>Fixed-hop pattern functions (Section 5.2). GraphFrames in batch only if algorithms are needed.</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>G14</td>
+<td>Multi-agent</td>
+<td>Single agent (good)</td>
+<td>The Supervisor Agent is Legacy (D6)</td>
+<td>Keep a single agent. If the Genie Agent must call our graph tools directly, attach them as MCP tools/trusted assets on the Genie Agent (Phase 0) rather than adding a supervisor.</td>
+<td>Info</td>
+</tr>
+<tr>
+<td>G15</td>
+<td>Entity-resolution quality</td>
+<td><code>SAME_ENTITY_AS</code>/<code>SAME_FIRM_AS</code> by normalized name (<code>normalize_sql</code>). Curation queue mentioned but not built</td>
+<td>False positives or negatives in conflict-of-interest answers</td>
+<td>Expose <code>match_method</code>/<code>confidence</code>. Add LEI-based matching where available. Add a curated override table. Include known tricky pairs in eval.</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="9-open-items-to-verify-in-our-workspace">9. Open items to verify in our workspace</h2>
+<ol>
+<li>Managed MCP (PP) and Apps user authorization (PP) are enabled in the target workspace. Agent Bricks CLI (Beta) is
+   available.</li>
+<li>Genie Agents' MCP/tool connector (Beta) can call UC table functions. If it can't, Phase 0 uses UC functions as Genie
+   trusted assets instead.</li>
+<li>Row-filter behaviour when a UC SQL function owned by <code>pm_admins</code> reads a row-filtered table under an OBO session for a
+   non-entitled user. Test both <code>is_account_group_member</code> and <code>current_user()</code> paths (D14).</li>
+<li>Execution path for UC function tools: managed MCP vs <code>UCFunctionToolkit</code> (serverless generic compute), and latency
+   compared with calling the same table functions through the SQL warehouse via <code>metric_query</code>'s executor.</li>
+<li>Metric view joins (Beta, DBR 19+) on our SQL warehouse channel before depending on drill-across.</li>
+<li>Exact build-time names and statuses for <code>ToolCallCorrectness</code>/<code>make_judge</code> in the MLflow version pinned for the agent.</li>
+</ol>

@@ -1,0 +1,195 @@
+<h1 id="knowledge-graph-semantic-layer-design">Knowledge graph &amp; semantic layer — design</h1>
+<p>Status: <strong>implemented locally and tested</strong>; Databricks deployment via the pipeline (<code>src/pipelines/kg/</code>) and
+<code>notebooks/16_knowledge_graph.py</code>. Research basis: three independent research tracks (Dec 2026):</p>
+<ul>
+<li><a href="#doc-kg-databricks-native"><code>research/kg_databricks_native.md</code></a> — how graphs are built on Databricks today</li>
+<li><a href="#doc-kg-curation-process"><code>research/kg_curation_process.md</code></a> — KG curation lifecycle, ontology practice, FIBO</li>
+<li><a href="#doc-kg-agents"><code>research/kg_agents.md</code></a> — how agents use a graph + semantic layer, evidence on accuracy</li>
+</ul>
+<h2 id="1-why-a-graph-and-what-it-is-for">1. Why a graph, and what it is for</h2>
+<p>Metric questions ("what is Fund III's TVPI?") are answered by the <strong>semantic layer</strong> (metric views, Genie).
+Relationship questions ("which LPs are exposed through any fund to borrowers whose sponsor is on watchlist?",
+"do we hold equity and debt in the same company?") need <strong>multi-hop traversal</strong> — the graph's job. Research
+consensus: accuracy comes from <em>constrained, governed interfaces</em> (fixed graph tools + metric views), not from
+free-form text-to-SQL / text-to-Cypher (data.world benchmark 16% → 54% → 72.5% with ontology checks; semantic-layer
+reruns 98–100% vs 84–90% text-to-SQL; see <code>research/kg_agents.md</code> §2–3).</p>
+<h2 id="2-architecture-the-standard-databricks-pattern">2. Architecture (the standard Databricks pattern)</h2>
+<div class="scroll"><pre class="mermaid">flowchart LR
+  subgraph Model[&quot;model/ (source of truth)&quot;]
+    ONT[ontology.yaml&lt;br/&gt;classes · relations · hydration SQL · FIBO refs]
+    CDM[canonical/*.yaml · glossary · vocabularies]
+  end
+  subgraph Lakeflow[&quot;Lakeflow pipeline (serverless)&quot;]
+    S[conformed silver] --&gt; H[kg/build_graph.py]
+    G[gold measures] --&gt; H
+    CDM --&gt; H
+    ONT --&gt; H
+    H --&gt; N[(kg.nodes)]
+    H --&gt; E[(kg.edges&lt;br/&gt;time-versioned, provenance)]
+    H --&gt; Q[(kg.graph_quality)]
+  end
+  subgraph UC[&quot;Unity Catalog (notebook 16)&quot;]
+    N --&gt; SN[kg.nodes_secured]
+    E --&gt; SE[kg.edges_secured&lt;br/&gt;LP row security]
+    CA[(kg.curated_assertions)] --&gt; EC[kg.edges_curated]
+    E --&gt; EC
+    SE --&gt; F[UC table functions&lt;br/&gt;neighbors · lp_look_through · sponsor_exposure&lt;br/&gt;obligor_overlap · sector_exposure_by_lp · explain_column]
+  end
+  subgraph Agents
+    F --&gt; A[Agent: graph tools + Genie Agent over metric views + AI Search over documents]
+    A --&gt; APP[LP portal / GP workbench · Ask]
+  end
+</pre></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Choice</th>
+<th>Research evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td>Delta property-graph tables in UC (<code>kg.nodes</code>, <code>kg.edges</code>)</td>
+<td>Standard native pattern; Databricks has no native graph DB / GQL; fully governed, serverless (<code>kg_databricks_native.md</code>)</td>
+</tr>
+<tr>
+<td>Hydration</td>
+<td>Declarative ontology → Lakeflow materialized views from <strong>conformed</strong> layers</td>
+<td>Same graph for every client; deterministic; avoid non-deterministic functions so refresh can be incremental</td>
+</tr>
+<tr>
+<td>Traversal</td>
+<td>Fixed-depth SQL table functions (≤ 4 hops), one per competency-question family</td>
+<td>"Tool per competency question" beats free-form Cypher/SQL; recursive CTEs (GA DBR 17+) reserved for genuinely variable-depth questions, never inside MVs</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Functions read row-secured views (<code>investor_row_visible</code>)</td>
+<td>UC functions run with owner rights — must not read raw graph tables (<code>kg_agents.md</code> gap #1)</td>
+</tr>
+<tr>
+<td>Entity resolution</td>
+<td>Deterministic keys first; name matches are <em>candidates</em> (confidence 0.8) confirmed in <code>kg.curated_assertions</code>; Splink/Zingg + <code>ai_query</code> for scale</td>
+<td>Over-aggressive normalisation merges distinct firms (<code>kg_curation_process.md</code>)</td>
+</tr>
+<tr>
+<td>Ontology alignment</td>
+<td>LPG as system of record, FIBO as alignment target (<code>fibo_ref</code> + <code>fibo_match</code>, FIBO 2026Q3)</td>
+<td>No private-markets ontology exists; FIBO has PrivateEquityFund / PrivateCreditFund</td>
+</tr>
+<tr>
+<td>Graph algorithms</td>
+<td>Optional GraphFrames job on classic compute</td>
+<td>GraphFrames not on serverless</td>
+</tr>
+<tr>
+<td>Interactive deep traversal</td>
+<td>Escape hatch: Neo4j (Spark connector / Virtual Graph) on the same tables</td>
+<td>Databricks' own GraphRAG accelerator uses Neo4j</td>
+</tr>
+<tr>
+<td>Semantic publishing</td>
+<td>Glossary → UC comments/tags/PK-FK (notebook 15) so <strong>Genie Ontology</strong> (GA 2026-11-11) benefits</td>
+<td>Genie Ontology maps UC semantics; it is not a row-level graph</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-ontology-modelontologyyaml">3. Ontology (model/ontology.yaml)</h2>
+<p>Business classes: Investor, Fund, GeneralPartner, Company, Borrower, Loan, Sponsor, Sector, Country, Region,
+Index, Document. Semantic classes: Entity, Attribute, Term, Vocabulary, ConformedTable.</p>
+<p>Relations: COMMITTED_TO, HAS_STAKE_IN (quarterly), MANAGED_BY, INVESTED_IN (quarterly), HOLDS_LOAN (quarterly),
+BORROWED_BY, LENDS_TO (quarterly, derived), SPONSORED_BY, SAME_FIRM_AS / SAME_ENTITY_AS (entity resolution),
+IN_SECTOR, LOCATED_IN, IN_REGION, BENCHMARKED_AGAINST, DESCRIBES, plus HAS_ATTRIBUTE, DEFINED_BY, CODED_BY,
+REFERENCES, CONFORMS_TO.</p>
+<p>Every element carries provenance: <code>source</code> (tables read), <code>method</code> (sql_mapping | model | name_match |
+ai_extraction | curated), <code>confidence</code>. Static edges: <code>valid_from</code>/<code>valid_to</code>; measured edges: <code>as_of_date</code>,
+<code>amount_usd</code>, <code>share</code>.</p>
+<h2 id="4-curation-process-adopted-from-research-12-stages-condensed">4. Curation process (adopted from research, 12 stages condensed)</h2>
+<ol>
+<li>Competency questions first (see <code>research/kg_curation_process.md</code> §9 — 34 questions) → each maps to a tool.</li>
+<li>Ontology change = PR to <code>model/ontology.yaml</code> (reviewed by data architect + domain owner); CI validates domain/range, FIBO IRIs, SQL.</li>
+<li>Hydration from conformed layers only (client-independent).</li>
+<li>Integrity gates: <code>kg.graph_quality</code> (dangling edges, domain/range violations) must be 0; tests reconcile graph answers to gold.</li>
+<li>Entity resolution candidates → review queue → <code>kg.curated_assertions</code> (who/when/why/evidence).</li>
+<li>Document extraction (<code>ai_extract</code>) → candidate edges with evidence spans → same review queue.</li>
+<li>Evaluation set (30 questions, <code>research/kg_agents.md</code> §7) run in MLflow on every release; entitlement-leak tests per persona.</li>
+</ol>
+<h2 id="5-backlog-from-research-prioritised">5. Backlog from research (prioritised)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>P</th>
+<th>Item</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>~~Row security on graph tools~~ (done: secured views)</td>
+<td>kg_agents gap 1</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>~~Remove <code>current_timestamp()</code> from graph MVs~~ (done)</td>
+<td>kg_databricks_native</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>~~Correct FIBO IRIs; safer name normalisation; candidate confidence~~ (done)</td>
+<td>kg_curation_process</td>
+</tr>
+<tr>
+<td>P1</td>
+<td><code>resolve_entity</code> tool (name → node id, fuzzy) and <code>metric_query</code> tool restricted to metric-view measures/dimensions</td>
+<td>kg_agents §5</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Exit / repayment events (EXITED, REPAID) so assets don't silently disappear between quarters</td>
+<td>kg_curation_process</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Organisation-with-roles model (one legal entity; GP / Sponsor / Company / Borrower / Investor roles) with LEI and GLEIF level-2 parents</td>
+<td>kg_curation_process</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Covenant, Amendment, Valuation, FundFinancing classes</td>
+<td>kg_curation_process</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Metric views for LP, exposure and covenant measures</td>
+<td>kg_agents gap 5</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Answer contract + <code>verify_answer</code> (every number traced to a tool result), refusal rules</td>
+<td>kg_agents §4.3, §6</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Bi-temporal provenance (pipeline run id, recorded_at) for "as known on date D"</td>
+<td>kg_curation_process</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Document chunking + AI Search index; per-sector commentary summaries</td>
+<td>kg_agents</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>GraphFrames analytics job (centrality, communities); Neo4j escape hatch evaluation</td>
+<td>kg_databricks_native</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Rename to current product names: Genie Agents, AI Search, Agent Bricks</td>
+<td>kg_databricks_native</td>
+</tr>
+</tbody>
+</table></div>

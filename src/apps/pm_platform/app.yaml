@@ -1,0 +1,7 @@
+# Used when deploying the app outside the bundle (databricks apps deploy). The bundle (resources/pm_serving.yml)
+# deploys the same source twice: PM_EXPERIENCE=lp (LP portal) and PM_EXPERIENCE=gp (GP workbench).
+command: ["uvicorn", "server.main:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - {name: PM_APP_MODE, value: databricks}
+  - {name: PM_EXPERIENCE, value: all}
+  - {name: DATABRICKS_WAREHOUSE_ID, valueFrom: sql-warehouse}

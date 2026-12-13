@@ -1,0 +1,9 @@
+# Confirmed engine bugs / convention differences found by the golden dataset. Each applies_to entry is turned into
+# pytest.mark.xfail(strict=True) for exactly those (table, key, column) expectations in tests/test_golden_metrics.py:
+# when a bug is fixed the test XPASSes and fails strictly, prompting removal of the entry.
+# Resolved (engine fixed, expectations regenerated): BUG-FACILITY-SCD1 (point-in-time facility terms), BUG-YTW-CALLS (every
+# coupon date at the call price in force; NaN protection handled), BUG-LP-COMMIT-FX (commitment-month spot), TOOL-PD-SPLIT
+# (data-derived out-of-time split, evaluation skipped on an empty test set), CONV-PEER-TIES (one mid-rank peer_rank for gold
+# and the library; linear boundaries).
+issues: []
+uncoverable: []

@@ -1,0 +1,4 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F001-003-T001,INV-F001-003,F001,2013-08-23,INITIAL_INVESTMENT,49745506.79,USD,Initial investment (platform acquisition)
+INV-F001-005-T001,INV-F001-005,F001,2013-09-23,INITIAL_INVESTMENT,63331004.99,USD,Initial investment (platform acquisition)
+INV-F001-012-T001,INV-F001-012,F001,2013-07-18,INITIAL_INVESTMENT,33143065.48,USD,Initial investment (control buyout)

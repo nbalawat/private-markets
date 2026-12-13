@@ -1,0 +1,3 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+GB01-D3-T002,GB01-D3,GB01,2023-06-30,WRITE_OFF,500000.0,USD,"Written off: lenders took control, salvage proceeds"
+GB01-D4-T002,GB01-D4,GB01,2023-06-30,PARTIAL_REALIZATION,10000000.0,USD,Secondary sale of half the stake

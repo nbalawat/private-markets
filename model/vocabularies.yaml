@@ -1,0 +1,295 @@
+# Controlled vocabularies of the Private Markets Canonical Data Model (PM-CDM).
+# Client adapters map their own codes onto these values (see clients/*/mappings/*.yaml, `value_map`).
+# closed: true  -> any other value fails the canonical contract (row quarantined / warned per entity rule)
+# closed: false -> extensible; unknown values are allowed but flagged for review
+version: 1.0.0
+vocabularies:
+  strategy:
+    closed: true
+    description: Top-level asset class of a fund.
+    values:
+      PRIVATE_EQUITY: Equity ownership in private companies (buyout, growth, venture, secondaries).
+      PRIVATE_CREDIT: Privately negotiated lending to companies (direct lending, mezzanine, opportunistic).
+  sub_strategy:
+    closed: false
+    description: Investment strategy within an asset class; drives peer group, forecasting curves and benchmarks.
+    values:
+      BUYOUT: Control investments in mature companies, typically with acquisition leverage.
+      GROWTH: Minority or control investments in fast-growing, usually profitable companies.
+      VENTURE: Early and late-stage minority investments in young, high-growth companies.
+      SECONDARIES: Purchases of existing LP interests or GP-led continuation vehicles.
+      DIRECT_LENDING: Senior secured (first-lien / unitranche) loans to middle-market companies.
+      MEZZANINE: Subordinated debt, often with PIK interest and equity kickers.
+      OPPORTUNISTIC_CREDIT: Rescue financing, distressed purchases and special situations.
+  fund_status:
+    closed: true
+    description: Life-cycle stage of a fund.
+    values:
+      FUNDRAISING: Raising commitments; no or few investments.
+      INVESTING: Within the investment period; calling capital for new investments.
+      HOLDING: Investment period ended; managing the portfolio, limited new deals.
+      HARVESTING: Realising investments and distributing proceeds.
+      LIQUIDATED: All assets realised; fund wound up.
+  fee_basis:
+    closed: true
+    description: Base on which management fees are charged.
+    values:
+      COMMITMENT: Percentage of LP commitments.
+      INVESTED_CAPITAL: Percentage of capital invested (net of realisations / write-offs).
+  waterfall_type:
+    closed: true
+    description: Carried-interest distribution waterfall.
+    values:
+      EUROPEAN: Whole-of-fund - carry only after all contributed capital plus preferred return is returned.
+      AMERICAN: Deal-by-deal - carry on each realised deal, typically with clawback.
+  investor_type:
+    closed: false
+    description: Classification of a limited partner.
+    values:
+      PUBLIC_PENSION: Public sector defined-benefit pension plan.
+      CORPORATE_PENSION: Corporate pension plan.
+      SOVEREIGN_WEALTH: Sovereign wealth fund.
+      INSURANCE: Insurance company general account.
+      ENDOWMENT: University or institutional endowment.
+      FOUNDATION: Charitable foundation.
+      FAMILY_OFFICE: Single or multi-family office.
+      FUND_OF_FUNDS: Fund-of-funds or separately managed account platform.
+      WEALTH_PLATFORM: Private-wealth feeder or platform.
+  region:
+    closed: false
+    description: Geographic region.
+    values:
+      North America: United States and Canada.
+      Europe: Europe including UK and Nordics.
+      APAC: Asia-Pacific.
+      LATAM: Latin America.
+      MEA: Middle East and Africa.
+  currency:
+    closed: false
+    description: ISO 4217 currency code.
+    values:
+      USD: US dollar.
+      EUR: Euro.
+      GBP: Pound sterling.
+  cash_flow_direction:
+    closed: true
+    description: Direction of an LP-perspective cash flow between a fund and its investors.
+    values:
+      CALL: Cash paid by LPs into the fund (contribution; negative in LP-perspective return calculations).
+      DISTRIBUTION: Cash paid by the fund to LPs (positive in LP-perspective return calculations).
+  fund_transaction_type:
+    closed: true
+    description: Economic type of a fund-level capital call or distribution.
+    values:
+      CAPITAL_CALL: Capital called for investments.
+      MANAGEMENT_FEE: Capital called to pay management fees.
+      FUND_EXPENSES: Capital called to pay partnership expenses.
+      DISTRIBUTION: Distribution of proceeds to LPs.
+  fund_transaction_subtype:
+    closed: false
+    description: Detailed classification of a call or distribution (tax / reporting character).
+    values:
+      INVESTMENT: Call used for an investment.
+      MANAGEMENT_FEE: Call used for the management fee.
+      FUND_EXPENSES: Call used for fund expenses.
+      RETURN_OF_CAPITAL: Distribution returning contributed capital.
+      REALIZED_GAIN: Distribution of realised gains.
+      DIVIDEND_INCOME: Distribution of dividend income received from portfolio companies.
+      INCOME: Distribution of interest / fee income (credit funds).
+      TRANSFER_IN: Secondary transfer of an LP interest, buyer leg at the purchase price (LP-to-LP; the fund-level leg nets to zero with TRANSFER_OUT and is excluded from fund-level performance).
+      TRANSFER_OUT: Secondary transfer of an LP interest, seller leg at the purchase price (LP-to-LP; the fund-level leg nets to zero with TRANSFER_IN and is excluded from fund-level performance).
+      EQUALIZATION: Subsequent-close investor's pro-rata share of calls, fees and expenses made before its admission (investor level keeps the original call type; the fund-level leg is a CAPITAL_CALL). LP-to-LP; excluded from fund-level performance.
+      EQUALIZATION_RETURN: Excess contributions returned to earlier-close investors at a subsequent close (recallable). LP-to-LP; excluded from fund-level performance.
+      EQUALIZATION_INTEREST: Equalisation interest charged to subsequent-close investors (outside the commitment) and paid to earlier-close investors (not recallable). LP-to-LP; excluded from fund-level performance.
+  report_status:
+    closed: true
+    description: Version status of a NAV report; precedence RESTATED > FINAL > ESTIMATE.
+    values:
+      ESTIMATE: Preliminary flash NAV.
+      FINAL: Audited / final quarter-end NAV.
+      RESTATED: Correction of a previously FINAL NAV.
+  security_type:
+    closed: false
+    description: Instrument held in a private equity investment.
+    values:
+      COMMON_EQUITY: Ordinary shares.
+      PREFERRED_EQUITY: Preferred shares with liquidation preference.
+      LP_INTEREST: Limited partnership interest in a third-party fund (secondaries).
+  deal_type:
+    closed: false
+    description: Nature of a private equity investment.
+    values:
+      CONTROL: Majority / control position.
+      MINORITY: Minority position.
+      LP_INTEREST_PURCHASE: Secondary purchase of a fund interest.
+      CO_INVESTMENT: Minority co-investment alongside a lead fund managed by the same GP.
+      CONTINUATION_VEHICLE: Asset acquired by a GP-led continuation vehicle from an older fund of the same GP.
+  valuation_basis:
+    closed: true
+    description: Operating metric used to value a company.
+    values:
+      EBITDA: Enterprise value / EBITDA multiple.
+      REVENUE: Enterprise value / revenue multiple.
+  investment_transaction_type:
+    closed: true
+    description: Deal-level cash flow between a fund and a portfolio company.
+    values:
+      INITIAL_INVESTMENT: First investment into the company (outflow from the fund).
+      FOLLOW_ON_INVESTMENT: Additional investment (outflow).
+      DIVIDEND: Dividend or recap proceeds received (inflow).
+      PARTIAL_REALIZATION: Partial exit proceeds (inflow).
+      FULL_REALIZATION: Full exit proceeds (inflow).
+      WRITE_OFF: Investment written off (non-cash; zero proceeds).
+  valuation_method:
+    closed: false
+    description: Fair-value technique (IPEV-style).
+    values:
+      MARKET_COMPARABLES: Multiples of comparable listed companies / transactions.
+      DCF: Discounted cash flow.
+      RECENT_TRANSACTION: Price of a recent financing round or transaction.
+      EXIT_PRICE: Agreed or realised exit price.
+      QUOTED_PRICE: Listed share price (post-IPO holdings).
+      REPORTED_NAV: NAV reported by the underlying fund's GP, adjusted for subsequent cash flows (secondaries).
+  realization_status:
+    closed: true
+    description: Derived realisation state of a deal.
+    values:
+      UNREALIZED: No proceeds received.
+      PARTIALLY_REALIZED: Some proceeds received; residual value remains.
+      REALIZED: Fully exited.
+      WRITTEN_OFF: Written off.
+  facility_type:
+    closed: false
+    description: Type of loan facility.
+    values:
+      FIRST_LIEN_TERM_LOAN: Senior secured term loan with first-priority lien.
+      UNITRANCHE: Single-tranche loan blending senior and subordinated risk.
+      SECOND_LIEN_TERM_LOAN: Term loan with second-priority lien.
+      REVOLVER: Revolving credit facility (drawn / undrawn).
+      DELAYED_DRAW_TERM_LOAN: Term loan drawable over an availability period.
+      MEZZANINE_NOTE: Subordinated note, often PIK.
+      RESCUE_FINANCING: New-money financing to a stressed borrower.
+      DISTRESSED_PURCHASE: Debt purchased at a discount in the secondary market.
+  seniority:
+    closed: true
+    description: Ranking of the claim in the capital structure; drives LGD.
+    values:
+      REVOLVER: Super-senior revolving facility.
+      FIRST_LIEN: First-lien senior secured.
+      UNITRANCHE: Unitranche (blended senior).
+      SECOND_LIEN: Second-lien secured.
+      MEZZANINE: Subordinated / mezzanine.
+      SUBORDINATED: Other subordinated claims.
+  rate_type:
+    closed: true
+    description: Coupon type.
+    values:
+      FLOATING: Base rate (with floor) plus spread.
+      FIXED: Fixed coupon.
+  reference_rate:
+    closed: false
+    description: Benchmark base rate for floating-rate loans.
+    values:
+      USD_3M_TERM_RATE: 3-month USD term reference rate.
+      EUR_3M_INTERBANK: 3-month EUR interbank rate.
+      USD_LIBOR_3M: 3-month USD LIBOR (legacy benchmark; ceased June 2023).
+      USD_TERM_SOFR_3M: 3-month CME-style Term SOFR (successor benchmark).
+  loan_status:
+    closed: true
+    description: Credit state of a loan at a reporting date.
+    values:
+      PERFORMING: Paying as agreed.
+      WATCHLIST: Performing but under heightened monitoring.
+      NON_ACCRUAL: Interest no longer accrued; treated as default.
+      REPAID: Fully repaid.
+      RESOLVED_RESTRUCTURED: Default resolved through restructuring.
+      RESOLVED_LOSS: Default resolved with a realised loss.
+  loan_transaction_type:
+    closed: true
+    description: Loan-level cash or non-cash event.
+    values:
+      FUNDING: Initial funding (outflow).
+      PURCHASE: Secondary purchase of a loan (outflow).
+      REVOLVER_DRAW: Draw on a revolver (outflow).
+      REVOLVER_REPAYMENT: Repayment of a revolver draw (inflow).
+      INTEREST: Cash interest received (inflow).
+      PIK_CAPITALIZATION: PIK interest added to principal (non-cash).
+      COMMITMENT_FEE: Fee on undrawn commitments (inflow).
+      AMENDMENT_FEE: Fee for an amendment or waiver (inflow).
+      UPFRONT_FEE_AND_OID: Upfront fee / original issue discount retained at funding (inflow).
+      SCHEDULED_AMORTIZATION: Scheduled principal repayment (inflow).
+      PREPAYMENT: Voluntary prepayment (inflow).
+      PREPAYMENT_PREMIUM: Call premium paid on prepayment (inflow).
+      REPAYMENT_AT_MATURITY: Bullet repayment (inflow).
+      RECOVERY: Recovery proceeds after default (inflow).
+      WRITE_OFF: Principal written off (non-cash).
+  covenant_type:
+    closed: false
+    description: Financial maintenance covenant.
+    values:
+      MAX_NET_LEVERAGE: Maximum net debt / EBITDA.
+      MIN_INTEREST_COVERAGE: Minimum EBITDA / interest expense.
+      MIN_FIXED_CHARGE_COVERAGE: Minimum (EBITDA - capex) / fixed charges.
+      MAX_CAPEX: Maximum capital expenditure.
+      MIN_LIQUIDITY: Minimum cash plus availability.
+  covenant_direction:
+    closed: true
+    description: Whether the covenant threshold is a ceiling or a floor.
+    values:
+      MAX: Actual value must be at or below the threshold.
+      MIN: Actual value must be at or above the threshold.
+  test_result:
+    closed: true
+    description: Outcome of a covenant test.
+    values:
+      PASS: Covenant met.
+      BREACH: Covenant not met.
+  index_code:
+    closed: false
+    description: Public market benchmark index used for PME and credit comparisons.
+    values:
+      GLOBAL_EQUITY_TR: Global equity total return.
+      US_LARGE_CAP_TR: US large-cap equity total return.
+      US_SMALL_CAP_TR: US small-cap equity total return.
+      US_TECH_TR: US technology equity total return.
+      EUROPE_EQUITY_TR: European equity total return.
+      LEV_LOAN_TR: Leveraged loan index total return.
+      HY_BOND_TR: High-yield bond index total return.
+  sector:
+    closed: false
+    description: Industry sector taxonomy (map client GICS/NAICS/BICS into this).
+    values:
+      Technology: Software, IT services, hardware.
+      Healthcare: Providers, pharma services, medtech.
+      Business Services: Outsourced and professional services.
+      Consumer: Consumer products, retail, leisure.
+      Industrials: Manufacturing, transport, engineering.
+      Financial Services: Non-bank financials, insurance services, fintech.
+      Energy Transition: Renewables, efficiency, electrification.
+      Media & Telecom: Media, communications infrastructure.
+  notice_type:
+    closed: true
+    description: Notice published from the GP to an LP (operational store).
+    values:
+      CAPITAL_CALL: Capital call notice.
+      DISTRIBUTION: Distribution notice.
+      QUARTERLY_REPORT: Quarterly investor report.
+  financing_facility_type:
+    closed: false
+    description: Fund-level financing (private credit and PE fund finance).
+    values:
+      SUBSCRIPTION_LINE: Capital-call facility secured on uncalled LP commitments.
+      NAV_FACILITY: Facility secured on portfolio NAV.
+      ASSET_BACKED_LEVERAGE: Asset-level leverage on a loan portfolio (e.g. SPV / ABL).
+      HYBRID: Facility secured on both commitments and NAV.
+  amendment_type:
+    closed: false
+    description: Type of loan amendment.
+    values:
+      COVENANT_RESET: Covenant thresholds changed.
+      COVENANT_WAIVER: One-off waiver of a breach.
+      MATURITY_EXTENSION: Maturity extended (amend & extend).
+      REPRICING: Spread changed.
+      PIK_TOGGLE: Cash interest switched to PIK.
+      INCREMENTAL: Additional commitment (accordion / incremental facility).
+      BENCHMARK_TRANSITION: Reference rate changed from LIBOR to SOFR, with a credit spread adjustment added to the margin.

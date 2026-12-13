@@ -1,0 +1,173 @@
+# Private Markets Canonical Data Model (PM-CDM) - Loan servicing (private credit): borrowers, facilities, positions, transactions, financials, covenants, amendments
+# Source of truth for the canonical layer. Column definitions come from model/glossary.yaml.
+domain: loan_servicing
+title: 'Loan servicing (private credit): borrowers, facilities, positions, transactions, financials, covenants, amendments'
+model: PM-CDM
+version: 1.0.0
+entities:
+  borrower:
+    description: A company that borrows from a private credit fund.
+    grain: One row per borrower
+    primary_key: [borrower_id]
+    status: core
+    reference_feed: loan_servicing/borrowers
+    conformed_as: silver.dim_borrower
+    change_tracking: scd1
+    columns:
+      borrower_id: {type: string, required: true}
+      borrower_name: {type: string, required: true}
+      sector: {type: string, vocabulary: sector, references: sector}
+      sector_code: {type: string}
+      country_code: {type: string, references: country}
+      sponsor_name: {type: string}
+      sponsor_backed: {type: boolean}
+      ebitda_at_close: {type: double}
+      currency: {type: string, vocabulary: currency}
+      company_id: {type: string, references: portfolio_company}
+    graph:
+      node: Borrower
+      label: borrower_name
+      edges:
+      - {edge: IN_SECTOR, to_node: Sector, key: sector}
+      - {edge: LOCATED_IN, to_node: Country, key: country_code}
+      - {edge: SPONSORED_BY, to_node: Sponsor, key: sponsor_name}
+  loan_facility:
+    description: A loan facility extended by a credit fund to a borrower, with pricing and covenant terms.
+    grain: One row per facility (latest terms)
+    primary_key: [loan_id]
+    status: core
+    reference_feed: loan_servicing/loan_facilities
+    conformed_as: silver.dim_loan_facility
+    change_tracking: scd1 on last_modified
+    columns:
+      loan_id: {type: string, required: true}
+      fund_id: {type: string, required: true, references: fund}
+      borrower_id: {type: string, required: true, references: borrower}
+      facility_type: {type: string, vocabulary: facility_type}
+      seniority: {type: string, required: true, vocabulary: seniority}
+      currency: {type: string, vocabulary: currency}
+      commitment_amount: {type: double, required: true}
+      origination_date: {type: date, required: true}
+      maturity_date: {type: date, required: true}
+      rate_type: {type: string, required: true, vocabulary: rate_type}
+      reference_rate: {type: string, vocabulary: reference_rate}
+      spread_bps: {type: double}
+      floor_bps: {type: double}
+      fixed_coupon: {type: double}
+      pik_rate: {type: double}
+      oid_price: {type: double}
+      upfront_fee_pct: {type: double}
+      amortization_pct_annual: {type: double}
+      call_protection: {type: string}
+      covenant_lite: {type: boolean}
+      max_net_leverage_covenant: {type: double}
+      min_interest_coverage_covenant: {type: double}
+      entry_senior_leverage: {type: double}
+      entry_total_leverage: {type: double}
+      entry_ltv: {type: double}
+      entry_ev_multiple: {type: double}
+      internal_rating_at_close: {type: integer}
+      last_modified: {type: timestamp}
+    graph:
+      node: Loan            # relations HOLDS_LOAN (fund -> loan), BORROWED_BY (loan -> borrower) and the derived
+      label: loan_id        # quarterly aggregate LENDS_TO (fund -> borrower) are defined in model/ontology.yaml
+  loan_position:
+    description: 'Quarter-end state of a loan: balances, mark, rating and status.'
+    grain: One row per loan x as-of date
+    primary_key: [loan_id, as_of_date]
+    status: core
+    reference_feed: loan_servicing/loan_positions
+    conformed_as: silver.fact_loan_position
+    change_tracking: snapshot
+    columns:
+      loan_id: {type: string, required: true, references: loan_facility}
+      fund_id: {type: string, references: fund}
+      as_of_date: {type: date, required: true}
+      principal_outstanding: {type: double, required: true}
+      unfunded_commitment: {type: double}
+      amortized_cost: {type: double}
+      accrued_interest: {type: double}
+      fair_value_price: {type: double}
+      fair_value: {type: double}
+      internal_risk_rating: {type: integer}
+      loan_status: {type: string, required: true, vocabulary: loan_status}
+      non_accrual_flag: {type: boolean}
+      days_past_due: {type: integer}
+      currency: {type: string, vocabulary: currency}
+  loan_transaction:
+    description: A loan-level cash or non-cash event (funding, interest, fees, repayment, PIK, recovery, write-off).
+    grain: One row per transaction
+    primary_key: [transaction_id]
+    status: core
+    reference_feed: loan_servicing/loan_transactions
+    conformed_as: silver.fact_loan_transaction
+    change_tracking: append
+    columns:
+      transaction_id: {type: string, required: true}
+      loan_id: {type: string, required: true, references: loan_facility}
+      fund_id: {type: string, references: fund}
+      transaction_date: {type: date, required: true}
+      transaction_type: {type: string, required: true, vocabulary: loan_transaction_type}
+      amount: {type: double, required: true}
+      currency: {type: string, vocabulary: currency}
+  borrower_financials:
+    description: Quarterly compliance-certificate financials of a borrower.
+    grain: One row per borrower x period
+    primary_key: [borrower_id, period_end_date]
+    status: core
+    reference_feed: loan_servicing/borrower_financials
+    conformed_as: silver.fact_borrower_financials
+    change_tracking: scd1 (latest reported_date)
+    columns:
+      borrower_id: {type: string, required: true, references: borrower}
+      period_end_date: {type: date, required: true}
+      reported_date: {type: date}
+      revenue_ltm: {type: double}
+      ebitda_ltm: {type: double}
+      total_debt: {type: double}
+      senior_debt: {type: double}
+      cash_balance: {type: double}
+      interest_expense_ltm: {type: double}
+      capex_ltm: {type: double}
+      enterprise_value_estimate: {type: double}
+      currency: {type: string, vocabulary: currency}
+  covenant_test:
+    description: Result of a financial maintenance covenant test for a loan.
+    grain: One row per test
+    primary_key: [test_id]
+    status: core
+    reference_feed: loan_servicing/covenant_tests
+    conformed_as: silver.fact_covenant_test
+    change_tracking: append
+    columns:
+      test_id: {type: string, required: true}
+      loan_id: {type: string, required: true, references: loan_facility}
+      test_date: {type: date, required: true}
+      covenant_type: {type: string, required: true, vocabulary: covenant_type}
+      threshold: {type: double, required: true}
+      actual_value: {type: double, required: true}
+      direction: {type: string, required: true, vocabulary: covenant_direction}
+      test_result: {type: string, vocabulary: test_result}
+      waiver_granted: {type: boolean}
+      reported_date: {type: date}
+  facility_amendment:
+    description: An amendment to a loan facility (reset, waiver, extension, repricing, PIK toggle, incremental).
+    grain: One row per amendment
+    primary_key: [amendment_id]
+    status: optional
+    reference_feed: loan_servicing/facility_amendments
+    conformed_as: canonical.facility_amendment (passed through)
+    change_tracking: append
+    columns:
+      amendment_id: {type: string, required: true}
+      loan_id: {type: string, required: true, references: loan_facility}
+      effective_date: {type: date, required: true}
+      amendment_type: {type: string, required: true, vocabulary: amendment_type}
+      old_spread_bps: {type: double}
+      new_spread_bps: {type: double}
+      old_maturity_date: {type: date}
+      new_maturity_date: {type: date}
+      pik_toggle: {type: boolean}
+      incremental_commitment: {type: double}
+      amendment_fee: {type: double}
+      description: {type: string}

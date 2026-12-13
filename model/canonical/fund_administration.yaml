@@ -1,0 +1,185 @@
+# Private Markets Canonical Data Model (PM-CDM) - Fund administration: funds, LPs, commitments, cash flows, NAV, capital accounts, carry
+# Source of truth for the canonical layer. Column definitions come from model/glossary.yaml.
+domain: fund_administration
+title: 'Fund administration: funds, LPs, commitments, cash flows, NAV, capital accounts, carry'
+model: PM-CDM
+version: 1.0.0
+entities:
+  fund:
+    description: A pooled investment vehicle (limited partnership) managed by the GP.
+    grain: One row per fund per change (SCD source; latest updated_at wins)
+    primary_key: [fund_id]
+    status: core
+    reference_feed: fund_admin/funds
+    conformed_as: silver.dim_fund
+    change_tracking: scd2 on updated_at
+    columns:
+      fund_id: {type: string, required: true}
+      fund_name: {type: string, required: true}
+      general_partner: {type: string}
+      strategy: {type: string, required: true, vocabulary: strategy}
+      sub_strategy: {type: string, required: true, vocabulary: sub_strategy}
+      vintage_year: {type: integer}
+      fund_currency: {type: string, required: true, vocabulary: currency}
+      target_size: {type: double}
+      fund_size: {type: double, required: true}
+      first_close_date: {type: date}
+      final_close_date: {type: date}
+      investment_period_end_date: {type: date}
+      term_end_date: {type: date}
+      management_fee_rate: {type: double}
+      post_ip_management_fee_rate: {type: double}
+      fee_basis_investment_period: {type: string, vocabulary: fee_basis}
+      carried_interest_rate: {type: double}
+      preferred_return_rate: {type: double}
+      catch_up_rate: {type: double}
+      waterfall_type: {type: string, vocabulary: waterfall_type}
+      recycling_allowed: {type: boolean}
+      primary_region: {type: string, vocabulary: region}
+      primary_benchmark: {type: string, vocabulary: index_code, references: market_index}
+      domicile: {type: string}
+      legal_structure: {type: string}
+      fund_status: {type: string, vocabulary: fund_status}
+      updated_at: {type: timestamp, required: true}
+    graph: {node: Fund, label: fund_name}
+  investor:
+    description: A limited partner (LP) investing in the GP's funds.
+    grain: One row per investor per change (SCD source)
+    primary_key: [investor_id]
+    status: core
+    reference_feed: fund_admin/investors
+    conformed_as: silver.dim_investor
+    change_tracking: scd2 on updated_at
+    columns:
+      investor_id: {type: string, required: true}
+      investor_name: {type: string, required: true}
+      investor_type: {type: string, vocabulary: investor_type}
+      domicile_country: {type: string}
+      region: {type: string, vocabulary: region}
+      tax_id: {type: string, pii: true}
+      contact_email: {type: string, pii: true}
+      relationship_manager: {type: string}
+      aum_band: {type: string}
+      kyc_status: {type: string}
+      updated_at: {type: timestamp, required: true}
+    graph: {node: Investor, label: investor_name}
+  commitment:
+    description: An LP's legally binding commitment to a fund.
+    grain: One row per investor x fund commitment
+    primary_key: [commitment_id]
+    status: core
+    reference_feed: fund_admin/commitments
+    conformed_as: silver.fact_commitment
+    change_tracking: append
+    columns:
+      commitment_id: {type: string, required: true}
+      investor_id: {type: string, required: true, references: investor}
+      fund_id: {type: string, required: true, references: fund}
+      commitment_date: {type: date}
+      commitment_amount: {type: double, required: true}
+      currency: {type: string, vocabulary: currency}
+      close_number: {type: integer}
+      fee_discount_pct: {type: double}
+      is_gp_commitment: {type: boolean}
+    graph:
+      edge: COMMITTED_TO
+      from: investor_id
+      to: fund_id
+      properties: [commitment_amount, commitment_date]
+  fund_transaction:
+    description: A fund-level capital call or distribution with LPs.
+    grain: One row per fund transaction
+    primary_key: [transaction_id]
+    status: core
+    reference_feed: fund_admin/fund_cash_flows
+    conformed_as: silver.fact_fund_cash_flow
+    change_tracking: append (deduplicated on transaction_id)
+    columns:
+      transaction_id: {type: string, required: true}
+      fund_id: {type: string, required: true, references: fund}
+      transaction_date: {type: date, required: true}
+      notice_date: {type: date}
+      direction: {type: string, required: true, vocabulary: cash_flow_direction}
+      transaction_type: {type: string, required: true, vocabulary: fund_transaction_type}
+      transaction_subtype: {type: string, vocabulary: fund_transaction_subtype}
+      amount: {type: double, required: true, rule: amount > 0}
+      currency: {type: string, vocabulary: currency}
+      recallable: {type: boolean}
+      description: {type: string}
+  investor_transaction:
+    description: An LP's share of a fund transaction (capital call / distribution notice).
+    grain: One row per investor x fund transaction
+    primary_key: [investor_transaction_id]
+    status: core
+    reference_feed: fund_admin/investor_cash_flows
+    conformed_as: silver.fact_investor_cash_flow
+    change_tracking: append
+    columns:
+      investor_transaction_id: {type: string, required: true}
+      fund_transaction_id: {type: string, references: fund_transaction}
+      investor_id: {type: string, required: true, references: investor}
+      fund_id: {type: string, required: true, references: fund}
+      transaction_date: {type: date, required: true}
+      direction: {type: string, required: true, vocabulary: cash_flow_direction}
+      transaction_type: {type: string, vocabulary: fund_transaction_type}
+      transaction_subtype: {type: string, vocabulary: fund_transaction_subtype}
+      amount: {type: double, required: true}
+      currency: {type: string, vocabulary: currency}
+  fund_nav_report:
+    description: A quarter-end net asset value report for a fund (estimate, final or restated).
+    grain: One row per fund x period x report version
+    primary_key: [fund_id, period_end_date, report_status, reported_at]
+    status: core
+    reference_feed: fund_admin/fund_nav_reports
+    conformed_as: silver.fact_fund_nav (latest version) + silver.fund_nav_report_history
+    change_tracking: cdc scd1 sequenced by (report_status precedence, reported_at)
+    columns:
+      fund_id: {type: string, required: true, references: fund}
+      period_end_date: {type: date, required: true}
+      currency: {type: string, vocabulary: currency}
+      gross_asset_value: {type: double}
+      accrued_carried_interest: {type: double}
+      cumulative_carried_interest_paid: {type: double}
+      cash_and_equivalents: {type: double}
+      net_asset_value: {type: double, required: true}
+      report_status: {type: string, required: true, vocabulary: report_status}
+      reported_at: {type: timestamp, required: true}
+  capital_account_statement:
+    description: An LP's capital account roll-forward for a fund and period.
+    grain: One row per investor x fund x period
+    primary_key: [statement_id]
+    status: core
+    reference_feed: fund_admin/capital_account_statements
+    conformed_as: silver.fact_capital_account
+    change_tracking: append
+    columns:
+      statement_id: {type: string, required: true}
+      investor_id: {type: string, required: true, references: investor}
+      fund_id: {type: string, required: true, references: fund}
+      period_start_date: {type: date}
+      period_end_date: {type: date, required: true}
+      currency: {type: string, vocabulary: currency}
+      beginning_balance: {type: double}
+      contributions_investments: {type: double}
+      contributions_management_fees: {type: double}
+      contributions_expenses: {type: double}
+      distributions: {type: double}
+      net_investment_income_and_gains: {type: double}
+      ending_balance: {type: double, required: true}
+      commitment_amount: {type: double}
+      cumulative_contributions: {type: double}
+      unfunded_commitment: {type: double}
+      issued_date: {type: date}
+  carried_interest_payment:
+    description: Carried interest paid by a fund to the GP.
+    grain: One row per fund x payment date
+    primary_key: [fund_id, payment_date]
+    status: core
+    reference_feed: fund_admin/carried_interest
+    conformed_as: silver.fact_carried_interest_payment
+    change_tracking: append
+    columns:
+      fund_id: {type: string, required: true, references: fund}
+      payment_date: {type: date, required: true}
+      carried_interest_paid: {type: double, required: true}
+      currency: {type: string, vocabulary: currency}

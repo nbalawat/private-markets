@@ -1,0 +1,30 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-004-T003,INV-F003-004,F003,2026-08-14,FULL_REALIZATION,254157381.36,USD,Sale to Ashgrove Harbor Partners (sponsor-to-sponsor)
+INV-F003-010-T002,INV-F003-010,F003,2026-09-21,FULL_REALIZATION,116662082.37,USD,Sale to Ellery Park Partners (sponsor-to-sponsor)
+INV-F003-012-T006,INV-F003-012,F003,2026-07-06,FULL_REALIZATION,78390835.95,USD,IPO sell-down: final block trade
+INV-F006-001-T001,INV-F006-001,F006,2026-07-07,INITIAL_INVESTMENT,274438635.42,USD,Initial investment (control buyout)
+INV-F011-001-T002,INV-F011-001,F011,2026-09-24,FULL_REALIZATION,370458917.34,USD,Sale to Kittering Equity Partners (sponsor-to-sponsor)
+INV-F012-008-T004,INV-F012-008,F012,2026-09-07,FULL_REALIZATION,31409747.52,USD,IPO sell-down: final block trade
+INV-F013-001-T003,INV-F013-001,F013,2026-08-10,FULL_REALIZATION,406933812.3,USD,Sale to Penrose Hill Equity (sponsor-to-sponsor)
+INV-F013-018-T004,INV-F013-018,F013,2026-09-15,PARTIAL_REALIZATION,9902716.25,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F014-001-T002,INV-F014-001,F014,2026-08-20,FOLLOW_ON_INVESTMENT,3401941.99,USD,"Series C (pre-money 63m, pro-rata plus)"
+INV-F014-016-T003,INV-F014-016,F014,2026-08-19,FULL_REALIZATION,65341215.01,USD,Sale to Calloway Ridge Capital (sponsor-to-sponsor)
+INV-F014-023-T002,INV-F014-023,F014,2026-08-19,WRITE_OFF,572155.76,USD,Written off: company wound down after failing to raise
+INV-F018-014-T023,INV-F018-014,F018,2026-09-08,PARTIAL_REALIZATION,1161234.17,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F019-001-T009,INV-F019-001,F019,2026-08-03,PARTIAL_REALIZATION,5867049.04,USD,Distribution from Halverson Gate Capital Fund IX (underlying realisations)
+INV-F019-004-T017,INV-F019-004,F019,2026-07-21,PARTIAL_REALIZATION,1318395.12,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-004-T018,INV-F019-004,F019,2026-08-24,FULL_REALIZATION,94159557.65,USD,Final distribution on wind-down of the underlying fund
+INV-F019-005-T011,INV-F019-005,F019,2026-09-18,PARTIAL_REALIZATION,2704989.57,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T014,INV-F019-006,F019,2026-09-11,PARTIAL_REALIZATION,680581.27,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-007-T004,INV-F019-007,F019,2026-08-31,PARTIAL_REALIZATION,2212549.66,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F019-008-T008,INV-F019-008,F019,2026-07-21,PARTIAL_REALIZATION,4264428.72,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-009-T008,INV-F019-009,F019,2026-07-27,PARTIAL_REALIZATION,3899556.34,USD,Distribution from Whitlock Square Capital Fund VII (underlying realisations)
+INV-F019-011-T008,INV-F019-011,F019,2026-08-31,PARTIAL_REALIZATION,4080074.66,USD,Distribution from Calloway Ridge Capital Fund VI (underlying realisations)
+INV-F019-012-T016,INV-F019-012,F019,2026-08-31,PARTIAL_REALIZATION,897788.71,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T014,INV-F019-013,F019,2026-08-04,PARTIAL_REALIZATION,3266957.56,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T017,INV-F019-014,F019,2026-08-26,PARTIAL_REALIZATION,1002582.52,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-016-T006,INV-F019-016,F019,2026-09-04,PARTIAL_REALIZATION,1069387.09,USD,Distribution from Starling Brook Partners Fund VIII (underlying realisations)
+INV-F019-017-T008,INV-F019-017,F019,2026-08-28,PARTIAL_REALIZATION,1958504.28,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-018-T010,INV-F019-018,F019,2026-08-04,PARTIAL_REALIZATION,1169342.61,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-019-T008,INV-F019-019,F019,2026-09-10,PARTIAL_REALIZATION,1970100.85,USD,Distribution from Linden Vale Capital Fund VII (underlying realisations)
+INV-F019-020-T011,INV-F019-020,F019,2026-08-24,PARTIAL_REALIZATION,2405798.22,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

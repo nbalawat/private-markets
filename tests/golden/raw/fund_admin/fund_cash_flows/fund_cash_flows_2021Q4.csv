@@ -1,0 +1,4 @@
+transaction_id,fund_id,transaction_date,notice_date,direction,transaction_type,transaction_subtype,amount,currency,recallable,description
+GB01-TX006,GB01,2021-12-31,2021-12-21,CALL,CAPITAL_CALL,INVESTMENT,5000000.0,USD,False,Capital call
+GC01-TX008,GC01,2021-12-31,2021-12-21,DISTRIBUTION,DISTRIBUTION,INCOME,2221125.0,USD,False,Distribution of loan income
+GC01-TX009,GC01,2021-12-31,2021-12-21,DISTRIBUTION,DISTRIBUTION,RETURN_OF_CAPITAL,400000.0,USD,False,Distribution of loan principal

@@ -1,0 +1,8 @@
+index_code,index_name,currency,asset_class,return_type,provider
+GLOBAL_EQUITY_TR,Synthetic Global Equity Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+US_LARGE_CAP_TR,Synthetic US Large Cap Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+US_SMALL_CAP_TR,Synthetic US Small Cap Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+EUROPE_EQUITY_TR,Synthetic Europe Equity Total Return,EUR,Public Equity,TOTAL_RETURN,SYNTHETIC
+US_TECH_TR,Synthetic US Technology Total Return,USD,Public Equity,TOTAL_RETURN,SYNTHETIC
+LEV_LOAN_TR,Synthetic Leveraged Loan Total Return,USD,Credit,TOTAL_RETURN,SYNTHETIC
+HY_BOND_TR,Synthetic High Yield Bond Total Return,USD,Credit,TOTAL_RETURN,SYNTHETIC

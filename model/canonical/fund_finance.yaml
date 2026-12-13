@@ -1,0 +1,43 @@
+# Private Markets Canonical Data Model (PM-CDM) - Fund finance: subscription lines, NAV facilities, asset-backed leverage
+# Source of truth for the canonical layer. Column definitions come from model/glossary.yaml.
+domain: fund_finance
+title: 'Fund finance: subscription lines, NAV facilities, asset-backed leverage'
+model: PM-CDM
+version: 1.0.0
+entities:
+  fund_financing_facility:
+    description: A fund-level financing facility (subscription line, NAV facility, asset-backed leverage).
+    grain: One row per facility
+    primary_key: [financing_id]
+    status: optional
+    reference_feed: fund_admin/fund_financing_facilities
+    conformed_as: canonical.fund_financing_facility (passed through)
+    change_tracking: append
+    columns:
+      financing_id: {type: string, required: true}
+      fund_id: {type: string, required: true, references: fund}
+      facility_type: {type: string, required: true, vocabulary: financing_facility_type}
+      lender_name: {type: string}
+      currency: {type: string, required: true, vocabulary: currency}
+      commitment_amount: {type: double, required: true}
+      spread_bps: {type: double}
+      reference_rate: {type: string, vocabulary: reference_rate}
+      origination_date: {type: date}
+      maturity_date: {type: date}
+      advance_rate: {type: double}
+      max_ltv: {type: double}
+  fund_financing_balance:
+    description: Quarter-end drawn balance and borrowing base of a fund financing facility.
+    grain: One row per facility x as-of date
+    primary_key: [financing_id, as_of_date]
+    status: optional
+    reference_feed: fund_admin/fund_financing_balances
+    conformed_as: canonical.fund_financing_balance (passed through)
+    change_tracking: append
+    columns:
+      financing_id: {type: string, required: true, references: fund_financing_facility}
+      as_of_date: {type: date, required: true}
+      drawn_amount: {type: double, required: true}
+      borrowing_base: {type: double}
+      interest_paid: {type: double}
+      ltv: {type: double}

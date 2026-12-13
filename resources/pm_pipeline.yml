@@ -1,0 +1,30 @@
+resources:
+  pipelines:
+    pm_medallion_pipeline:
+      name: pm-medallion-${bundle.target}
+      catalog: ${var.catalog}
+      schema: bronze # default schema; datasets publish to bronze / canonical / silver / gold via fully-qualified names
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false
+      root_path: ../src/pipelines
+      libraries:
+        - glob:
+            include: ../src/pipelines/**
+      environment:
+        dependencies:
+          # installs pm_analytics (the metric engine) on driver and workers
+          - --editable ${workspace.file_path}
+      configuration:
+        pm.catalog: ${var.catalog}
+        pm.bronze_schema: bronze
+        pm.canonical_schema: canonical
+        pm.client_path: ${workspace.file_path}/clients/${var.client}
+        pm.model_path: ${workspace.file_path}/model
+        pm.silver_schema: silver
+        pm.gold_schema: gold
+        pm.landing_path: /Volumes/${var.catalog}/landing/raw
+      tags:
+        domain: private_markets
+        layer: medallion

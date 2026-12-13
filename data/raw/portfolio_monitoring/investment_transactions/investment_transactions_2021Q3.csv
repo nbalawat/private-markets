@@ -1,0 +1,31 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F002-004-T002,INV-F002-004,F002,2021-09-06,DIVIDEND,20907161.97,USD,Dividend recapitalisation (re-levered to 5.0x EBITDA)
+INV-F002-007-T002,INV-F002-007,F002,2021-08-23,FULL_REALIZATION,231736724.42,USD,Sale to strategic acquirer Norlund AG
+INV-F002-013-T004,INV-F002-013,F002,2021-07-06,FULL_REALIZATION,157878762.48,USD,Sale to strategic acquirer Corvane Holdings
+INV-F003-002-T002,INV-F003-002,F003,2021-09-09,FOLLOW_ON_INVESTMENT,12658346.41,USD,Add-on acquisition of Cobaltlight Compliance Group at 9.0x EBITDA
+INV-F003-009-T003,INV-F003-009,F003,2021-08-30,FOLLOW_ON_INVESTMENT,34113625.81,USD,Add-on acquisition of Kestrelbrook Environmental at 8.7x EBITDA
+INV-F011-008-T001,INV-F011-008,F011,2021-09-20,INITIAL_INVESTMENT,18277976.0,USD,Initial investment (minority growth equity)
+INV-F012-008-T001,INV-F012-008,F012,2021-07-05,INITIAL_INVESTMENT,81156307.59,USD,Initial investment (minority growth equity)
+INV-F013-012-T002,INV-F013-012,F013,2021-08-16,FOLLOW_ON_INVESTMENT,4573156.71,USD,"Series C (pre-money 125m, pro-rata plus)"
+INV-F014-007-T001,INV-F014-007,F014,2021-08-23,INITIAL_INVESTMENT,12755191.28,USD,Initial investment (Series A/B preferred)
+INV-F015-004-T002,INV-F015-004,F015,2021-09-10,FOLLOW_ON_INVESTMENT,1099424.44,EUR,Add-on acquisition of Lumenline Fund Services at 8.7x EBITDA
+INV-F015-005-T002,INV-F015-005,F015,2021-09-02,DIVIDEND,20525632.43,EUR,Dividend recapitalisation (re-levered to 5.1x EBITDA)
+INV-F016-008-T001,INV-F016-008,F016,2021-07-06,INITIAL_INVESTMENT,29768987.74,EUR,Initial investment (control buyout)
+INV-F016-011-T002,INV-F016-011,F016,2021-08-27,DIVIDEND,21510230.87,EUR,Dividend recapitalisation (re-levered to 6.1x EBITDA)
+INV-F018-001-T015,INV-F018-001,F018,2021-07-12,FULL_REALIZATION,28992468.05,USD,Tail-end interest sold in the secondary market
+INV-F018-001-T016,INV-F018-001,F018,2021-08-02,PARTIAL_REALIZATION,1427495.38,USD,Distribution from Brackenhurst Partners Fund IX (underlying realisations)
+INV-F018-002-T007,INV-F018-002,F018,2021-08-30,PARTIAL_REALIZATION,1778674.4,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-003-T009,INV-F018-003,F018,2021-08-10,PARTIAL_REALIZATION,5644609.7,USD,Distribution from Linden Vale Capital Fund V (underlying realisations)
+INV-F018-004-T010,INV-F018-004,F018,2021-08-02,PARTIAL_REALIZATION,616787.1,USD,Distribution from Whitlock Square Capital Fund VI (underlying realisations)
+INV-F018-005-T003,INV-F018-005,F018,2021-09-06,PARTIAL_REALIZATION,3875808.08,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F018-007-T009,INV-F018-007,F018,2021-09-15,PARTIAL_REALIZATION,3982346.99,USD,Distribution from Wexcombe Partners Fund IX (underlying realisations)
+INV-F018-008-T003,INV-F018-008,F018,2021-09-01,PARTIAL_REALIZATION,3368877.35,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-009-T009,INV-F018-009,F018,2021-07-29,PARTIAL_REALIZATION,2357838.43,USD,Distribution from Thornfield Equity Partners Fund VI (underlying realisations)
+INV-F018-011-T011,INV-F018-011,F018,2021-08-02,PARTIAL_REALIZATION,3785763.06,USD,Distribution from Penrose Hill Equity Fund V (underlying realisations)
+INV-F018-013-T004,INV-F018-013,F018,2021-08-26,PARTIAL_REALIZATION,2633379.76,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T003,INV-F018-014,F018,2021-07-26,PARTIAL_REALIZATION,2552961.18,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F018-015-T007,INV-F018-015,F018,2021-09-16,PARTIAL_REALIZATION,1527036.28,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F018-016-T009,INV-F018-016,F018,2021-07-22,PARTIAL_REALIZATION,2117938.23,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F018-017-T012,INV-F018-017,F018,2021-07-26,PARTIAL_REALIZATION,800478.28,USD,Distribution from Penrose Hill Equity Fund VIII (underlying realisations)
+INV-F018-018-T009,INV-F018-018,F018,2021-08-04,PARTIAL_REALIZATION,5092816.94,USD,Distribution from Brackenhurst Partners Fund VII (underlying realisations)
+INV-F018-018-T010,INV-F018-018,F018,2021-08-16,FULL_REALIZATION,81384412.21,USD,Final distribution on wind-down of the underlying fund

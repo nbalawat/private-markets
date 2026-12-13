@@ -1,0 +1,40 @@
+transaction_id,investment_id,fund_id,transaction_date,transaction_type,amount,currency,note
+INV-F003-005-T002,INV-F003-005,F003,2025-08-11,DIVIDEND,55074168.05,USD,Dividend recapitalisation (re-levered to 5.3x EBITDA)
+INV-F003-012-T005,INV-F003-012,F003,2025-09-08,PARTIAL_REALIZATION,75231145.64,USD,IPO sell-down: follow-on secondary offering after lock-up expiry
+INV-F004-002-T005,INV-F004-002,F004,2025-07-22,FOLLOW_ON_INVESTMENT,14227644.89,USD,Add-on acquisition of Orbitmont Analytics at 9.5x EBITDA
+INV-F005-002-T005,INV-F005-002,F005,2025-07-22,FOLLOW_ON_INVESTMENT,2371475.25,EUR,Add-on acquisition of Orbitmont Analytics at 9.5x EBITDA
+INV-F006-004-T001,INV-F006-004,F006,2025-09-29,INITIAL_INVESTMENT,304786112.7,USD,Initial investment (control buyout)
+INV-F006-005-T001,INV-F006-005,F006,2025-07-04,INITIAL_INVESTMENT,264068700.87,USD,Initial investment (control buyout)
+INV-F006-006-T001,INV-F006-006,F006,2025-07-22,INITIAL_INVESTMENT,169286443.44,USD,Initial investment (platform acquisition)
+INV-F011-004-T002,INV-F011-004,F011,2025-07-09,FULL_REALIZATION,60379433.31,USD,Sale to Ashgrove Harbor Partners (sponsor-to-sponsor)
+INV-F013-002-T004,INV-F013-002,F013,2025-07-02,FULL_REALIZATION,8287812.93,USD,Sale to Greywell Capital (sponsor-to-sponsor)
+INV-F013-005-T004,INV-F013-005,F013,2025-09-05,WRITE_OFF,733075.7,USD,Written off: company wound down after failing to raise
+INV-F014-004-T004,INV-F014-004,F014,2025-07-11,FOLLOW_ON_INVESTMENT,115776.9,USD,"Series E (down round, pre-money 42m, pro-rata plus)"
+INV-F014-015-T002,INV-F014-015,F014,2025-08-15,WRITE_OFF,831392.65,USD,Written off: company wound down after failing to raise
+INV-F014-021-T003,INV-F014-021,F014,2025-07-21,FOLLOW_ON_INVESTMENT,3921022.93,USD,"Series D (down round, pre-money 149m, pro-rata plus)"
+INV-F017-001-T001,INV-F017-001,F017,2025-09-08,INITIAL_INVESTMENT,66562808.91,EUR,Initial investment (control buyout)
+INV-F017-010-T001,INV-F017-010,F017,2025-09-01,INITIAL_INVESTMENT,35176385.31,EUR,Initial investment (control buyout)
+INV-F018-002-T023,INV-F018-002,F018,2025-08-07,PARTIAL_REALIZATION,1235822.21,USD,Distribution from Brackenhurst Partners Fund VIII (underlying realisations)
+INV-F018-002-T024,INV-F018-002,F018,2025-08-25,FULL_REALIZATION,32685927.03,USD,Final distribution on wind-down of the underlying fund
+INV-F018-008-T019,INV-F018-008,F018,2025-09-18,PARTIAL_REALIZATION,692811.08,USD,Distribution from Merrow Point Capital Fund IV (underlying realisations)
+INV-F018-013-T020,INV-F018-013,F018,2025-07-28,PARTIAL_REALIZATION,464024.96,USD,Distribution from Coldwater Bay Partners Fund V (underlying realisations)
+INV-F018-014-T019,INV-F018-014,F018,2025-08-25,PARTIAL_REALIZATION,3078460.62,USD,Distribution from Yarborough Equity Fund V (underlying realisations)
+INV-F019-001-T005,INV-F019-001,F019,2025-08-22,PARTIAL_REALIZATION,3643463.96,USD,Distribution from Halverson Gate Capital Fund IX (underlying realisations)
+INV-F019-003-T013,INV-F019-003,F019,2025-07-23,PARTIAL_REALIZATION,1663115.25,USD,Distribution from Ellery Park Partners Fund IX (underlying realisations)
+INV-F019-004-T013,INV-F019-004,F019,2025-08-04,PARTIAL_REALIZATION,1938426.52,USD,Distribution from Ironbark Partners Fund VIII (underlying realisations)
+INV-F019-005-T007,INV-F019-005,F019,2025-07-29,PARTIAL_REALIZATION,817730.21,USD,Distribution from Quillmoor Equity Fund V (underlying realisations)
+INV-F019-006-T010,INV-F019-006,F019,2025-07-22,PARTIAL_REALIZATION,2318116.12,USD,Distribution from Linden Vale Capital Fund IV (underlying realisations)
+INV-F019-008-T004,INV-F019-008,F019,2025-08-05,PARTIAL_REALIZATION,4460851.23,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-009-T004,INV-F019-009,F019,2025-09-08,PARTIAL_REALIZATION,5359337.12,USD,Distribution from Whitlock Square Capital Fund VII (underlying realisations)
+INV-F019-010-T011,INV-F019-010,F019,2025-08-13,PARTIAL_REALIZATION,2153145.14,USD,Distribution from Elmstead Capital Fund IX (underlying realisations)
+INV-F019-011-T004,INV-F019-011,F019,2025-09-10,PARTIAL_REALIZATION,2532746.56,USD,Distribution from Calloway Ridge Capital Fund VI (underlying realisations)
+INV-F019-012-T012,INV-F019-012,F019,2025-08-11,PARTIAL_REALIZATION,919181.29,USD,Distribution from Whitlock Square Capital Fund V (underlying realisations)
+INV-F019-013-T010,INV-F019-013,F019,2025-08-18,PARTIAL_REALIZATION,3301947.02,USD,Distribution from Ellery Park Partners Fund V (underlying realisations)
+INV-F019-014-T013,INV-F019-014,F019,2025-08-21,PARTIAL_REALIZATION,1115815.6,USD,Distribution from Halverson Gate Capital Fund VI (underlying realisations)
+INV-F019-015-T011,INV-F019-015,F019,2025-08-25,PARTIAL_REALIZATION,965992.75,USD,Distribution from Calloway Ridge Capital Fund V (underlying realisations)
+INV-F019-015-T012,INV-F019-015,F019,2025-09-25,FULL_REALIZATION,80775273.85,USD,Final distribution on wind-down of the underlying fund
+INV-F019-016-T002,INV-F019-016,F019,2025-08-04,PARTIAL_REALIZATION,435233.03,USD,Distribution from Starling Brook Partners Fund VIII (underlying realisations)
+INV-F019-017-T004,INV-F019-017,F019,2025-09-15,PARTIAL_REALIZATION,776641.15,USD,Distribution from Dunmore Lake Capital Fund IX (underlying realisations)
+INV-F019-018-T006,INV-F019-018,F019,2025-09-08,PARTIAL_REALIZATION,1980910.91,USD,Distribution from Merrow Point Capital Fund VII (underlying realisations)
+INV-F019-019-T004,INV-F019-019,F019,2025-08-25,PARTIAL_REALIZATION,1963165.8,USD,Distribution from Linden Vale Capital Fund VII (underlying realisations)
+INV-F019-020-T007,INV-F019-020,F019,2025-08-26,PARTIAL_REALIZATION,2030759.21,USD,Distribution from Penrose Hill Equity Fund VI (underlying realisations)

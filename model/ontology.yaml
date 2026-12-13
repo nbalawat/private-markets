@@ -1,0 +1,292 @@
+# Private Markets Ontology (PM-ONT) — the knowledge graph's schema.
+#
+# Three layers, one graph (kg.nodes / kg.edges):
+#   1. Business graph   - who is connected to what: LPs, funds, GPs, companies, borrowers, loans, sponsors,
+#                         sectors, geographies, benchmarks, documents. Hydrated from CONFORMED SILVER and
+#                         GOLD (never from client-specific data), so every client gets the same graph.
+#   2. Semantic graph   - what things mean: canonical entities, attributes, glossary terms, vocabularies.
+#                         Hydrated from the model files (model/canonical, glossary, vocabularies).
+#   3. Metadata graph   - where things live: UC tables / columns, lineage (system.access.table_lineage),
+#                         built by notebooks/16_knowledge_graph.py on Databricks.
+#
+# Time: static edges carry valid_from / valid_to; quarterly measured edges (exposures, holdings, stakes)
+# carry as_of_date and numeric weights (amount_usd, share), so the graph answers "as of any quarter".
+# Identity: node_id = '<Class>:<business key>' (e.g. 'Fund:F001'). Aligned with FIBO concepts where one
+# exists (fibo_ref, FIBO release 2026Q3; fibo_match exact|close|narrower) so the graph can be linked to industry ontologies; LEI is the preferred external id.
+#
+# SQL placeholders: {silver}, {gold} resolve to the configured schemas. Node SQL returns
+#   node_key, label, properties (map<string,string>)
+# Edge SQL returns
+#   src_key, dst_key, valid_from (date), valid_to (date), as_of_date (date), amount_usd (double),
+#   share (double), properties (map<string,string>)   -- unused columns as typed NULLs
+
+version: 1.0.0
+
+classes:
+  Investor:
+    description: "Limited partner (LP) that commits capital to funds: pension, endowment, insurer, sovereign wealth fund, family office, fund of funds. Includes the GP's own commitment (\"GP commit\") as an investor of type GP_COMMITMENT."
+    fibo_ref: fibo-be-oac-opty:Investor
+    fibo_match: close   # fund role: fibo-be-ptr-ptr:LimitedPartner
+    layer: business
+    sql: >
+      SELECT investor_id AS node_key, investor_name AS label,
+             map('investor_type', investor_type, 'region', region, 'aum_band', aum_band) AS properties
+      FROM {silver}.dim_investor WHERE __END_AT IS NULL
+      UNION ALL
+      SELECT investor_id AS node_key, concat('GP commitment (', investor_id, ')') AS label,
+             map('investor_type', 'GP_COMMITMENT') AS properties
+      FROM {silver}.fact_commitment WHERE is_gp_commitment
+        AND investor_id NOT IN (SELECT investor_id FROM {silver}.dim_investor)
+      GROUP BY investor_id
+  Fund:
+    description: "Closed-end private equity or private credit fund (limited partnership) with a vintage, strategy, currency and terms."
+    fibo_ref: fibo-sec-fund-fund:PrivateEquityFund | fibo-sec-fund-fund:PrivateCreditFund
+    fibo_match: exact   # by strategy
+    layer: business
+    sql: >
+      SELECT fund_id AS node_key, fund_name AS label,
+             map('strategy', strategy, 'sub_strategy', sub_strategy, 'vintage_year', CAST(vintage_year AS STRING),
+                 'fund_currency', fund_currency, 'fund_status', fund_status) AS properties
+      FROM {silver}.dim_fund WHERE __END_AT IS NULL
+  GeneralPartner:
+    description: "Manager (GP) of one or more funds. The same firm can also appear as a Sponsor of borrowers in other managers' credit funds."
+    fibo_ref: fibo-sec-fund-fund:FundManager
+    fibo_match: close   # partnership role: fibo-be-ptr-ptr:GeneralPartner
+    layer: business
+    sql: >
+      SELECT {norm}(general_partner) AS node_key, general_partner AS label, map() AS properties
+      FROM {silver}.dim_fund WHERE __END_AT IS NULL AND general_partner IS NOT NULL
+  Company:
+    description: "Private equity portfolio company owned (in part) by a fund."
+    fibo_ref: fibo-be-le-cb:PrivatelyHeldCompany
+    fibo_match: close
+    layer: business
+    sql: >
+      SELECT company_id AS node_key, company_name AS label,
+             map('sector', sector, 'country_code', country_code, 'founded_year', CAST(founded_year AS STRING)) AS properties
+      FROM {silver}.dim_company
+  Borrower:
+    description: "Obligor of one or more loans held by private credit funds."
+    fibo_ref: fibo-fbc-dae-dbt:Borrower
+    fibo_match: exact
+    layer: business
+    sql: >
+      SELECT borrower_id AS node_key, borrower_name AS label,
+             map('sector', sector, 'country_code', country_code, 'sponsor_backed', CAST(sponsor_backed AS STRING)) AS properties
+      FROM {silver}.dim_borrower
+  Loan:
+    description: "A loan facility (term loan, unitranche, revolver, delayed draw, ...) extended by a fund to a borrower."
+    fibo_ref: fibo-loan-ln-ln:Loan
+    fibo_match: exact
+    layer: business
+    sql: >
+      SELECT loan_id AS node_key, loan_id AS label,
+             map('facility_type', facility_type, 'seniority', seniority, 'currency', currency,
+                 'maturity_date', CAST(maturity_date AS STRING), 'covenant_lite', CAST(covenant_lite AS STRING)) AS properties
+      FROM {silver}.dim_loan_facility
+  Sponsor:
+    description: "Private equity firm that controls a borrower (sponsor-backed lending)."
+    layer: business
+    sql: >
+      SELECT {norm}(sponsor_name) AS node_key, sponsor_name AS label, map() AS properties
+      FROM {silver}.dim_borrower WHERE sponsor_name IS NOT NULL
+  Sector:
+    description: "Industry sector of a company or borrower (platform sector taxonomy)."
+    layer: business
+    sql: >
+      SELECT sector AS node_key, sector AS label, map() AS properties
+      FROM (SELECT sector FROM {silver}.dim_company UNION SELECT sector FROM {silver}.dim_borrower) WHERE sector IS NOT NULL
+  Country:
+    description: "Country of incorporation / operations (ISO 3166-1 alpha-2)."
+    layer: business
+    sql: >
+      SELECT country_code AS node_key, country_name AS label, map('region', region) AS properties FROM {silver}.ref_country
+  Region:
+    description: "Geographic region grouping countries."
+    layer: business
+    sql: >
+      SELECT region AS node_key, region AS label, map() AS properties FROM {silver}.ref_country WHERE region IS NOT NULL
+  Index:
+    description: "Public market index used as a PME benchmark."
+    layer: business
+    sql: >
+      SELECT index_code AS node_key, index_name AS label, map('currency', currency) AS properties FROM {silver}.ref_index
+  Document:
+    description: "Unstructured document (board update, credit memo) about a company; input to AI extraction and vector search."
+    layer: business
+    sql: >
+      SELECT document_id AS node_key, title AS label,
+             map('document_type', document_type, 'period_end_date', CAST(period_end_date AS STRING)) AS properties
+      FROM {silver}.fact_board_commentary
+  # semantic layer classes (hydrated from the model, not SQL)
+  Entity: {description: "Canonical data model entity (PM-CDM).", layer: semantic}
+  Attribute: {description: "Attribute (column) of a canonical entity.", layer: semantic}
+  Term: {description: "Business glossary term defining a column name.", layer: semantic}
+  Vocabulary: {description: "Controlled vocabulary (code list).", layer: semantic}
+  ConformedTable: {description: "Conformed silver table a canonical entity lands in.", layer: semantic}
+
+relations:
+  COMMITTED_TO:
+    description: "An investor's commitment to a fund (static; one edge per commitment)."
+    domain: Investor
+    range: Fund
+    sql: >
+      SELECT c.investor_id AS src_key, c.fund_id AS dst_key, c.commitment_date AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             CAST(NULL AS DATE) AS as_of_date, c.commitment_amount_usd AS amount_usd, CAST(NULL AS DOUBLE) AS share,
+             map('commitment_id', c.commitment_id, 'commitment_amount', CAST(c.commitment_amount AS STRING), 'currency', c.currency,
+                 'close_number', CAST(c.close_number AS STRING), 'fee_discount_pct', CAST(c.fee_discount_pct AS STRING)) AS properties
+      FROM {silver}.fact_commitment c
+  HAS_STAKE_IN:
+    description: "Quarterly economic stake of an investor in a fund: share = LP NAV / fund NAV (used for look-through exposure)."
+    domain: Investor
+    range: Fund
+    measured: quarterly
+    sql: >
+      SELECT l.investor_id AS src_key, l.fund_id AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             l.as_of_date, CAST(NULL AS DOUBLE) AS amount_usd,
+             CASE WHEN f.nav > 0 THEN l.nav / f.nav END AS share,
+             map('lp_nav', CAST(l.nav AS STRING), 'lp_tvpi', CAST(l.tvpi AS STRING), 'lp_irr', CAST(l.irr AS STRING)) AS properties
+      FROM {gold}.lp_fund_performance_quarterly l
+      JOIN {gold}.fund_performance_quarterly f ON f.fund_id = l.fund_id AND f.as_of_date = l.as_of_date AND f.currency_basis = 'LOCAL'
+  MANAGED_BY:
+    description: "A fund is managed by its general partner."
+    domain: Fund
+    range: GeneralPartner
+    sql: >
+      SELECT fund_id AS src_key, {norm}(general_partner) AS dst_key, first_close_date AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             CAST(NULL AS DATE) AS as_of_date, CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties
+      FROM {silver}.dim_fund WHERE __END_AT IS NULL AND general_partner IS NOT NULL
+  INVESTED_IN:
+    description: "A fund's equity investment in a portfolio company, measured quarterly (cost, fair value in USD, share of fund NAV)."
+    domain: Fund
+    range: Company
+    measured: quarterly
+    sql: >
+      SELECT p.fund_id AS src_key, i.company_id AS dst_key, i.investment_date AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             p.as_of_date, p.unrealized_value * coalesce(fx.spot_rate, 1.0) AS amount_usd,
+             CASE WHEN f.nav > 0 THEN p.unrealized_value / f.nav END AS share,
+             map('investment_id', p.investment_id, 'invested_capital', CAST(p.invested_capital AS STRING),
+                 'unrealized_value', CAST(p.unrealized_value AS STRING), 'gross_moic', CAST(p.gross_moic AS STRING),
+                 'gross_irr', CAST(p.gross_irr AS STRING), 'deal_type', i.deal_type) AS properties
+      FROM {gold}.investment_performance_quarterly p
+      JOIN {silver}.fact_investment i ON i.investment_id = p.investment_id
+      JOIN {silver}.dim_fund d ON d.fund_id = p.fund_id AND d.__END_AT IS NULL
+      LEFT JOIN {silver}.market_fx_rate_monthly fx ON fx.currency = d.fund_currency AND fx.month_end = last_day(p.as_of_date)
+      LEFT JOIN {gold}.fund_performance_quarterly f ON f.fund_id = p.fund_id AND f.as_of_date = p.as_of_date AND f.currency_basis = 'LOCAL'
+      WHERE p.unrealized_value > 0
+  HOLDS_LOAN:
+    description: "A fund holds a loan, measured quarterly (par and fair value in USD, share of the fund's open par)."
+    domain: Fund
+    range: Loan
+    measured: quarterly
+    sql: >
+      SELECT fund_id AS src_key, loan_id AS dst_key, origination_date AS valid_from, CAST(NULL AS DATE) AS valid_to, as_of_date,
+             fair_value_usd AS amount_usd,
+             principal_outstanding / sum(principal_outstanding) OVER (PARTITION BY fund_id, as_of_date) AS share,
+             map('principal_outstanding_usd', CAST(principal_outstanding_usd AS STRING), 'internal_risk_rating', CAST(internal_risk_rating AS STRING),
+                 'loan_status', loan_status, 'net_leverage', CAST(net_leverage AS STRING), 'min_covenant_headroom', CAST(min_covenant_headroom AS STRING),
+                 'expected_loss_1y', CAST(expected_loss_1y AS STRING)) AS properties
+      FROM {gold}.loan_metrics_quarterly WHERE is_open
+  BORROWED_BY:
+    description: "A loan's obligor."
+    domain: Loan
+    range: Borrower
+    sql: >
+      SELECT loan_id AS src_key, borrower_id AS dst_key, origination_date AS valid_from, maturity_date AS valid_to,
+             CAST(NULL AS DATE) AS as_of_date, CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share,
+             map('facility_type', facility_type, 'seniority', seniority) AS properties
+      FROM {silver}.dim_loan_facility
+  LENDS_TO:
+    description: "Derived: a fund's aggregate open exposure to a borrower (all facilities), measured quarterly."
+    domain: Fund
+    range: Borrower
+    measured: quarterly
+    sql: >
+      SELECT fund_id AS src_key, borrower_id AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, as_of_date,
+             sum(fair_value_usd) AS amount_usd,
+             sum(principal_outstanding) / max(fund_par) AS share,
+             map('facility_count', CAST(count(*) AS STRING), 'worst_rating', CAST(max(internal_risk_rating) AS STRING)) AS properties
+      FROM (SELECT *, sum(principal_outstanding) OVER (PARTITION BY fund_id, as_of_date) AS fund_par
+            FROM {gold}.loan_metrics_quarterly WHERE is_open)
+      GROUP BY fund_id, borrower_id, as_of_date
+  SPONSORED_BY:
+    description: "A borrower is controlled by a private equity sponsor."
+    domain: Borrower
+    range: Sponsor
+    sql: >
+      SELECT borrower_id AS src_key, {norm}(sponsor_name) AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             CAST(NULL AS DATE) AS as_of_date, CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties
+      FROM {silver}.dim_borrower WHERE sponsor_name IS NOT NULL
+  SAME_FIRM_AS:
+    description: "Entity resolution: a credit-side Sponsor is the same firm as a GeneralPartner of our funds (cross-strategy relationship)."
+    domain: Sponsor
+    range: GeneralPartner
+    sql: >
+      SELECT {norm}(b.sponsor_name) AS src_key, {norm}(f.general_partner) AS dst_key, CAST(NULL AS DATE) AS valid_from,
+             CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date, CAST(NULL AS DOUBLE) AS amount_usd,
+             1.0 AS share, map('method', 'normalized_name') AS properties
+      FROM {silver}.dim_borrower b JOIN {silver}.dim_fund f ON {norm}(b.sponsor_name) = {norm}(f.general_partner) AND f.__END_AT IS NULL
+  SAME_ENTITY_AS:
+    description: "Entity resolution: a portfolio company that is also a borrower (obligor overlap between PE and credit books)."
+    domain: Company
+    range: Borrower
+    sql: >
+      SELECT c.company_id AS src_key, b.borrower_id AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to,
+             CAST(NULL AS DATE) AS as_of_date, CAST(NULL AS DOUBLE) AS amount_usd, 1.0 AS share, map('method', 'normalized_name') AS properties
+      FROM {silver}.dim_company c JOIN {silver}.dim_borrower b ON {norm}(c.company_name) = {norm}(b.borrower_name)
+  IN_SECTOR:
+    description: "Sector classification of a company or borrower."
+    domain: [Company, Borrower]
+    range: Sector
+    sql:
+      Company: >
+        SELECT company_id AS src_key, sector AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+               CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties FROM {silver}.dim_company WHERE sector IS NOT NULL
+      Borrower: >
+        SELECT borrower_id AS src_key, sector AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+               CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties FROM {silver}.dim_borrower WHERE sector IS NOT NULL
+  LOCATED_IN:
+    description: "Country of a company or borrower."
+    domain: [Company, Borrower]
+    range: Country
+    sql:
+      Company: >
+        SELECT company_id AS src_key, country_code AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+               CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties FROM {silver}.dim_company WHERE country_code IS NOT NULL
+      Borrower: >
+        SELECT borrower_id AS src_key, country_code AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+               CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties FROM {silver}.dim_borrower WHERE country_code IS NOT NULL
+  IN_REGION:
+    description: "Region a country belongs to."
+    domain: Country
+    range: Region
+    sql: >
+      SELECT country_code AS src_key, region AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+             CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties FROM {silver}.ref_country WHERE region IS NOT NULL
+  BENCHMARKED_AGAINST:
+    description: "A fund's primary public market benchmark (PME)."
+    domain: Fund
+    range: Index
+    sql: >
+      SELECT fund_id AS src_key, primary_benchmark AS dst_key, CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+             CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map() AS properties
+      FROM {silver}.dim_fund WHERE __END_AT IS NULL AND primary_benchmark IS NOT NULL
+  DESCRIBES:
+    description: "A document is about a portfolio company."
+    domain: Document
+    range: Company
+    sql: >
+      SELECT document_id AS src_key, company_id AS dst_key, period_end_date AS valid_from, CAST(NULL AS DATE) AS valid_to, CAST(NULL AS DATE) AS as_of_date,
+             CAST(NULL AS DOUBLE) AS amount_usd, CAST(NULL AS DOUBLE) AS share, map('document_type', document_type) AS properties
+      FROM {silver}.fact_board_commentary
+  # semantic layer relations (hydrated from the model)
+  HAS_ATTRIBUTE: {description: "A canonical entity has an attribute.", domain: Entity, range: Attribute}
+  DEFINED_BY: {description: "An attribute's meaning is defined by a glossary term.", domain: Attribute, range: Term}
+  CODED_BY: {description: "An attribute takes values from a controlled vocabulary.", domain: Attribute, range: Vocabulary}
+  REFERENCES: {description: "A canonical entity references another (foreign key).", domain: Entity, range: Entity}
+  CONFORMS_TO: {description: "A canonical entity lands in a conformed silver table.", domain: Entity, range: ConformedTable}
+
+# Name normalisation used for entity resolution (deterministic; AI-assisted resolution adds edges with a
+# confidence score through the curation queue - see docs/knowledge_graph.md). Name matches are
+# CANDIDATES (confidence 0.8) until confirmed in kg.curated_assertions.
+normalize_sql: "regexp_replace(regexp_replace(lower({x}), '\\\\b(llc|inc|ltd|limited|plc|gmbh|sa|sas|bv|ag|lp|llp|corp|corporation)\\\\b', ''), '[^a-z0-9]', '')"
