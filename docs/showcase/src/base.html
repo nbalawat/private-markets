@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private markets platform brief</title>
+<meta name="claude:search" content="A business story and capabilities brief for a private equity and private credit performance and reporting platform, written for senior executives, demonstrations and client circulation. It covers the demonstration data, the canonical model, explain-this-number, a governed library of 388 tested metrics, verification, product screens, architecture, knowledge graph and AI, the academy, security, a demonstration run sheet and the roadmap. Swiss-style layout in black, white and signal red with large numerals; a product brochure or sales one-pager.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#0b0b0b,#f2f2f2);--line:light-dark(#dcdcdc,#2a2a2a);--soft:light-dark(#f4f4f4,#171717);--red:#e4002b;--redink:light-dark(#c10024,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 112;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.4vw,64px);line-height:1.02;margin:0 0 20px}
+h2{font-size:clamp(30px,3.6vw,46px);line-height:1.05;margin:0 0 14px}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+img{max-width:100%;display:block}
+code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,76px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:6px solid var(--rule)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.5vw,20px);color:var(--ink);max-width:60ch}
+.muted{color:var(--grey)}
+.small{font-size:13.5px;color:var(--grey)}
+/* top nav */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px)}
+header b{flex:none;font-variation-settings:"wdth" 112;font-weight:800;white-space:nowrap}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;color:var(--grey);font-size:14.5px;padding:10px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--ink)}
+@media(min-width:900px){header{position:sticky}}
+@media(max-width:899px){header{position:static}}
+/* hero */
+.hero{border-top:0;padding-top:clamp(28px,4vw,56px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-weight:600;color:var(--redink);margin-bottom:14px}
+.shot{border:1px solid var(--line);box-shadow:0 18px 50px -24px rgba(0,0,0,.35);background:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--rule);margin-top:clamp(28px,4vw,48px)}
+.fig{padding:16px 18px 6px 0;border-right:1px solid var(--line)}
+.fig:last-child{border-right:0}
+.fig .num{font-size:clamp(34px,4vw,52px);line-height:1}
+.fig .num.red{color:var(--red)}
+.fig .l{font-size:14px;color:var(--grey);margin-top:6px;max-width:22ch}
+/* timetable rows: huge numeral left */
+.tt{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(18px,4vw,56px)}
+@media(max-width:800px){.tt{grid-template-columns:minmax(0,1fr)}}
+.rows>div{display:grid;grid-template-columns:minmax(110px,2.2fr) minmax(0,5fr);gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+.rows>div:first-child{border-top:2px solid var(--rule)}
+.rows .num{font-size:clamp(30px,3.4vw,46px);line-height:1}
+@media(max-width:520px){.rows>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* problem */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:26px}
+@media(max-width:800px){.three{grid-template-columns:minmax(0,1fr)}}
+.three>div{border-top:2px solid var(--rule);padding-top:14px}
+/* explain demo */
+.demo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(18px,3vw,40px);margin-top:28px}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}}
+.pick{display:flex;flex-direction:column;border-top:2px solid var(--rule)}
+@media(max-width:860px){.pick{flex-direction:row;flex-wrap:wrap;gap:8px;border-top:0}}
+.pick button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);min-height:44px;box-sizing:border-box}
+.pick button .v{font-variation-settings:"wdth" 112;font-weight:800;font-size:24px}
+.pick button[aria-pressed=true]{color:var(--red)}
+.pick button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(max-width:860px){.pick button{border:1px solid var(--line);padding:8px 14px}}
+.card{background:var(--soft);padding:clamp(18px,2.6vw,30px)}
+.ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.ans .num{font-size:clamp(40px,5vw,60px);line-height:1}
+.ok{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:light-dark(#0a7a3c,#4fd08a)}
+.ok::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 16px;margin:18px 0 6px;font-size:15px}
+.kv dt{color:var(--grey)}.kv dd{margin:0}
+ol.steps{list-style:none;padding:0;margin:16px 0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-variation-settings:"wdth" 112;font-weight:800;color:var(--red);font-size:20px;line-height:1.1}
+ol.steps code{display:block;margin-top:4px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);padding:3px 9px;font-size:13.5px;background:var(--bg)}
+/* bars */
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,15ch) minmax(0,1fr) 3ch;gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.bar i{display:block;height:14px;background:var(--ink)}
+.bar i.r{background:var(--red)}
+.bar b{font-variation-settings:"wdth" 112;text-align:right}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:2px solid var(--rule);margin-top:26px}
+.cmp>div{padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+.cmp b{display:block}
+/* caught */
+.caught{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:28px}
+@media(max-width:800px){.caught{grid-template-columns:minmax(0,1fr)}}
+.caught>div{border-top:2px solid var(--rule);padding-top:12px}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0}
+.ba div{background:var(--soft);padding:10px 12px}
+.ba .num{font-size:24px;line-height:1.1}
+.ba s{color:var(--grey);text-decoration-color:var(--red);text-decoration-thickness:2px}
+/* standards */
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 clamp(18px,3vw,36px);margin-top:20px}
+.std>div{padding:12px 0;border-top:1px solid var(--line)}
+.std b{display:block}
+/* gallery */
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:22px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(860px,88%);scroll-snap-align:start;margin:0}
+.gal figcaption{padding-top:10px;max-width:70ch}
+.gal figcaption b{display:block}
+.galnav{display:flex;gap:10px;align-items:center;margin-top:8px}
+.galnav button{all:unset;cursor:pointer;border:2px solid var(--ink);min-width:44px;min-height:44px;display:grid;place-items:center;font-weight:800}
+.galnav button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.galnav span{color:var(--grey);font-size:14px}
+/* audiences */
+.aud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,30px);margin-top:24px}
+@media(max-width:1000px){.aud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.aud{grid-template-columns:minmax(0,1fr)}}
+.aud>div{border-top:2px solid var(--rule);padding-top:12px}
+.aud ul{padding-left:18px;margin:8px 0 0}
+.aud li{margin-bottom:6px}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:26px;border-top:2px solid var(--rule)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow>div{padding:16px 16px 16px 0;border-right:1px solid var(--line);position:relative}
+.flow>div:last-child{border-right:0}
+@media(max-width:900px){.flow>div{border-right:0;border-bottom:1px solid var(--line)}}
+.flow .step{color:var(--red);font-weight:800;font-variation-settings:"wdth" 112}
+.flow b{display:block;font-size:18px;font-variation-settings:"wdth" 112}
+.flow p{font-size:15px}
+/* run sheet */
+.run{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}
+.run th{text-align:left;font-weight:700;padding:10px 12px 10px 0;border-bottom:2px solid var(--rule)}
+.run td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.run td:first-child{font-variation-settings:"wdth" 112;font-weight:800;color:var(--red);white-space:nowrap}
+.run td.who{white-space:nowrap}
+/* status */
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:24px}
+@media(max-width:860px){.status{grid-template-columns:minmax(0,1fr)}}
+.status>div{border-top:2px solid var(--rule);padding-top:12px}
+.status h3 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
+/* domains */
+.dom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:2px solid var(--rule);margin-top:26px}
+@media(max-width:1000px){.dom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.dom{grid-template-columns:minmax(0,1fr)}}
+.dom>div{padding:14px 16px 16px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dom b{display:block;font-variation-settings:"wdth" 112;font-size:18px}
+.dom .n{color:var(--red);font-weight:800;font-variation-settings:"wdth" 112}
+.dom ul{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px}
+.dom li{padding:3px 0;border-top:1px dotted var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);margin-top:28px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0;border-top:1px solid var(--line)}
+.list li b{display:block}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:24px}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr)}}
+.road>div{border-top:6px solid var(--rule);padding-top:12px}
+.road>div.now{border-top-color:var(--red)}
+.road h3 span{display:block;font-size:14px;font-weight:600;color:var(--grey);font-variation-settings:"wdth" 100}
+/* story */
+.ch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(18px,4vw,56px)}
+@media(max-width:860px){.ch{grid-template-columns:minmax(0,1fr)}}
+.when{border-top:6px solid var(--red);padding-top:12px}
+.when .d{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(26px,2.8vw,38px);line-height:1.05}
+.when .c{color:var(--grey);margin-top:6px}
+.story p{font-size:17.5px;max-width:64ch}
+.story figure{margin:22px 0 6px}
+.story figcaption{margin-top:8px}
+.moment{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin:18px 0;font-size:19px;font-variation-settings:"wdth" 108;font-weight:600;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--rule);margin:20px 0}
+.facts>div{padding:12px 14px 8px 0;border-right:1px solid var(--line)}
+.facts>div:last-child{border-right:0}
+.facts .num{font-size:clamp(26px,2.8vw,36px);line-height:1}
+.facts .l{font-size:14px;color:var(--grey);margin-top:4px}
+.more{display:inline-block;margin-top:6px;font-weight:600;color:var(--redink)}
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);margin-top:26px}
+@media(max-width:900px){.cast{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cast{grid-template-columns:minmax(0,1fr)}}
+.cast>div{border-top:2px solid var(--rule);padding-top:10px}
+.cast b{display:block;font-variation-settings:"wdth" 112;font-size:18px}
+.appx{background:var(--ink);color:var(--bg);border-top:0}
+.appx h2{color:var(--bg)}
+.appx .chips a{color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);text-decoration:none}
+.outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:24px}
+@media(max-width:860px){.outcomes{grid-template-columns:minmax(0,1fr)}}
+.outcomes>div{border-top:6px solid var(--red);padding-top:12px}
+.outcomes h3{font-size:clamp(24px,2.4vw,32px)}
+footer{border-top:6px solid var(--rule);padding:28px max(5vw,16px) 48px}
+footer p{max-width:90ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey);font-weight:400}.stack td:empty{display:none}.run td:first-child,.run td.who{white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header><div class="wrap"><b>Private markets platform</b>
+<nav class="scroll" aria-label="Sections">
+<a href="#story">The story</a><a href="#seatsband">Every seat</a><a href="#ch1">Data arrives</a><a href="#ch2">One language</a><a href="#ch3">Proven</a><a href="#ch4">GP Monday</a><a href="#ch5">Capital call</a><a href="#ch6">LP portal</a><a href="#ch7">The board</a><a href="#outcomes">Why it matters</a><a href="#next">What's next</a><a href="#detail">The detail</a>
+</nav></div></header>
+<section class="band hero vhero"><div class="wrap">
+<div class="kicker">Private equity and private credit performance and reporting</div>
+<h1>Every number your investors see, explained and proven.</h1>
+<p class="lede">Follow one quarter through the platform: from 682 raw files to the moment an investor clicks a number and sees exactly how it was calculated.</p>
+<div class="flowwrap scroll" aria-label="Diagram: 30 source feeds flow into one canonical model, 388 metrics and two applications">
+<svg id="flow" viewBox="0 0 1200 560" role="img" aria-labelledby="flowt"><title id="flowt">30 feeds from four kinds of source flow into five canonical domains, then 388 tested metrics, then the LP portal, GP workbench, questions in plain English, board packs and data sharing</title></svg>
+</div>
+<div class="figs">
+<div class="fig"><div class="num">682</div><div class="l">raw files in 30 feeds this quarter</div></div>
+<div class="fig"><div class="num">30</div><div class="l">canonical entities in five domains</div></div>
+<div class="fig"><div class="num">388</div><div class="l">governed metrics, all verified by passing tests</div></div>
+<div class="fig"><div class="num red">9,045</div><div class="l">automated tests passing, 0 failing</div></div>
+<div class="fig"><div class="num">2</div><div class="l">apps: LP portal and GP workbench</div></div>
+</div>
+</div></section>
+
+<section class="band" id="story"><div class="wrap">
+<h2>Reporting is a trust business. Most of it still runs on spreadsheets nobody can audit.</h2>
+<div class="pain" id="pain"></div>
+<h3 style="margin-top:40px">The cast</h3>
+<p class="muted">A fictional manager, Halcyon Crest Capital, and the people who depend on its numbers.</p>
+<div class="cast" id="cast"></div>
+</div></section>
+
+<section class="band story" id="ch1"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">30 September 2026</div><div class="c">Chapter 1 · the quarter ends</div></div>
+<div><h2>Thirty feeds arrive, and some of them are wrong.</h2>
+<p>Four kinds of source deliver their files: the fund administrator, the loan servicer, portfolio companies and market data. Each tile is a real feed in the demonstration data. The red ones carry problems planted on purpose, the kind every quarter brings.</p></div></div>
+<div class="feeds" id="feeds"></div>
+<div class="ch" style="margin-top:34px"><div class="when soft"><div class="d">What the platform does</div></div>
+<div><div class="dq" id="dq"></div>
+<figure class="annot" id="an-dq"><img class="shot" src="img/gp-data-quality.jpg" alt="Data quality page with seven controls passing, observed values and thresholds, and knowledge-graph integrity" loading="lazy" width="1440" height="900"></figure>
+<ol class="callouts" data-for="an-dq"></ol>
+<a class="more" href="#data">The demonstration data in detail &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch2"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Within the hour</div><div class="c">Chapter 2 · one language</div></div>
+<div><h2>Two administrators, two languages, one canonical answer.</h2>
+<p>Here is the same real transaction, a $220,000 expense call on Buyout Fund I, as two different administrators deliver it. Different column names, date formats, codes and signs. Mapping files, not code, translate both into one canonical record.</p></div></div>
+<div class="tx" id="tx"></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">The canonical model</div><div class="c">30 entities · 313 columns · 32 code lists · 578 glossary terms</div></div>
+<div><p>Every client's data lands in the same model. The lines show the relationships the metrics depend on: commitments tie investors to funds, transactions allocate to investors, investments tie funds to companies, and facilities tie funds to borrowers.</p>
+<div class="scroll"><svg id="erd" viewBox="0 0 1000 560" role="img" aria-label="Canonical model: five domains of entities and the main relationships between them"></svg></div>
+<a class="more" href="#model">The canonical model in detail &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch3"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Before anyone looks</div><div class="c">Chapter 3 · computed and proven</div></div>
+<div><h2>388 metrics are computed. Every one is checked before it is shown.</h2>
+<p>Each block is a family of metrics, sized by how many it holds. Together they cover the full fund, deal, investor and private credit picture, over time and against benchmarks.</p></div></div>
+<div class="tree" id="tree"></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">The proof</div><div class="c">9,045 tests in the latest run</div></div>
+<div><div class="layers" id="layers"></div>
+<div class="catch">
+<div><h3>The bug the tests caught</h3><p>Wound-up funds were still counting their uncalled commitments, so firm dry powder was overstated. It would have gone into the board pack. It was fixed, and a test now fails if it ever returns.</p></div>
+<div class="scroll"><svg id="dp" viewBox="0 0 560 200" role="img" aria-label="Firm dry powder at 30 September 2026: $11,152.5m before the fix, $10,457.1m after, a $695.4m overstatement"></svg></div>
+</div>
+<a class="more" href="#proof">How the platform proves its numbers &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch4"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Monday, 8:00</div><div class="c">Chapter 4 · the GP's morning</div></div>
+<div><h2>Maria sees the whole firm in five minutes.</h2>
+<p>All of that work arrives as one screen for the COO. The numbered points are what she reads, in order.</p></div></div>
+<div class="annwrap"><figure class="annot" id="an-gp"><img class="shot" src="img/gp-briefing.jpg" alt="Firm briefing for the COO with firm NAV, dry powder, AUM, peer quartiles and ranked attention items" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-gp"></ol></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">One click deeper</div><div class="c">Apexpath Insurance Brokers · second-lien loan</div></div>
+<div><p>The first item is a covenant breach. Maria clicks through to the borrower: seven years of quarterly data from the loan servicer, measured against the covenants in the credit agreement. Interest cover crossed below its 1.00x minimum in 2024 and has stayed there.</p>
+<div class="chart"><svg id="icr" role="img" aria-label="Apexpath interest coverage by quarter from 2019 to 2026 against the 1.00x minimum covenant, in breach since 2024"></svg></div>
+<div class="chart"><svg id="lev" role="img" aria-label="Apexpath net leverage by quarter from 2019 to 2026 against the 14.99x maximum covenant"></svg></div>
+<figure class="annot" id="an-loan" style="margin-top:22px"><img class="shot" src="img/gp-loan.jpg" alt="Borrower 360 for Apexpath with leverage, interest cover, price and covenant headroom charts" loading="lazy" width="1440" height="900"></figure>
+<ol class="callouts" data-for="an-loan"></ol>
+<a class="more" href="#who">What each senior role gets &rarr;</a></div></div>
+</div></section>
+
+<section class="band story" id="ch5"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Monday, 11:00</div><div class="c">Chapter 5 · a capital call</div></div>
+<div><h2>James prepares a capital call. He cannot approve it himself.</h2>
+<p>European Buyout Fund III calls €2.5m for a follow-on investment, allocated across 19 LPs by commitment. Every step is controlled and recorded.</p></div></div>
+<div class="wf" id="wf"></div>
+<div class="annwrap"><figure class="annot" id="an-cc"><img class="shot" src="img/j8-2-four-eyes-blocked.jpg" alt="Capital call allocated across 19 LPs with the preparer's approval blocked by the four-eyes control" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-cc"></ol></div>
+<a class="more" href="#security">Security and controls &rarr;</a>
+</div></section>
+
+<section class="band story" id="ch6"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Tuesday</div><div class="c">Chapter 6 · the LP's view</div></div>
+<div><h2>Dana opens her portal and asks how the number was calculated.</h2>
+<p>Dana's family office has committed to five of the manager's funds since 2014. Her briefing distils twelve years of cash flows into one screen.</p></div></div>
+<div class="annwrap"><figure class="annot" id="an-lp"><img class="shot" src="img/lp-briefing.jpg" alt="LP briefing showing NAV, TVPI, net IRR, DPI, KS-PME and unfunded with ranked insights" loading="lazy" width="1440" height="900"></figure><ol class="callouts" data-for="an-lp"></ol></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">Behind 20.84%</div><div class="c">Her net IRR, traced to source</div></div>
+<div><p>One number sits on top of a great deal of history. These are Dana's real contributions and distributions, year by year, and how her programme's value built up. The IRR is the single rate that balances all of them.</p>
+<div class="chart"><svg id="cf" role="img" aria-label="Dana's contributions and distributions by year from 2014 to 2026, in US dollars"></svg></div>
+<div class="chart"><svg id="tv" role="img" aria-label="Dana's programme TVPI by quarter from 2014 to 2026, rising from below 1.0x through the J-curve to 1.77x"></svg></div>
+<div class="trace" id="trace"></div></div></div>
+</div></section>
+<section class="band" id="explain"><div class="wrap">
+<h2>Try it: click any of Dana's numbers.</h2>
+<p class="lede">These explanations come from the platform itself, for a demonstration LP's whole programme at 30 September 2026. Each one recomputes the value from the underlying rows and checks it against the stored figure.</p>
+<div class="demo">
+<div class="pick" id="pick" role="group" aria-label="Choose a metric"></div>
+<div class="card" id="exp" aria-live="polite"></div>
+</div>
+<p class="small" style="margin-top:12px">Demonstration investor "Delacroix Capital (Family Office)", five fund positions; all names and data are synthetic.</p>
+</div></section>
+<section class="band story" id="ch7"><div class="wrap">
+<div class="ch"><div class="when"><div class="d">Thursday</div><div class="c">Chapter 7 · the board meeting</div></div>
+<div><h2>"Are we beating public markets?" Yes, and here is the proof.</h2>
+<p>KS-PME asks what would have happened if every dollar Dana paid in had gone into global equities on the same day, and every dollar she received had been taken out of them. Her programme is worth 42% more than that alternative.</p></div></div>
+<div class="scroll"><svg id="pme" viewBox="0 0 1000 300" role="img" aria-label="Same cash flows in global equities are worth $66.7m; Dana's programme is worth $94.9m, made of $76.4m of distributions grown at the index plus $18.5m NAV; ratio 1.42x"></svg></div>
+<div class="ch" style="margin-top:40px"><div class="when soft"><div class="d">Look through</div><div class="c">What Dana actually owns</div></div>
+<div><p>The knowledge graph links Dana to her funds, and her funds to the companies they hold. Her share of each company is her share of the fund times the company's value. That is how the board sees sector exposure across the whole programme.</p>
+<div class="scroll"><svg id="kg" viewBox="0 0 1000 420" role="img" aria-label="Knowledge graph: Delacroix Capital linked to five funds; European Buyout Fund III linked to its largest holdings with Dana's look-through value"></svg></div>
+<div class="sect" id="sect"></div>
+<a class="more" href="#graph">The knowledge graph, AI and academy &rarr;</a></div></div>
+</div></section>
+<section class="band" id="outcomes"><div class="wrap">
+<h2>What the quarter looked like with the platform.</h2>
+<div class="outcomes">
+<div><h3>Trust</h3><p>One definition for every number, the same in the GP's board pack, the LP's portal and any AI answer. Every figure can show its working, and every metric is verified by tests before it is published.</p></div>
+<div><h3>Time</h3><p>The quarter's priorities are ranked on one screen for each role. "How was this calculated?" is answered by a click, not an email chain back to finance.</p></div>
+<div><h3>Scale</h3><p>A new client is a mapping exercise onto the canonical model. The same tests then run on the client's own data before anyone sees a report.</p></div>
+</div>
+</div></section>
+<section class="band" id="next"><div class="wrap">
+<h2>What happens next.</h2>
+<div class="status">
+<div><h3><span class="dot" style="background:#0a7a3c"></span>Proven</h3><p>The full platform runs end to end in a container that mirrors Databricks: pipelines for three datasets, 9,045 tests passing, and 49 browser journeys against the running apps.</p></div>
+<div><h3><span class="dot" style="background:var(--red)"></span>Next</h3><p>Deployment to a Databricks workspace, a parity check of every reporting table against the container build, and a security review of LP isolation with real identities.</p></div>
+<div><h3><span class="dot" style="background:var(--ink)"></span>Client onboarding</h3><p>Map the client's administrator feeds to the canonical model in configuration. The same tests then run on the client's own data before anyone sees a report.</p></div>
+</div>
+<a class="more" href="#roadmap">The full roadmap of improvements &rarr;</a>
+</div></section>
+<section class="band appx" id="detail"><div class="wrap">
+<h2>The detail behind the story.</h2>
+<p class="lede" style="color:inherit">Everything above, documented in full: for due diligence, for demonstrations and for the team.</p>
+<div class="chips" style="margin-top:16px"><a class="chip" href="#data">The data</a><a class="chip" href="#model">Canonical model</a><a class="chip" href="#metrics">Metric library</a><a class="chip" href="#proof">Proof</a><a class="chip" href="#who">Who it serves</a><a class="chip" href="#architecture">Architecture</a><a class="chip" href="#graph">Graph and AI</a><a class="chip" href="#academy">Academy</a><a class="chip" href="#security">Security</a><a class="chip" href="#demo">Demo run sheet</a><a class="chip" href="#roadmap">Roadmap</a></div>
+</div></section>
+<section class="band" id="data"><div class="wrap">
+<div class="tt">
+<div>
+<h2>Demonstrated on fourteen years of realistic fund data.</h2>
+<p>Every screen and test runs on one fictional multi-strategy manager, Halcyon Crest Capital, from its first close in 2012 to 30 September 2026. The data is generated, but shaped to look familiar to a GP CFO, an LP or a credit portfolio manager: successor funds that step up with performance, deals that follow the cycle, and the awkward events real reporting has to handle.</p>
+<p class="muted">No mock-ups: every figure in the apps is computed from these raw files by the production pipeline.</p>
+</div>
+<div class="rows">
+<div><div class="num">28</div><div><b>Funds across eleven strategies.</b> North American and European buyout, growth, venture, secondaries, co-investment and a continuation vehicle; direct lending in the US and Europe, capital solutions and opportunistic credit. Fund sizes run from $180m to $5.25bn, in USD and EUR.</div></div>
+<div><div class="num">79</div><div><b>Investors.</b> Public and corporate pensions, insurers, family offices, endowments, foundations, funds of funds, wealth platforms and sovereign wealth funds, with capital account statements every quarter.</div></div>
+<div><div class="num">243</div><div><b>Portfolio investments</b> with quarterly financials, valuations, add-ons and exits.</div></div>
+<div><div class="num">508</div><div><b>Loans</b> with positions, amendments, covenant tests, ratings, defaults and recoveries.</div></div>
+<div><div class="num">30</div><div><b>Source feeds, 682 files</b> in an administrator's formats, including about 77,000 investor cash flows.</div></div>
+</div>
+</div>
+<div class="split">
+<div><h3>Events the platform has to get right</h3><ul class="list">
+<li><b>The cycle</b>Peak 2021 entry multiples, the 2022–2023 exit drought, COVID revolver draws, repricings as spreads tighten.</li>
+<li><b>A GP-led continuation vehicle</b>Buyout Fund I sells its two best assets to a continuation fund at 98.5% of NAV.</li>
+<li><b>Fund finance</b>Subscription lines on fifteen funds and a NAV facility partly used to fund distributions.</li>
+<li><b>Later closes and secondaries</b>Equalisation with interest for LPs admitted at later closes; an LP stake sold to another LP at 91% of NAV.</li>
+<li><b>Credit events</b>PIK toggles, amendments, covenant breaches and waivers, non-accruals, defaults and recoveries.</li>
+</ul></div>
+<div><h3>Defects planted on purpose</h3><ul class="list">
+<li><b>Bad rows</b>Null and negative amounts and an unknown fund: quarantined, counted, never silently dropped.</li>
+<li><b>Duplicates and formats</b>Exact duplicates, re-delivered rows and US-format dates: de-duplicated and parsed.</li>
+<li><b>Unit and sign errors</b>Revenue reported in thousands and negative loan balances: corrected and reported.</li>
+<li><b>Restatements</b>NAV moving from estimate to final to restated, and revalued deals: every version kept and measured.</li>
+<li><b>Self-checks</b>The generator refuses to produce data that breaks fund rules, such as calls before first close or LP flows before admission.</li>
+</ul></div>
+</div>
+<p class="small" style="margin-top:16px">Firm, funds, companies, sponsors, lenders and investors are invented; market series are synthetic but shaped like history.</p>
+</div></section>
+<section class="band" id="model"><div class="wrap">
+<div class="tt">
+<div>
+<h2>One canonical model, any administrator.</h2>
+<p>The canonical model is the platform's core asset. Each client's files are mapped onto it in configuration, so every metric, screen and test works for a new client without code changes.</p>
+</div>
+<div class="rows">
+<div><div class="num">30</div><div><b>Entities in five domains</b>, each with a grain, a primary key and change tracking.</div></div>
+<div><div class="num">313</div><div><b>Canonical columns</b>, every one defined, typed and linked to its vocabulary or reference.</div></div>
+<div><div class="num">32</div><div><b>Controlled vocabularies</b> for codes such as transaction types, statuses, ratings and currencies.</div></div>
+<div><div class="num">578</div><div><b>Glossary terms</b> plus 18 naming patterns. Together they define every column in every layer, and are written into the data catalogue.</div></div>
+</div>
+</div>
+<div class="dom" id="dom"></div>
+<div class="split">
+<div><h3>How a new client is onboarded</h3><ul class="list">
+<li><b>Map, don't code</b>A mapping file per feed: field renames, value maps from the administrator's codes, and transformations.</li>
+<li><b>Contracts report every gap</b>Missing or unmapped fields are reported per entity in the pipeline log before anything reaches a report.</li>
+<li><b>History is kept</b>Funds and investors change over time, amendments apply from their effective date, and every statement version is retained.</li>
+<li><b>Lineage on every row</b>Source feed, file and mapping version flow from the canonical layer through to the explanation of each number.</li>
+</ul></div>
+<div><h3>Proof that it generalises</h3><ul class="list">
+<li><b>A second administrator</b>The same economics delivered in different layouts and codes, including its own codes for equalisation and transfers.</li>
+<li><b>Identical results</b>91 equivalence checks confirm every reporting table matches the reference client exactly.</li>
+<li><b>A third, adversarial client</b>The golden dataset runs through the same model with its own identity mappings and 8,121 expected values.</li>
+</ul></div>
+</div>
+</div></section>
+<section class="band" id="metrics"><div class="wrap">
+<div class="tt">
+<div>
+<h2>A governed library of 388 metrics.</h2>
+<p>Every metric has a plain-English definition, a formula, the industry standard it follows, the tables it lives in and the tests that verify it. The same text appears when a user hovers a number, in the data catalogue, and in this library.</p>
+<p class="muted">301 are tracked quarter by quarter; 101 are comparisons. 53 are headline metrics shown on briefings.</p>
+</div>
+<div>
+<h3>Metrics by family</h3>
+<p class="small">A metric can belong to two families, for example deal and fund performance.</p>
+<div class="bars" id="bars"></div>
+</div>
+</div>
+<div class="cmp" id="cmp"></div>
+</div></section>
+<section class="band" id="proof"><div class="wrap">
+<div class="tt">
+<div>
+<h2>Proven before a client sees it.</h2>
+<p>A metric only counts as verified when a test that checks it has passed. Three independent layers do the checking, and a fourth set proves the screens show the same numbers as the data.</p>
+</div>
+<div class="rows">
+<div><div class="num">9,045</div><div><b>Automated tests, 0 failing.</b> Run end to end in a container that mirrors Databricks, from raw files to the apps.</div></div>
+<div><div class="num">8,121</div><div><b>Hand-derived expectations.</b> A small, deliberately awkward dataset with answers worked out independently, including restatements, PIK toggles, recallable distributions and a fund wound up.</div></div>
+<div><div class="num">2</div><div><b>Independent implementations.</b> Every formula is recomputed by a separate reference calculator and must agree with the production engine.</div></div>
+<div><div class="num">91</div><div><b>Two-client equivalence checks.</b> The same economics delivered in a second administrator's file formats produce identical results, with configuration only.</div></div>
+<div><div class="num">49</div><div><b>Browser journeys.</b> Every page and tab for an LP and a GP user. They fail on any blank figure without a stated reason, and on any screen value the data does not support.</div></div>
+</div>
+</div>
+
+<h3 style="margin-top:40px">What the tests caught during the build</h3>
+<p>Each of these would have reached a client report. Each is now fixed, and guarded by a test that fails if it ever returns.</p>
+<div class="caught">
+<div><h3>Liquidated funds still counted as dry powder</h3><p>Wound-up funds kept their uncalled commitments, overstating firm dry powder and showing an LP two different unfunded figures on one page.</p>
+<div class="ba"><div><span class="small">Firm dry powder, before</span><div class="num"><s>$11,152.5m</s></div></div><div><span class="small">After</span><div class="num">$10,457.1m</div></div></div></div>
+<div><h3>Loan amendments never reached the metrics</h3><p>A loan moved from 600 bps cash to 350 bps cash plus 3% PIK still reported 600 bps and no PIK, distorting coupons, yields, duration and PIK statistics. Terms now apply from their effective date.</p>
+<div class="ba"><div><span class="small">Spread, before</span><div class="num"><s>600 bps</s></div></div><div><span class="small">After</span><div class="num">350 bps + 3% PIK</div></div></div></div>
+<div><h3>Equalisation inflated fund DPI</h3><p>Payments between LPs at later closes were being counted as fund cash flows. They now move money between investors without touching the fund's own paid-in, distributions or IRR.</p></div>
+<div><h3>Two definitions of one number</h3><p>Programme unfunded commitment came from two tables with slightly different rules. It is now defined once.</p>
+<div class="ba"><div><span class="small">Investor-quarters that disagreed, before</span><div class="num"><s>240</s></div></div><div><span class="small">After</span><div class="num">0</div></div></div></div>
+</div>
+
+<h3 style="margin-top:40px">Standards built in</h3>
+<div class="std" id="std"></div>
+</div></section>
+<section class="band" id="who"><div class="wrap">
+<h2>One platform, four senior audiences.</h2>
+<div class="aud">
+<div><h3>GP CFO and COO</h3><ul>
+<li>Firm briefing: NAV, dry powder, AUM, top-quartile funds and what needs attention</li>
+<li>Gross-to-net bridge: fee, expense and carry drag</li>
+<li>NAV bridge and quarter-close checklist</li>
+<li>Capital calls and distributions with four-eyes approval and audit trail</li></ul></div>
+<div><h3>Investor relations</h3><ul>
+<li>Every LP's position, notices and acknowledgements in one place</li>
+<li>LP requests tracked to resolution</li>
+<li>Board pack from the same governed numbers</li>
+<li>Answers backed by "explain this number"</li></ul></div>
+<div><h3>Private credit portfolio managers</h3><ul>
+<li>Borrower 360: leverage, coverage, price and covenant headroom over time</li>
+<li>Covenant breaches and early warnings within 10% of a threshold</li>
+<li>Yield to maturity and yield to worst, duration, expected loss</li>
+<li>Default, recovery and vintage loss curves; rating migration</li></ul></div>
+<div><h3>LP chief investment officers</h3><ul>
+<li>Programme TVPI, IRR, DPI and public-market comparison in one briefing</li>
+<li>Cash and liquidity: calls, distributions and the next 90 days</li>
+<li>Look-through exposure to every company and borrower</li>
+<li>Only their own data, enforced at row level</li></ul></div>
+</div>
+</div></section>
+<section class="band" id="architecture"><div class="wrap">
+<h2>Canonical by design, native to Databricks.</h2>
+<p class="lede">Client data lands as it is. Mapping files translate each administrator's layout and codes onto one canonical model; everything downstream is shared code.</p>
+<div class="flow">
+<div><div class="step">Land</div><b>Client feeds</b><p>Any administrator's files: fund accounting, capital accounts, loan servicing, portfolio monitoring, market data. The demonstration set has 30 feeds.</p></div>
+<div><div class="step">Map</div><b>Canonical model</b><p>Per-client mappings onto one private-markets model, with contracts that report every gap by entity.</p></div>
+<div><div class="step">Conform</div><b>Quality and history</b><p>Quarantine of bad rows, de-duplication, restatement history, point-in-time loan terms, FX.</p></div>
+<div><div class="step">Compute</div><b>388 metrics</b><p>29 governed tables: fund, deal, LP, loan and portfolio analytics, forecasts and default models.</p></div>
+<div><div class="step">Serve</div><b>Apps and sharing</b><p>LP portal, GP workbench, natural-language questions, board packs and data sharing to LPs.</p></div>
+</div>
+<div class="std" style="margin-top:28px">
+<div><b>Lakeflow Declarative Pipelines</b><span class="muted">Ingestion and transformation, with data-quality expectations</span></div>
+<div><b>Unity Catalog</b><span class="muted">Row filters, masking, column-level definitions and tags, lineage</span></div>
+<div><b>Metric views and Genie</b><span class="muted">Governed semantic layer for natural-language questions</span></div>
+<div><b>Databricks Apps and Lakebase</b><span class="muted">The two apps, with an operational database for approvals and audit</span></div>
+<div><b>MLflow</b><span class="muted">Cash-flow forecasting and four-quarter default probability models</span></div>
+<div><b>Delta Sharing</b><span class="muted">Governed data delivery to LPs</span></div>
+</div>
+</div></section>
+<section class="band" id="graph"><div class="wrap">
+<h2>A knowledge graph, a semantic layer and AI that cites its numbers.</h2>
+<p class="lede">The same governed definitions power questions in plain English, relationship queries and forecasts, so an AI answer and a report can never disagree about what a metric means.</p>
+<div class="aud">
+<div><h3>Knowledge graph</h3><ul>
+<li>17 classes and 20 relationships, aligned to the FIBO financial ontology where a match exists</li>
+<li>Stored natively as Delta tables and rebuilt from the conformed data every run</li>
+<li>Investor → fund → company or borrower look-through; sponsor and lender overlaps</li>
+<li>Row-secured views, so an LP only traverses its own stakes</li></ul></div>
+<div><h3>Semantic layer</h3><ul>
+<li>Every column's definition, unit and formula written to the data catalogue as comments and tags</li>
+<li>Metric views for governed measures and dimensions</li>
+<li>The metric registry published as a table the apps read</li></ul></div>
+<div><h3>Questions in plain English</h3><ul>
+<li>"Ask" in both apps, designed for Genie over the governed metric views</li>
+<li>Graph tools exposed as catalogue functions that agents can call</li>
+<li>Deterministic fallback answers when no model is connected</li></ul></div>
+<div><h3>Models</h3><ul>
+<li>Cash-flow forecasts for every fund and LP: calls, distributions and NAV for 12 quarters</li>
+<li>Four-quarter default probability for every performing loan, tracked in MLflow</li>
+<li>Draft fund commentary generated from the numbers, held for human review</li></ul></div>
+</div>
+</div></section>
+<section class="band" id="academy"><div class="wrap">
+<div class="tt">
+<div><h2>A team that can explain every calculation.</h2><p>The platform ships with its own knowledge base, generated from the same model and tests, so the documentation cannot drift from the code.</p></div>
+<div class="rows">
+<div><div class="num">15</div><div><b>Academy modules, about 57,000 words.</b> From the private markets landscape and fund mechanics to credit risk, valuation and the LP perspective, with exercises.</div></div>
+<div><div class="num">40</div><div><b>Worked examples generated by code</b> in the calculation handbook. A check fails if any example no longer matches the engine.</div></div>
+<div><div class="num">25</div><div><b>Client questions answered</b>, such as "why does our IRR differ from the administrator's?" and "is the subscription line flattering IRR?"</div></div>
+<div><div class="num">34</div><div><b>Decisions and findings on record</b>: each convention chosen, the standard behind it, and every defect found with how it was fixed.</div></div>
+</div>
+</div>
+</div></section>
+<section class="band" id="security"><div class="wrap">
+<div class="tt">
+<div><h2>Controls an auditor recognises.</h2><p>Security is enforced in the data, not just the screen, and every rule has a test.</p></div>
+<div class="rows">
+<div><div class="num">Row</div><div><b>LP isolation.</b> An LP sees only their own investor records and the funds they hold. Requests for another LP's data are refused, including through "explain this number".</div></div>
+<div><div class="num">GP</div><div><b>GP-only content.</b> Board commentary and internal documents never reach LP users, in the apps or in the knowledge graph.</div></div>
+<div><div class="num">4&#8209;eyes</div><div><b>Maker-checker.</b> The person who prepares a capital call cannot approve it; each step is time-stamped.</div></div>
+<div><div class="num">Log</div><div><b>Insert-only audit trail.</b> Approvals, publications and acknowledgements are recorded and cannot be edited.</div></div>
+<div><div class="num">PII</div><div><b>Masking.</b> Tax identifiers and contact details are masked for analysts.</div></div>
+</div>
+</div>
+</div></section>
+<section class="band" id="demo"><div class="wrap">
+<h2>A 15-minute demonstration.</h2>
+<p class="lede">The run sheet for presenting the platform live. Switch persona from the bottom-left corner of the app.</p>
+<div class="scroll"><table class="run stack">
+<thead><tr><th>Min</th><th>Persona</th><th>Show</th><th>Say</th></tr></thead>
+<tbody id="run"></tbody>
+</table></div>
+</div></section>
+<section class="band" id="roadmap"><div class="wrap">
+<h2>What comes next.</h2>
+<p class="lede">Improvements identified while building and reviewing the platform, from the decision register and research notes.</p>
+<div class="road">
+<div class="now"><h3>Deploy and prove<span>Now</span></h3><ul class="list">
+<li><b>Databricks workspace deployment</b>Deploy, then compare every reporting table with the container build to the cent.</li>
+<li><b>Security review with real identities</b>LP isolation, GP-only content and masking, tested as real users.</li>
+<li><b>Explain under the app's identity</b>Run explanations as the app's service principal with an audit record each, never granting LPs direct table access.</li>
+<li><b>Continuous delivery</b>Every change runs the full test suite and a bundle validation; staging parity before production.</li>
+</ul></div>
+<div><h3>Product<span>Next</span></h3><ul class="list">
+<li><b>Single-currency views</b>A USD toggle where an LP's funds mix euros and dollars in one table.</li>
+<li><b>Look-through reconciled to NAV</b>Show how gross look-through exposure bridges to the LP's net NAV.</li>
+<li><b>Full covenant history</b>Every test, waiver and amendment served from one endpoint.</li>
+<li><b>Equalisation shown both ways</b>LP returns with and without equalisation interest, as ILPA suggests.</li>
+<li><b>Real client feeds</b>Replace the demonstration data with a client's administrator files, landed and mapped.</li>
+</ul></div>
+<div><h3>Analytics, graph and AI<span>Later</span></h3><ul class="list">
+<li><b>Swap and treasury curves</b>Fixed-rate loan spreads against a full same-tenor curve, not only the three-month rate.</li>
+<li><b>More structures</b>Evergreen funds and BDCs, infrastructure and real estate; a full fixed-charge coverage definition; discounted economic loss given default.</li>
+<li><b>Organisations with roles</b>One legal entity as GP, sponsor, company, borrower or investor, with LEI identifiers and parent links.</li>
+<li><b>Graph coverage</b>Covenants, amendments, valuations and fund financing as graph classes; exit and repayment events.</li>
+<li><b>Answers that prove themselves</b>Every number in an AI answer traced to a tool result, plus entity resolution and document search.</li>
+</ul></div>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<p class="small">All fund, investor, company and borrower names and all figures shown are synthetic, generated for demonstration; any resemblance to real entities is coincidental. Industry standards are referenced by name: ILPA, GIPS 2020, Basel III and the cited academic methods. No affiliation or endorsement is implied. Figures as of the demonstration data date, 30 September 2026; test counts from the run of 13 December 2026.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=v=>"$"+(v/1e6).toFixed(2)+"m";
+
+const EX={
+ irr:{name:"Net IRR",show:"20.84%",rec:"20.84%",tests:20,std:"GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template",
+  def:"Since-inception internal rate of return of the investor's cash flows, with NAV at the reporting date as a final inflow.",
+  f:"XIRR({−contribution + distribution at each date} + {NAV at as-of date})",
+  steps:[["Dated net cash flows plus the terminal value","404 flows from 2014-11-12 to 2026-09-30; net flows +10,860,061.74; terminal NAV +18,536,017.25"],
+         ["Solve for the annual rate that sets present value to zero (ACT/365)","Σ CFᵢ / (1 + r)^((dᵢ − 2014-11-12) / 365) = 0  ⇒  r = 0.208404"],
+         ["Check: present value at the solved rate","NPV(0.208404) = −0.0000077 ≈ 0"]]},
+ tvpi:{name:"TVPI",show:"1.77x",rec:"1.7727x",tests:12,std:"ILPA Performance Template; GIPS 2020 (multiples)",
+  def:"Total value (distributions plus remaining NAV) per dollar paid in.",f:"(distributed + NAV) / paid-in",
+  steps:[["Total value to paid-in","(48,905,207.38 + 18,536,017.25) / 38,045,145.64 = 1.7727"]]},
+ dpi:{name:"DPI",show:"1.29x",rec:"1.2855x",tests:8,std:"ILPA Performance Template; GIPS 2020 (multiples)",
+  def:"Cash actually returned per dollar paid in: the realised part of performance.",f:"distributed / paid-in",
+  steps:[["Distributed to paid-in","48,905,207.38 / 38,045,145.64 = 1.2855"]]},
+ ks_pme:{name:"KS-PME",show:"1.42x",rec:"1.4232x",tests:22,std:"Kaplan & Schoar (2005) public market equivalent",
+  def:"Performance against a public index, timing-matched: above 1.0 means the programme beat the benchmark.",
+  f:"(Σ distributionₜ · I_T / Iₜ + NAV) / Σ contributionₜ · I_T / Iₜ",
+  steps:[["Grow every cash flow at the benchmark (GLOBAL_EQUITY_TR, index 4,079.49 at 30 Sep 2026)","Future value of contributions = 66,695,524.49; of distributions = 76,384,053.86"],
+         ["Kaplan–Schoar ratio","(76,384,053.86 + 18,536,017.25) / 66,695,524.49 = 1.4232"]]},
+ unfunded:{name:"Unfunded",show:"$9.91m",rec:"$9,906,568.10",tests:20,std:"ILPA remaining commitment: commitment − contributions + recallable distributions",
+  def:"Commitment still to be called. Recallable distributions are added back, and a liquidated fund's uncalled commitment is released.",
+  f:"Σ funds: 0 if liquidated, else max(commitment − contributions + recallable distributions, 0), at the as-of FX rate",
+  steps:[["Each fund's ILPA unfunded, carried forward from its latest statement, in USD","38,009.54 + 0 + 0 + 3,234,360.09 + 6,634,198.48"],
+         ["Two funds are liquidated, so their uncalled commitments are released","= 9,906,568.10"]]}
+};
+const ORDER=["irr","tvpi","dpi","ks_pme","unfunded"];
+const INPUTS='<div class="chips">'+["405 cash-flow rows","222 index levels","5 fund positions","7 source feeds"].map(c=>'<span class="chip">'+c+'</span>').join('')+'</div>';
+const FEEDS="investor cash flows → capital account statements → commitments → FX rates → index levels";
+let cur="irr";
+function pick(){
+  $("pick").innerHTML=ORDER.map(k=>'<button id="m-'+k+'" data-k="'+k+'" aria-pressed="'+(k===cur)+'"><span>'+esc(EX[k].name)+'</span><span class="v">'+esc(EX[k].show)+'</span></button>').join('');
+  const e=EX[cur];
+  $("exp").innerHTML='<div class="small">Explain · '+esc(e.name)+' · Delacroix Capital programme · 30 Sep 2026</div>'+
+   '<div class="ans"><span class="num">'+esc(e.show)+'</span><span class="ok">Recomputed '+esc(e.rec)+' · matches</span></div>'+
+   '<p style="margin-top:10px">'+esc(e.def)+'</p>'+
+   '<dl class="kv"><dt>Formula</dt><dd><code>'+esc(e.f)+'</code></dd><dt>Standard</dt><dd>'+esc(e.std)+'</dd><dt>Verified by</dt><dd>'+e.tests+' automated tests that passed</dd><dt>Data used</dt><dd>'+INPUTS+'</dd><dt>Lineage</dt><dd class="muted">'+esc(FEEDS)+', then the canonical, conformed and gold layers</dd></dl>'+
+   '<ol class="steps">'+e.steps.map(s=>'<li><div>'+esc(s[0])+'<code>'+esc(s[1])+'</code></div></li>').join('')+'</ol>'+
+   '<p class="small" style="margin:0">In the app, every input row is listed and downloadable, with its source file and mapping version.</p>';
+}
+$("pick").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){cur=b.dataset.k;pick();$("m-"+cur).focus();}});
+pick();
+
+const DOM=[["Fund administration",["fund","investor","commitment","fund_transaction","investor_transaction","fund_nav_report","capital_account_statement","carried_interest_payment"]],
+ ["Fund finance",["fund_financing_facility","fund_financing_balance"]],
+ ["Portfolio monitoring",["portfolio_company","investment","investment_transaction","company_financials","valuation","board_document"]],
+ ["Loan servicing",["borrower","loan_facility","loan_position","loan_transaction","borrower_financials","covenant_test","facility_amendment"]],
+ ["Market reference",["market_index","index_level","reference_rate","fx_rate","peer_benchmark","sector","country"]]];
+$("dom").innerHTML=DOM.map(([d,es])=>'<div><b>'+esc(d)+'</b><span class="n">'+es.length+' entities</span><ul>'+es.map(e=>'<li>'+esc(e.replace(/_/g," "))+'</li>').join('')+'</ul></div>').join('');
+const FAM=[["Loan analytics",75],["Credit portfolio",54],["Deal performance",53],["Portfolio company KPIs",23],["NAV bridge",22],["Defaults and recoveries",21],["Gross vs net",18],["Peer benchmarking",16],["Credit return attribution",15],["Portfolio risk and value creation",14],["Covenant monitoring",11],["LP liquidity",11],["Forecasting",10],["J-curve",9],["Valuation quality",8],["Fund net performance",7],["Firm AUM",7],["Credit risk models",7],["Rating migration",4]];
+const mx=FAM[0][1];
+$("bars").innerHTML=FAM.map(([n,v],i)=>'<div class="bar"><span>'+esc(n)+'</span><i class="'+(i<3?'r':'')+'" style="width:'+(v/mx*100).toFixed(1)+'%"></i><b>'+v+'</b></div>').join('');
+
+const CMP=[["Versus public markets","KS-PME, Direct Alpha, Long–Nickels and PME+, each timing-matched to a chosen index"],
+ ["Versus peers","Vintage and strategy quartiles and percentiles for IRR, TVPI and DPI"],
+ ["Gross versus net","Fee, expense and carried-interest drag from deal returns to LP returns"],
+ ["Versus covenant","Headroom for every covenant, every quarter, with a 10% early warning"],
+ ["Estimate versus final","Every NAV restatement measured and kept in history"],
+ ["Versus reference rate","Spreads over SOFR and term rates, with point-in-time loan terms"],
+ ["Over time","Quarter-on-quarter and last-twelve-month changes on every series"],
+ ["Rating migration","Transition matrices and downgrade rates by cohort"]];
+$("cmp").innerHTML=CMP.map(([a,b])=>'<div><b>'+esc(a)+'</b><span class="muted">'+esc(b)+'</span></div>').join('');
+
+const STD=[["ILPA","Performance and reporting templates; remaining commitment with recallable distributions; equalisation interest excluded from LP returns"],
+ ["GIPS 2020","Since-inception money-weighted returns; day-weighted Modified Dietz time-weighted returns"],
+ ["Public market equivalents","Kaplan–Schoar (2005), Gredil–Griffiths–Stucke Direct Alpha (2014), Long–Nickels (1996), Rouvinez PME+ (2003), with reliability rules"],
+ ["Cash-flow forecasting","Takahashi–Alexander (2002) model for calls, distributions and NAV"],
+ ["Basel III","Expected loss as probability × loss given default × exposure; 40% conversion of undrawn commitments"],
+ ["US GAAP","Payment-in-kind interest reported as non-cash income"]];
+$("std").innerHTML=STD.map(([a,b])=>'<div><b>'+esc(a)+'</b><span class="muted">'+esc(b)+'</span></div>').join('');
+
+const SHOTS=[["lp-briefing","LP briefing","An LP CIO's quarter on one screen: programme NAV, TVPI, IRR, DPI, public-market comparison and unfunded commitment, with what matters this quarter and the next 90 days of cash."],
+ ["gp-briefing","Firm briefing","The COO's view: firm NAV, dry powder, AUM and peer quartiles, with covenant breaches, non-accruals and lagging distributions ranked by materiality."],
+ ["gp-fund-young","Fund drill-down","Multiples and net IRR against a public market equivalent. Early-life IRR is labelled not yet meaningful, and every quarter on the charts can be explained."],
+ ["gp-loan","Borrower 360","A private credit position over seven years: leverage and interest cover against covenants, price, and direction-aware headroom with an early-warning line."],
+ ["j8-2-four-eyes-blocked","Four-eyes capital call","A capital call allocated across 19 LPs. The preparer's attempt to approve their own batch is blocked by the workflow control."],
+ ["gp-metric-library-pme","Metric library","Every metric's definition, formula, standard and the exact tests that verify it: 22 for KS-PME."],
+ ["lp-exposure","Look-through exposure","An LP's share of every underlying company and borrower, traversed through the knowledge graph, by sector, region, country and valuation method."],
+ ["gp-data-quality","Data quality","Seven controls from the latest run with thresholds, plus integrity checks across 31,613 knowledge-graph relationships."],
+ ["explain-number-irr","Explain this number","The answer first, then the data used, the calculation steps, the recomputation check and lineage back to source files."]];
+const galEl=document.getElementById("gal");if(galEl){galEl.innerHTML=SHOTS.map(([f,t,c],i)=>'<figure id="s-'+f+'"><img class="shot" src="img/'+f+'.jpg" alt="'+esc(t)+' screen" loading="'+(i<2?'eager':'lazy')+'" width="1440" height="900"><figcaption><b>'+esc(t)+'</b><span class="muted">'+esc(c)+'</span></figcaption></figure>').join('');
+const g=$("gal");let gi=0;
+function go(d){gi=Math.max(0,Math.min(SHOTS.length-1,gi+d));g.children[gi].scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"start"});pos();}
+function pos(){$("gpos").textContent=(gi+1)+" of "+SHOTS.length+" · "+SHOTS[gi][1];}
+$("prev").addEventListener("click",()=>go(-1));$("next").addEventListener("click",()=>go(1));
+g.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(1);}if(e.key==="ArrowLeft"){e.preventDefault();go(-1);}});
+const gio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6){gi=[...g.children].indexOf(e.target);pos();}},{root:g,threshold:[.6]});
+[...g.children].forEach(c=>gio.observe(c));pos();}
+
+const RUN=[["0–2","Dana, LP CIO","LP briefing","The whole quarter on one screen; what matters is ranked, nothing needs digging."],
+ ["2–4","Dana, LP CIO","Click Net IRR, then Explain this number","The answer, the standard, the 405 cash flows behind it and an independent recomputation. No email to finance."],
+ ["4–5","Dana, LP CIO","Try to view another LP's fund","Refused. Isolation is enforced in the data, not just hidden on screen."],
+ ["5–7","Maria, COO","Firm briefing, then Buyout Fund V","Dry powder, peer quartiles and covenant breaches; a young fund's IRR is honestly labelled not yet meaningful."],
+ ["7–9","Maria, COO","Private credit, then a watchlist borrower","Leverage and coverage against covenants over seven years, yield to worst and expected loss."],
+ ["9–11","James, IR, then Maria","Prepare a capital call; James tries to approve it","Four-eyes control blocks him; Maria approves; the LP acknowledges; all of it is in the audit log."],
+ ["11–13","Maria, COO","Metric library: search \"pme\"","388 metrics with formulas and standards; KS-PME is verified by 22 tests."],
+ ["13–15","Maria, COO","Data quality page","Seven controls passing with thresholds; restatements tracked; bad rows quarantined, never silently dropped."]];
+$("run").innerHTML=RUN.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===1?' class="who"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('');
+}
+</script>
+<script>window.__VD={"flows": [[2014, 0.834, 0.0, 5], [2015, 4.452, 0.0, 25], [2016, 3.519, 0.0, 22], [2017, 1.279, 0.332, 22], [2018, 0.459, 2.917, 21], [2019, 3.403, 3.666, 40], [2020, 3.858, 9.825, 39], [2021, 4.743, 11.097, 45], [2022, 2.399, 0.579, 44], [2023, 0.658, 1.066, 38], [2024, 8.101, 6.956, 54], [2025, 4.12, 9.914, 34], [2026, 0.335, 2.552, 19]], "hist": [["2014-12-31", 0.704, 0.829, 0.0, 0.8492, -0.7109], ["2015-03-31", 1.062, 1.208, 0.0, 0.8795, -0.3803], ["2015-06-30", 3.429, 3.716, 0.0, 0.9228, -0.2994], ["2015-09-30", 3.756, 3.902, 0.0, 0.9625, -0.0783], ["2015-12-31", 5.362, 5.263, 0.0, 1.0188, 0.034], ["2016-03-31", 6.395, 5.906, 0.0, 1.0828, 0.1137], ["2016-06-30", 7.411, 6.584, 0.0, 1.1255, 0.1393], ["2016-09-30", 9.52, 8.271, 0.0, 1.1511, 0.1555], ["2016-12-31", 10.71, 8.782, 0.0, 1.2195, 0.1845], ["2017-03-31", 11.52, 8.986, 0.07, 1.2898, 0.2], ["2017-06-30", 12.428, 9.066, 0.07, 1.3785, 0.2169], ["2017-09-30", 13.014, 9.437, 0.07, 1.3864, 0.1964], ["2017-12-31", 14.301, 10.061, 0.332, 1.4544, 0.2092], ["2018-03-31", 14.715, 10.282, 1.13, 1.541, 0.2197], ["2018-06-30", 14.982, 10.362, 1.13, 1.555, 0.2029], ["2018-09-30", 12.825, 10.441, 3.249, 1.5394, 0.1813], ["2018-12-31", 13.8, 10.52, 3.249, 1.6207, 0.1897], ["2019-03-31", 15.036, 11.346, 3.569, 1.6398, 0.1919], ["2019-06-30", 15.582, 12.572, 4.958, 1.6338, 0.1931], ["2019-09-30", 16.433, 12.831, 5.639, 1.7201, 0.2028], ["2019-12-31", 17.954, 13.9, 6.916, 1.7893, 0.2169], ["2020-03-31", 14.503, 14.159, 11.423, 1.831, 0.2176], ["2020-06-30", 12.894, 14.256, 12.506, 1.7817, 0.2006], ["2020-09-30", 16.871, 15.761, 12.506, 1.8639, 0.2215], ["2020-12-31", 17.593, 17.757, 16.741, 1.9335, 0.2418], ["2021-03-31", 18.218, 18.84, 19.653, 2.0101, 0.2542], ["2021-06-30", 12.057, 18.923, 26.426, 2.0337, 0.2512], ["2021-09-30", 13.096, 19.78, 26.941, 2.0241, 0.2511], ["2021-12-31", 15.649, 22.5, 27.838, 1.9328, 0.2508], ["2022-03-31", 16.73, 24.16, 28.128, 1.8567, 0.2434], ["2022-06-30", 15.709, 24.311, 28.128, 1.8032, 0.2305], ["2022-09-30", 15.247, 24.795, 28.178, 1.7514, 0.22], ["2022-12-31", 14.782, 24.899, 28.418, 1.735, 0.2133], ["2023-03-31", 14.215, 25.135, 28.418, 1.6962, 0.2044], ["2023-06-30", 15.062, 25.357, 28.418, 1.7147, 0.2041], ["2023-09-30", 15.771, 25.521, 28.418, 1.7315, 0.2031], ["2023-12-31", 14.811, 25.557, 29.483, 1.7332, 0.1999], ["2024-03-31", 11.197, 25.856, 33.531, 1.7299, 0.1973], ["2024-06-30", 13.372, 28.596, 34.65, 1.6793, 0.1975], ["2024-09-30", 15.132, 29.888, 34.963, 1.6761, 0.198], ["2024-12-31", 18.979, 33.591, 36.44, 1.6498, 0.2014], ["2025-03-31", 15.857, 33.707, 41.636, 1.7056, 0.2055], ["2025-06-30", 14.605, 36.063, 46.353, 1.6903, 0.2071], ["2025-09-30", 15.741, 36.177, 46.353, 1.7164, 0.2081], ["2025-12-31", 17.976, 37.71, 46.353, 1.7059, 0.2077], ["2026-03-31", 18.159, 37.814, 47.766, 1.7434, 0.2095], ["2026-06-30", 17.55, 38.037, 48.905, 1.7471, 0.2081], ["2026-09-30", 18.536, 38.045, 48.905, 1.7727, 0.2084]], "funds": [["F010", "Halcyon Crest Growth Equity Fund I", "PRIVATE_EQUITY", 0.0, 2.847], ["F017", "Halcyon Crest European Buyout Fund III", "PRIVATE_EQUITY", 15511025.0, 1.398], ["F008", "Halcyon Crest Co-Invest (Project Beacon) LP", "PRIVATE_EQUITY", 0.0, 0.625], ["F016", "Halcyon Crest European Buyout Fund II", "PRIVATE_EQUITY", 567460.0, 1.617], ["F015", "Halcyon Crest European Buyout Fund I", "PRIVATE_EQUITY", 0.0, 2.219]], "loan": [["2019-03-31", 1.479, 6.899, 94.15, 1.0, 14.99], ["2019-06-30", 1.46, 7.151, 94.12, 1.0, 14.99], ["2019-09-30", 1.503, 7.179, 94.11, 1.0, 14.99], ["2019-12-31", 1.39, 8.0, 93.89, 1.0, 14.99], ["2020-03-31", 1.542, 8.066, 86.02, 1.0, 14.99], ["2020-06-30", 1.551, 8.431, 88.18, 1.0, 14.99], ["2020-09-30", 1.493, 8.764, 82.19, 1.0, 14.99], ["2020-12-31", 1.46, 8.878, 85.2, 1.0, 14.99], ["2021-03-31", 1.458, 8.784, 94.42, 1.0, 14.99], ["2021-06-30", 1.412, 8.999, 94.72, 1.0, 14.99], ["2021-09-30", 1.351, 9.524, 95.02, 1.0, 14.99], ["2021-12-31", 1.268, 10.254, 85.99, 1.0, 14.99], ["2022-03-31", 1.38, 9.317, 94.43, 1.0, 14.99], ["2022-06-30", 1.178, 9.116, 95.69, 1.0, 14.99], ["2022-09-30", 1.001, 9.431, 84.51, 1.0, 14.99], ["2022-12-31", 0.919, 9.325, 85.82, 1.0, 14.99], ["2023-03-31", 0.881, 9.487, 88.46, 1.0, 14.99], ["2023-06-30", 1.092, 9.892, 89.16, 1.0, 14.99], ["2023-09-30", 1.178, 8.979, 98.16, 1.0, 14.99], ["2023-12-31", 1.048, 10.099, 90.67, 1.0, 14.99], ["2024-03-31", 1.086, 9.735, 96.01, 1.0, 14.99], ["2024-06-30", 1.113, 9.529, 97.09, 1.0, 14.99], ["2024-09-30", 0.826, 9.803, 97.95, 1.0, 14.99], ["2024-12-31", 0.853, 10.364, 98.55, 1.0, 14.99], ["2025-03-31", 0.846, 10.41, 99.94, 1.0, 14.99], ["2025-06-30", 0.871, 10.205, 100.75, 1.0, 14.99], ["2025-09-30", 0.868, 10.181, 100.75, 1.0, 14.99], ["2025-12-31", 0.818, 11.096, 100.75, 1.0, 14.99], ["2026-03-31", 0.844, 10.965, 100.75, 1.0, 14.99], ["2026-06-30", 0.788, 11.855, 100.75, 1.0, 14.99], ["2026-09-30", 0.789, 11.694, 100.75, 1.0, 14.99]]};</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NS="http://www.w3.org/2000/svg";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const D=window.__VD;
+
+/* ---------- hero flow ---------- */
+{
+const svg=$("flow");
+const SRC=[["Fund administrator","10 feeds","cash flows · capital accounts · NAV · commitments"],["Loan servicer","7 feeds","positions · amendments · covenant tests"],["Portfolio companies","6 feeds","financials · valuations · board commentary"],["Market and reference","7 feeds","indices · rates · FX · peers"]];
+const DOM=[["Fund administration",8],["Fund finance",2],["Portfolio monitoring",6],["Loan servicing",7],["Market reference",7]];
+const APP=[["LP portal","briefing · explain · exposure"],["GP workbench","firm · funds · credit · operations"],["Questions in plain English","governed metric views"],["Board packs","same governed numbers"],["Data sharing to LPs","governed delivery"]];
+const LINK=[[0,0],[0,1],[1,3],[2,2],[3,4]];
+let h="";
+const box=(x,y,w,hh,cls)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" class="${cls}"/>`;
+const sy=i=>40+i*128, dy=i=>40+i*100, ay=i=>40+i*100;
+h+=`<text x="20" y="24" class="fh">Sources</text><text x="380" y="24" class="fh">Canonical model</text><text x="700" y="24" class="fh">Metrics and proof</text><text x="985" y="24" class="fh">Experiences</text>`;
+const paths=[];
+LINK.forEach(([s,d])=>paths.push(`M250 ${sy(s)+45} C 320 ${sy(s)+45}, 310 ${dy(d)+35}, 380 ${dy(d)+35}`));
+DOM.forEach((_,d)=>paths.push(`M600 ${dy(d)+35} C 650 ${dy(d)+35}, 650 280, 700 280`));
+APP.forEach((_,a)=>paths.push(`M900 280 C 940 280, 945 ${ay(a)+32}, 985 ${ay(a)+32}`));
+paths.forEach((p,i)=>{h+=`<path d="${p}" class="fl" id="fp${i}"/>`;});
+SRC.forEach(([t,n,s],i)=>{h+=box(20,sy(i),230,90,"fb")+`<text x="34" y="${sy(i)+28}" class="ft">${esc(t)}</text><text x="34" y="${sy(i)+52}" class="fn">${esc(n)}</text><text x="34" y="${sy(i)+74}" class="fs">${esc(s)}</text>`;});
+DOM.forEach(([t,n],i)=>{h+=box(380,dy(i),220,70,"fb dom")+`<text x="394" y="${dy(i)+30}" class="ft">${esc(t)}</text><text x="394" y="${dy(i)+54}" class="fs">${n} entities</text>`;});
+h+=box(700,150,200,260,"fb big")+`<text x="800" y="210" class="bign" text-anchor="middle">388</text><text x="800" y="238" class="ftw" text-anchor="middle">governed metrics</text><text x="800" y="262" class="fsw" text-anchor="middle">29 reporting tables</text><line x1="725" x2="875" y1="290" y2="290" class="wl"/><text x="800" y="330" class="bign2" text-anchor="middle">9,045</text><text x="800" y="356" class="ftw" text-anchor="middle">tests passing</text><text x="800" y="380" class="fsw" text-anchor="middle">0 failing</text>`;
+APP.forEach(([t,s],i)=>{h+=box(985,ay(i),200,64,"fb"+(i<2?" app":""))+`<text x="999" y="${ay(i)+28}" class="ft">${esc(t)}</text><text x="999" y="${ay(i)+48}" class="fs">${esc(s)}</text>`;});
+if(!RM){paths.forEach((p,i)=>{for(let k=0;k<2;k++){const dur=(2.6+((i*7)%5)*0.35).toFixed(2);h+=`<circle r="4" class="dot${i>=LINK.length+DOM.length?" r":""}"><animateMotion dur="${dur}s" begin="${(k*dur/2+i*0.17).toFixed(2)}s" repeatCount="indefinite" path="${p}"/></circle>`;}});}
+svg.insertAdjacentHTML("beforeend",h);
+}
+
+/* ---------- pain and cast ---------- */
+$("pain").innerHTML=[
+ ["Numbers that disagree","IRR, unfunded and DPI computed slightly differently by the administrator, the GP and the LP, with no record of which convention was used.","M10 50h30v-30h-30z M50 50h30v-38h-30z M90 50h30v-24h-30z"],
+ ["Answers that take days","\"How was this calculated?\" becomes an email chain back to finance, at the moment the investor wants confidence.","M10 14h110v40h-110z M10 14l55 26l55-26"],
+ ["Every client starts again","Each administrator's files have their own layout and codes, so each onboarding rebuilds the same logic in a new spreadsheet.","M10 10h30v18h-30z M50 10h30v18h-30z M90 10h30v18h-30z M10 36h30v18h-30z M50 36h30v18h-30z M90 36h30v18h-30z"]
+].map(([t,b,p])=>`<div><svg viewBox="0 0 130 64" class="pic" aria-hidden="true"><path d="${p}"/></svg><h3>${esc(t)}</h3><p>${esc(b)}</p></div>`).join("");
+$("cast").innerHTML=[["MC","Maria Chen","COO at the manager. Owns the quarter close and the firm's numbers in front of the board."],["JO","James Okafor","Head of investor relations. Prepares capital calls and answers LP questions."],["DW","Dana Whitfield","CIO of Delacroix Capital, a family office invested in five of the manager's funds."],["388","The platform","Sits between the administrator's files and everyone who reads the numbers."]]
+ .map(([i,n,r],k)=>`<div><span class="av${k===3?" p":""}">${esc(i)}</span><b>${esc(n)}</b><span class="muted">${esc(r)}</span></div>`).join("");
+
+/* ---------- feeds wall ---------- */
+{
+const G=[["Fund administrator",["funds","investors","commitments","fund_cash_flows","investor_cash_flows","capital_account_statements","fund_nav_reports","carried_interest","fund_financing_facilities","fund_financing_balances"]],
+ ["Loan servicer",["borrowers","loan_facilities","loan_positions","loan_transactions","facility_amendments","covenant_tests","borrower_financials"]],
+ ["Portfolio companies",["companies","investments","investment_transactions","company_financials","valuations","board_commentary"]],
+ ["Market and reference",["index_levels","index_metadata","reference_rates","fx_rates","peer_benchmarks","sectors","countries"]]];
+const BAD={fund_cash_flows:"null amounts, orphan fund, duplicates, US dates",investor_cash_flows:"duplicate rows",fund_nav_reports:"estimate → final → restated",company_financials:"revenue ×1000, missing EBITDA",loan_positions:"negative principal",valuations:"restated (version 2)",index_levels:"missing days",funds:"changes over time"};
+$("feeds").innerHTML=G.map(([g,fs])=>`<div class="fg"><h3>${esc(g)}</h3><div class="tiles">${fs.map(f=>`<div class="tile${BAD[f]?" bad":""}"><b>${esc(f.replace(/_/g," "))}</b>${BAD[f]?`<span>${esc(BAD[f])}</span>`:""}</div>`).join("")}</div></div>`).join("");
+$("dq").innerHTML=[["6","fund cash-flow rows quarantined","never silently dropped"],["3","revenue figures corrected","reported ×1000 by the company"],["5","loan balances sign-corrected","delivered negative"],["7 / 7","controls passing","each with a threshold"],["31,613","graph relationships checked","no dangling links"]]
+ .map(([n,a,b])=>`<div><div class="num">${esc(n)}</div><b>${esc(a)}</b><span class="muted">${esc(b)}</span></div>`).join("");
+}
+
+/* ---------- transaction translation ---------- */
+{
+const A=[["transaction_id","F001-TX00031"],["fund_id","F001"],["transaction_date","2014-07-07"],["direction","CALL"],["transaction_type","FUND_EXPENSES"],["amount","220000.0"],["recallable","False"]];
+const B=[["TxnRef","F001-TX00031"],["FundCode","F001"],["ValueDate","07/07/2014"],["Category","EXP"],["SubCategory","EXP"],["NetAmount","-220000.0"],["Recallable","N"]];
+const C=[["transaction_id","F001-TX00031"],["fund_id","F001"],["transaction_date","7 Jul 2014"],["direction","CALL"],["transaction_type","FUND_EXPENSES"],["amount","220,000.00 USD"],["recallable","false"]];
+const DIFF=new Set([2,3,4,5,6]);
+const card=(t,s,rows,cls)=>`<div class="tcard ${cls}"><div class="th"><b>${esc(t)}</b><span>${esc(s)}</span></div><dl>${rows.map(([k,v],i)=>`<dt>${esc(k)}</dt><dd class="${DIFF.has(i)&&cls!=="can"?"hl":""}">${esc(v)}</dd>`).join("")}</dl></div>`;
+$("tx").innerHTML=`<div class="tsrc">${card("Administrator A","fund_cash_flows.csv · ISO dates, positive amounts",A,"a")}${card("Administrator B","CapitalActivity_2014Q2.csv · dd/MM/yyyy, signed ledger, short codes",B,"b")}</div>
+<div class="tarrow" aria-hidden="true"><span>mapping files</span><svg viewBox="0 0 60 120"><path d="M5 30 C 30 30, 30 60, 55 60 M5 90 C 30 90, 30 60, 55 60 M45 52 L55 60 L45 68"/></svg></div>
+<div class="tdst">${card("Canonical fund transaction","one meaning, whichever administrator sent it",C,"can")}<p class="small">Highlighted: what the mapping translated. B's codes EXP, CC, MF, DIST and its own codes for equalisation and transfers (EQL, EQLR, EQLI, XFRI, XFRO) map to the same canonical vocabulary.</p></div>`;
+}
+
+/* ---------- canonical model diagram ---------- */
+{
+const svg=$("erd");
+const COL=[["Fund administration",20,["fund","investor","commitment","fund transaction","investor transaction","fund NAV report","capital account statement","carried interest payment"]],
+ ["Portfolio monitoring",270,["portfolio company","investment","investment transaction","company financials","valuation","board document"]],
+ ["Loan servicing",520,["borrower","loan facility","loan position","loan transaction","borrower financials","covenant test","facility amendment"]],
+ ["Market reference",770,["market index","index level","reference rate","FX rate","peer benchmark","sector","country"]]];
+const pos={};let h="";
+COL.forEach(([t,x,es])=>{h+=`<text x="${x}" y="22" class="eh">${esc(t)}</text>`;es.forEach((e,i)=>{const y=40+i*50;pos[e]=[x,y];h+=`<rect x="${x}" y="${y}" width="200" height="34" class="eb"/><text x="${x+12}" y="${y+22}" class="et">${esc(e)}</text>`;});});
+h+=`<text x="270" y="352" class="eh">Fund finance</text>`;[["fund financing facility",370],["fund financing balance",420]].forEach(([e,y])=>{pos[e]=[270,y];h+=`<rect x="270" y="${y}" width="200" height="34" class="eb"/><text x="282" y="${y+22}" class="et">${esc(e)}</text>`;});
+const E=[["commitment","fund"],["commitment","investor"],["fund transaction","fund"],["investor transaction","fund transaction"],["investor transaction","investor"],["fund NAV report","fund"],["capital account statement","investor"],["investment","fund"],["investment","portfolio company"],["valuation","investment"],["company financials","portfolio company"],["investment transaction","investment"],["loan facility","fund"],["loan facility","borrower"],["loan position","loan facility"],["covenant test","loan facility"],["facility amendment","loan facility"],["borrower financials","borrower"],["index level","market index"],["fund financing facility","fund"],["fund financing balance","fund financing facility"],["peer benchmark","fund"]];
+let lines="";
+E.forEach(([a,b])=>{const [ax,ay]=pos[a],[bx,by]=pos[b];const y1=ay+17,y2=by+17;
+ if(ax===bx){const x=ax;lines+=`<path d="M${x} ${y1} C ${x-24} ${y1}, ${x-24} ${y2}, ${x} ${y2}" class="el"/>`;}
+ else{const L=ax<bx?[ax+200,bx]:[ax,bx+200];lines+=`<path d="M${L[0]} ${y1} C ${(L[0]+L[1])/2} ${y1}, ${(L[0]+L[1])/2} ${y2}, ${L[1]} ${y2}" class="el"/>`;}});
+svg.innerHTML=lines+h;
+}
+
+/* ---------- metric treemap ---------- */
+{
+const F=[["Loan analytics",75,"c"],["Credit portfolio",54,"c"],["Deal performance",53,"p"],["Portfolio company KPIs",23,"p"],["NAV bridge",22,"f"],["Defaults and recoveries",21,"c"],["Gross vs net",18,"f"],["Peer benchmarking",16,"f"],["Credit return attribution",15,"c"],["Risk and value creation",14,"p"],["Covenant monitoring",11,"c"],["LP liquidity",11,"l"],["Forecasting",10,"f"],["J-curve",9,"f"],["Valuation quality",8,"f"],["Fund net performance",7,"f"],["Firm AUM",7,"f"],["Credit risk models",7,"c"],["Rating migration",4,"c"]];
+$("tree").innerHTML=F.map(([n,v,k])=>`<div class="tm ${k}" style="flex:${v} 1 ${Math.max(90,v*9)}px;min-height:${Math.max(70,v*2.2)}px"><b>${v}</b><span>${esc(n)}</span></div>`).join("")+`<p class="small" style="flex-basis:100%;margin-top:8px">Red: private credit. Black: deals and portfolio companies. Grey: fund and LP performance. A metric can sit in two families.</p>`;
+$("layers").innerHTML=[["Reference implementations","Every formula is recomputed by a separate calculator and must agree with the production engine."],["Invariants on every table","Identities that must always hold, such as TVPI = DPI + RVPI, checked across every reporting table."],["Golden dataset","8,121 expected values worked out by hand on a deliberately awkward dataset, run end to end."],["Two-client equivalence","91 checks: a second administrator's formats must give identical results."],["Browser journeys","49 journeys through every page; no blank figure without a reason, no screen value the data does not support."]]
+ .map(([t,b],i)=>`<div style="margin-left:${i*3}%"><span class="li">${i+1}</span><div><b>${esc(t)}</b><span class="muted">${esc(b)}</span></div></div>`).join("");
+const svg=$("dp");const mx=12000,W=420,x0=120;const bw=v=>v/mx*W;
+svg.innerHTML=`<text x="0" y="52" class="ct">Before the fix</text><rect x="${x0}" y="34" width="${bw(10457.1)}" height="28" class="bk"/><rect x="${x0+bw(10457.1)}" y="34" width="${bw(695.4)}" height="28" class="rd"/><text x="${x0+bw(11152.5)+6}" y="53" class="cv">$11,152.5m</text>
+<text x="0" y="122" class="ct">After the fix</text><rect x="${x0}" y="104" width="${bw(10457.1)}" height="28" class="bk"/><text x="${x0+bw(10457.1)+6}" y="123" class="cv">$10,457.1m</text>
+<text x="${x0+bw(10457.1)}" y="22" class="cr" text-anchor="middle">+$695.4m overstated</text><text x="${x0}" y="170" class="cs">Firm dry powder at 30 September 2026</text>`;
+}
+
+/* ---------- annotated screenshots ---------- */
+{
+const CO={
+ "an-dq":[[37,25,"Seven controls, all passing: anything failing would block the quarter close."],[89,25,"31,613 knowledge-graph relationships checked for dangling links."],[50,57,"Each control shows what it checks, what was observed and its threshold."],[40,92,"Graph integrity by relationship type."]],
+ "an-gp":[[42,16,"The quarter in one sentence: 28 funds, $19.67bn NAV, $10.46bn dry powder."],[50,27,"Six headline figures, each with its definition and its own explanation."],[42,46,"What needs attention, ranked by materiality: 12 covenant breaches first."],[84,57,"Every fund's TVPI quartile against its vintage peers."],[86,17,"Board pack and capital calls start from the same governed numbers."]],
+ "an-loan":[[33,19,"Watchlist status, seniority, sector and fund at a glance."],[75,29,"Net leverage 11.69x and interest cover 0.79x, each against its covenant."],[78,54,"Interest cover against the 1.00x minimum, quarter by quarter."],[78,90,"Direction-aware headroom for every covenant, with a 10% early-warning line."]],
+ "an-cc":[[72,14,"Four steps: prepared, approved, published, acknowledged. Who and when is recorded."],[70,27,"Blocked: the preparer cannot approve their own batch."],[72,66,"Allocation across 19 LPs by commitment, with unfunded before and after."],[92,97,"Approval needs a second person."]],
+ "an-lp":[[60,3,"Dana sees only Delacroix Capital: enforced in the data, not just the screen."],[50,27,"NAV, TVPI, IRR, DPI, public-market comparison and unfunded, each explainable."],[45,51,"What matters this quarter, in plain English, with links to evidence."],[84,47,"The next 90 days of cash: expected calls and distributions."],[50,95,"Every fund, in its own currency, sortable."]]};
+for(const [id,pts] of Object.entries(CO)){const f=$(id);if(!f)continue;
+ f.insertAdjacentHTML("beforeend",pts.map(([x,y],i)=>`<span class="mk" style="left:${x}%;top:${y}%">${i+1}</span>`).join(""));
+ const ol=document.querySelector(`ol.callouts[data-for="${id}"]`);if(ol)ol.innerHTML=pts.map(p=>`<li>${esc(p[2])}</li>`).join("");}
+}
+
+/* ---------- workflow ---------- */
+$("wf").innerHTML=[["JO","Prepared","James allocates €2.5m across 19 LPs",""],["JO","Approve?","James tries to approve his own batch","x"],["MC","Approved","Maria, a second person, approves",""],["","Published","Notices go to all 19 LPs",""],["LP","Acknowledged","Each LP confirms receipt",""]]
+ .map(([a,t,b,x])=>`<div class="ws${x?" blk":""}"><span class="av${x?" x":""}">${esc(a||"✉")}</span><b>${esc(t)}</b><span class="muted">${esc(b)}</span>${x?'<em>Blocked by four-eyes control</em>':""}</div>`).join("")+`<p class="small" style="flex-basis:100%">Every step lands in an insert-only audit log.</p>`;
+
+/* ---------- charts ---------- */
+const charts=[];
+function chart(id,draw){const s=$(id);if(!s)return;charts.push([s,draw]);}
+function axisY(s,w,h,pad,lo,hi,ticks,fmt){let o="";for(const t of ticks){const y=pad.t+(1-(t-lo)/(hi-lo))*(h-pad.t-pad.b);o+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" class="gl"/><text x="${pad.l-8}" y="${y+4}" class="ax" text-anchor="end">${fmt(t)}</text>`;}return o;}
+function lineChart(s,rows,key,cov,covLabel,lo,hi,ticks,fmt,title,breachBelow){
+ const w=s.clientWidth||700,h=260,p={l:52,r:16,t:30,b:28};s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.setAttribute("height",h);
+ const X=i=>p.l+i/(rows.length-1)*(w-p.l-p.r),Y=v=>p.t+(1-(v-lo)/(hi-lo))*(h-p.t-p.b);
+ let o=`<text x="${p.l}" y="16" class="ct">${esc(title)}</text>`+axisY(s,w,h,p,lo,hi,ticks,fmt);
+ if(cov!=null){const yc=Y(cov);const area=rows.map((r,i)=>[X(i),Y(r[key])]);
+  if(breachBelow){o+=`<path d="M${area.map(([x,y])=>`${x} ${Math.max(y,yc)}`).join(" L")} L${X(rows.length-1)} ${yc} L${X(0)} ${yc}Z" class="breach"/>`;}
+  o+=`<line x1="${p.l}" x2="${w-p.r}" y1="${yc}" y2="${yc}" class="cov"/><text x="${w-p.r}" y="${yc-6}" class="cl" text-anchor="end">${esc(covLabel)}</text>`;}
+ o+=`<path d="M${rows.map((r,i)=>`${X(i)} ${Y(r[key])}`).join(" L")}" class="ln"/>`;
+ rows.forEach((r,i)=>{if(i%4===0&&String(r[0]).endsWith("03-31"))o+=`<text x="${X(i)}" y="${h-8}" class="ax" text-anchor="middle">${String(r[0]).slice(0,4)}</text>`;});
+ const last=rows[rows.length-1];o+=`<circle cx="${X(rows.length-1)}" cy="${Y(last[key])}" r="5" class="end"/><text x="${X(rows.length-1)-8}" y="${Y(last[key])-10}" class="cv" text-anchor="end">${fmt(last[key])}</text>`;
+ s.innerHTML=o;}
+chart("icr",s=>lineChart(s,D.loan,1,1.0,"Covenant minimum 1.00x",0.6,1.8,[0.6,1.0,1.4,1.8],v=>v.toFixed(2)+"x","Interest coverage (LTM EBITDA / interest)",true));
+chart("lev",s=>lineChart(s,D.loan,2,14.99,"Covenant maximum 14.99x",4,16,[4,8,12,16],v=>v.toFixed(1)+"x","Net leverage (net debt / LTM EBITDA)",false));
+chart("tv",s=>lineChart(s,D.hist,4,1.0,"1.0x: money back",0.6,2.0,[0.6,1.0,1.4,1.8],v=>v.toFixed(2)+"x","Programme TVPI by quarter",false));
+chart("cf",s=>{const w=s.clientWidth||700,h=280,p={l:52,r:16,t:30,b:30};s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.setAttribute("height",h);
+ const rows=D.flows,mx=12,mid=p.t+(h-p.t-p.b)/2,sc=(h-p.t-p.b)/2/mx,bw=(w-p.l-p.r)/rows.length;
+ let o=`<text x="${p.l}" y="16" class="ct">Dana's cash flows by year, $m (up: distributions received; down: contributions paid)</text>`;
+ for(const t of [-12,-6,0,6,12]){const y=mid-t*sc;o+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y}" y2="${y}" class="gl"/><text x="${p.l-8}" y="${y+4}" class="ax" text-anchor="end">${Math.abs(t)}</text>`;}
+ rows.forEach(([y,c,d],i)=>{const x=p.l+i*bw+bw*0.18,bwi=bw*0.64;o+=`<rect x="${x}" y="${mid-d*sc}" width="${bwi}" height="${d*sc}" class="rd"><title>${y}: distributions $${d}m</title></rect><rect x="${x}" y="${mid}" width="${bwi}" height="${c*sc}" class="bk"><title>${y}: contributions $${c}m</title></rect>`;if(i%2===0||bw>40)o+=`<text x="${x+bwi/2}" y="${h-8}" class="ax" text-anchor="middle">${y}</text>`;});
+ s.innerHTML=o;});
+function drawAll(){for(const [s,d] of charts)d(s);}
+const cro=new ResizeObserver(drawAll);charts.forEach(([s])=>cro.observe(s));drawAll();
+
+$("trace").innerHTML=[["20.84%","net IRR on Dana's screen"],["XIRR","the rate that balances every dated flow, ACT/365"],["404 flows","contributions and distributions, plus NAV $18.5m"],["5 funds","her positions, converted to USD"],["7 feeds","cash flows, statements, commitments, FX, indices"],["682 files","the quarter's raw delivery"]]
+ .map(([a,b],i)=>`<div><b class="${i===0?"r":""}">${esc(a)}</b><span>${esc(b)}</span></div>`).join('<i aria-hidden="true">&larr;</i>');
+
+/* ---------- PME bars ---------- */
+{
+const s=$("pme");const x0=230,W=700,mx=100,bw=v=>v/mx*W;
+s.innerHTML=`<text x="0" y="70" class="ct">Same cash flows in global equities</text><rect x="${x0}" y="48" width="${bw(66.70)}" height="40" class="gy"/><text x="${x0+bw(66.70)+8}" y="74" class="cv">$66.7m</text>
+<text x="0" y="170" class="ct">Dana's programme</text><rect x="${x0}" y="148" width="${bw(76.38)}" height="40" class="bk"/><rect x="${x0+bw(76.38)}" y="148" width="${bw(18.54)}" height="40" class="rd"/><text x="${x0+bw(94.92)+8}" y="174" class="cv">$94.9m</text>
+<text x="${x0+bw(76.38)/2}" y="210" class="cs" text-anchor="middle">$76.4m distributions, grown at the index</text><text x="${x0+bw(76.38)+bw(18.54)/2}" y="210" class="cs" text-anchor="middle">$18.5m NAV</text>
+<text x="0" y="265" class="big2">94.9 ÷ 66.7 = 1.42x</text><text x="330" y="265" class="cs">Kaplan–Schoar PME against GLOBAL_EQUITY_TR, 30 September 2026</text>`;
+}
+
+/* ---------- knowledge graph ---------- */
+{
+const s=$("kg");const F=D.funds;
+const CO=[["Glacierpeak Analytics",4.1],["Lumenhaven Beauty",3.2],["Deltawell Compliance Group",2.3],["Meridianfield Medical",1.7],["Vertexbridge Flow Controls",1.5],["Cedarmark Software",1.4]];
+let e="",n="";
+const lp=[90,210];
+F.forEach((f,i)=>{const y=40+i*82,x=400;e+=`<path d="M${lp[0]+70} ${lp[1]} C 280 ${lp[1]}, 280 ${y+22}, ${x} ${y+22}" class="ke"/>`;
+ const live=f[3]>0;n+=`<rect x="${x}" y="${y}" width="230" height="44" class="kn ${live?"":"done"}"/><text x="${x+12}" y="${y+19}" class="kt">${esc(f[1].replace("Halcyon Crest ",""))}</text><text x="${x+12}" y="${y+36}" class="ks">${live?"NAV $"+(f[3]/1e6).toFixed(1)+"m":"realised"} · TVPI ${Number(f[4]).toFixed(2)}x</text>`;
+ if(f[0]==="F017"){CO.forEach(([c,v],j)=>{const cy=20+j*66,cx=760;e+=`<path d="M${x+230} ${y+22} C 700 ${y+22}, 700 ${cy+20}, ${cx} ${cy+20}" class="ke r"/>`;n+=`<rect x="${cx}" y="${cy}" width="230" height="40" class="kn co"/><text x="${cx+12}" y="${cy+18}" class="kt">${esc(c)}</text><text x="${cx+12}" y="${cy+34}" class="ks">Dana's share $${v}m</text>`;});}});
+n+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="70" class="kl"/><text x="${lp[0]}" y="${lp[1]-4}" class="klt" text-anchor="middle">Delacroix</text><text x="${lp[0]}" y="${lp[1]+16}" class="klt" text-anchor="middle">Capital</text><text x="${lp[0]}" y="${lp[1]+36}" class="kls" text-anchor="middle">LP001</text>
+<text x="275" y="${lp[1]-30}" class="ks">commits to</text><text x="650" y="14" class="ks">holds · her share 1.21%</text>`;
+s.innerHTML=e+n;
+$("sect").innerHTML=`<h3 style="margin-top:18px">Look-through by sector</h3>`+[["Technology",5.5,28],["Consumer",4.9,25],["Business services",4.1,20],["Financial services",2.2,11],["Healthcare",1.7,9],["Industrials",1.5,8]]
+ .map(([k,v,p],i)=>`<div class="bar"><span>${esc(k)}</span><i class="${i===0?"r":""}" style="width:${p/28*100}%"></i><b>$${v}m</b></div>`).join("");
+}
+}
+
+</script>
+</body>
+</html>
