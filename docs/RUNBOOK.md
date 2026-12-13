@@ -120,6 +120,17 @@ docker compose run --rm tests bash -c "
 
 ---
 
+### A6. GitHub checks
+
+Every pull request and every push to `main` runs `.github/workflows/ci.yml` on GitHub. It is the same Docker flow as A2, arranged to finish quickly:
+
+- **warehouse (×3, in parallel).** The reference client, the second client and the golden dataset are built at the same time. Each warehouse is cached under a fingerprint of everything it is built from: raw data, golden raw data, client mappings, the model, the pipeline packages, the three build tools and `docker/`. When none of those change, the cached warehouses are reused and the build is skipped.
+- **tests** (the whole pytest suite) and **e2e** (the app plus the Playwright journeys) run side by side.
+- The Docker image layers and the Playwright browser are cached between runs.
+- Changes that touch only `docs/**` or Markdown files skip the checks.
+
+`docker-compose.ci.yml` bind-mounts the warehouses into `./ci-data` so the jobs can share them. Reports are attached to each run as the `junit` and `playwright-report` artifacts. To make passing checks a requirement, turn on branch protection for `main` and require `tests` and `e2e` (GitHub, Settings, Branches).
+
 ## Part B: Databricks, what to do next
 
 **Status: nothing has run on a Databricks workspace yet.** Everything in Part A is proven locally. These parts are written for Databricks but not validated there:

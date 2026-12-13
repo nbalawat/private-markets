@@ -1,0 +1,197 @@
+# Full verification on every pull request and on main: the same Docker setup as local (docs/RUNBOOK.md part A).
+#
+#   warehouse (x3, in parallel)   reference client · second client "aldermoor" · golden test dataset
+#                                 reused from cache when the data, mappings and pipeline code are unchanged
+#   tests                         the whole pytest suite against all three warehouses and Postgres
+#   e2e                           the app plus the Playwright browser journeys (runs alongside tests)
+#
+# The Docker image is cached between runs (buildx + GitHub Actions cache).
+name: ci
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
+  # Everything the warehouses are built from. Change any of it and the warehouses are rebuilt.
+  WAREHOUSE_INPUTS: >-
+    data/raw/** tests/golden/raw/** clients/** model/**
+    src/pipelines/** src/pm_canonical/** src/pm_analytics/** src/pm_datagen/** src/sql/**
+    tools/run_pipeline_locally.py tools/build_local_app_data.py tools/make_client_variant.py
+    docker/**
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    outputs:
+      hash: ${{ steps.h.outputs.hash }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: h
+        name: Fingerprint warehouse inputs
+        run: |
+          set -f
+          files=$(for p in $WAREHOUSE_INPUTS; do git ls-files -- "$p"; done | sort -u)
+          echo "hash=$(echo "$files" | xargs sha256sum | sha256sum | cut -c1-24)" >> "$GITHUB_OUTPUT"
+
+  warehouse:
+    needs: key
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: reference
+            dir: ci-data/warehouse
+            script: >-
+              python tools/run_pipeline_locally.py --warehouse /data/warehouse &&
+              PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_local_app_data.py
+          - name: aldermoor
+            dir: ci-data/variant
+            script: >-
+              python tools/make_client_variant.py --src data/raw --out /data/variant/raw &&
+              python tools/run_pipeline_locally.py --client aldermoor --raw /data/variant/raw --warehouse /data/variant/warehouse &&
+              PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_local_app_data.py
+          - name: golden
+            dir: ci-data/golden
+            script: >-
+              python tools/run_pipeline_locally.py --client golden --raw tests/golden/raw --warehouse /data/golden/warehouse &&
+              PM_LOCAL_WAREHOUSE=/data/golden/warehouse python tools/build_local_app_data.py
+    name: warehouse (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v5
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.dir }}
+          key: wh-${{ matrix.name }}-${{ needs.key.outputs.hash }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: docker/setup-buildx-action@v3
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build image (cached layers)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: pm-platform:local
+          load: true
+          cache-from: type=gha,scope=pm-image
+          cache-to: type=gha,scope=pm-image,mode=max
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build ${{ matrix.name }} warehouse
+        run: |
+          mkdir -p ci-data/warehouse ci-data/variant ci-data/golden
+          docker compose run --rm pipeline bash -c "set -e; ${{ matrix.script }}"
+          sudo chown -R "$(id -u):$(id -g)" ci-data
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.dir }}
+          key: wh-${{ matrix.name }}-${{ needs.key.outputs.hash }}
+      - if: steps.cache.outputs.cache-hit == 'true'
+        run: echo "Reusing cached ${{ matrix.name }} warehouse (inputs unchanged)"
+
+  tests:
+    needs: [key, warehouse]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - &restore-ref
+        uses: actions/cache/restore@v4
+        with: {path: ci-data/warehouse, key: "wh-reference-${{ needs.key.outputs.hash }}", fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: ci-data/variant, key: "wh-aldermoor-${{ needs.key.outputs.hash }}", fail-on-cache-miss: true}
+      - uses: actions/cache/restore@v4
+        with: {path: ci-data/golden, key: "wh-golden-${{ needs.key.outputs.hash }}", fail-on-cache-miss: true}
+      - &buildx
+        uses: docker/setup-buildx-action@v3
+      - &image
+        name: Build image (cached layers)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: pm-platform:local
+          load: true
+          cache-from: type=gha,scope=pm-image
+      - name: Test suite
+        run: |
+          mkdir -p ci-out
+          docker compose run --rm -v "$PWD/ci-out:/out" tests \
+            python -m pytest -q tests --junitxml=/out/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: junit
+          path: ci-out/junit.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e:
+    needs: [key, warehouse]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - *restore-ref
+      - *buildx
+      - *image
+      - name: Start app
+        run: |
+          docker compose up -d app
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/api/health >/dev/null && exit 0
+            sleep 2
+          done
+          docker compose logs app
+          exit 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/apps/pm_platform/frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: src/apps/pm_platform/frontend
+        run: |
+          npm ci
+          echo "PW_VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
+      - name: Install Chromium
+        working-directory: src/apps/pm_platform/frontend
+        run: |
+          if [ "${{ steps.pw.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium
+          else npx playwright install --with-deps chromium; fi
+      - name: Browser journeys (Playwright)
+        working-directory: src/apps/pm_platform/frontend
+        run: npx playwright test
+      - name: App logs
+        if: failure()
+        run: docker compose logs app --tail 300
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: |
+            src/apps/pm_platform/frontend/playwright-report/
+            src/apps/pm_platform/frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
