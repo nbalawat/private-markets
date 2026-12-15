@@ -69,6 +69,18 @@ def _batch(store, creator="analyst@gp"):
     return store.create_batch(meta, alloc, creator)
 
 
+def test_unnamed_allocation_is_stored_without_a_name(store):
+    """The GP's own commitment (e.g. GP001) has no investor-master name: store NULL, never the text 'NaN'."""
+    alloc, _ = wf.allocate(3_000_000, LPS, "COMMITMENT", "CAPITAL_CALL")
+    alloc.loc[alloc.index[0], "investor_name"] = float("nan")
+    meta = {"fund_id": "F001", "fund_name": "Fund I", "notice_type": "CAPITAL_CALL", "effective_date": "2026-10-15",
+            "due_date": "2026-10-25", "currency": "USD", "total_amount": 3_000_000, "allocation_basis": "COMMITMENT", "purpose": "New investment"}
+    bid = store.create_batch(meta, alloc, "analyst@gp")
+    names = store.batch_allocations(bid)["investor_name"].tolist()
+    assert "NaN" not in names and "nan" not in names
+    assert sum(n is None or n != n for n in names) == 1
+
+
 def test_notice_lifecycle_with_four_eyes_and_lp_scoping(store):
     bid = _batch(store)
     with pytest.raises(wf.WorkflowError):  # analyst cannot approve

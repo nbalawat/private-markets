@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { apiGet, setIdentity } from "@/lib/api";
+import { SNAPSHOT } from "@/lib/snapshot";
 import type { Session } from "@/lib/types";
 
 export const DEFAULT_LP = "cio@northbridge-pension.example";
@@ -23,8 +24,13 @@ interface SessionCtx {
 
 const Ctx = createContext<SessionCtx | null>(null);
 
+/** Query parameters (?as=, ?inv=); in the snapshot build they sit inside the #hash route. */
+function urlParams(): URLSearchParams {
+  return new URLSearchParams(SNAPSHOT ? (window.location.hash.split("?")[1] ?? "") : window.location.search);
+}
+
 function initialPersona(path: string): string {
-  const url = new URLSearchParams(window.location.search).get("as");
+  const url = urlParams().get("as");
   if (url) return url;
   const saved = localStorage.getItem("pm.persona");
   if (saved) {
@@ -41,7 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [persona, setPersonaState] = useState<string>(() => initialPersona(location.pathname));
-  const [investor, setInvestorState] = useState<string | null>(() => new URLSearchParams(window.location.search).get("inv") || localStorage.getItem(`pm.inv.${initialPersona(location.pathname)}`));
+  const [investor, setInvestorState] = useState<string | null>(() => urlParams().get("inv") || localStorage.getItem(`pm.inv.${initialPersona(location.pathname)}`));
   const [theme, setTheme] = useState<"light" | "dark">(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"));
 
   // identity must be set synchronously before the first query fires
@@ -78,12 +84,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       else localStorage.removeItem(`pm.inv.${persona}`);
       setIdentity({ investor: id });
       setInvestorState(id);
-      const sp = new URLSearchParams(window.location.search);
+      const sp = urlParams();
       if (id) sp.set("inv", id);
       else sp.delete("inv");
-      navigate({ pathname: window.location.pathname, search: sp.toString() ? `?${sp}` : "" }, { replace: true });
+      navigate({ pathname: location.pathname, search: sp.toString() ? `?${sp}` : "" }, { replace: true });
     },
-    [persona, navigate],
+    [persona, navigate, location.pathname],
   );
 
   // a GP persona landing on an LP url (or vice versa) — switch to a sensible persona for that side (local demo only)

@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { SNAPSHOT, ensureStorage } from "./lib/snapshot";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import { SessionProvider, useSession } from "./app/session";
@@ -32,6 +33,9 @@ const Metrics = lazy(() => import("./pages/Metrics"));
 const GraphEntity = lazy(() => import("./pages/GraphEntity"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+if (SNAPSHOT) ensureStorage();
+const Router = SNAPSHOT ? HashRouter : BrowserRouter;
+
 const qc = new QueryClient({
   defaultOptions: {
     queries: {
@@ -51,7 +55,7 @@ const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<PageSk
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={qc}>
-      <BrowserRouter>
+      <Router>
         <SessionProvider>
           <UiStateProvider>
             <ToastProvider>
@@ -89,7 +93,7 @@ createRoot(document.getElementById("root")!).render(
             </ToastProvider>
           </UiStateProvider>
         </SessionProvider>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   </StrictMode>,
 );

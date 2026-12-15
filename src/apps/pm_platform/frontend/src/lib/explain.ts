@@ -1,3 +1,4 @@
+import { SNAPSHOT } from "./snapshot";
 /**
  * Typed client for GET /api/explain (number-level explanation: data used, formula with the real numbers, check,
  * worked example, lineage). The endpoint is being built; the UI feature-flags itself on its availability.
@@ -65,6 +66,7 @@ export function useExplainAvailable(): boolean {
   const q = useQuery({
     queryKey: ["explain-available"],
     queryFn: async ({ signal }) => {
+      if (SNAPSHOT) return true;
       const res = await fetch("/api/openapi.json", { signal });
       if (!res.ok) return false;
       const doc = (await res.json()) as { paths?: Record<string, unknown> };

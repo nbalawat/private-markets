@@ -173,7 +173,7 @@ class OpsStore:
             for r in allocations.itertuples(index=False):
                 self._exec(cur, """INSERT INTO {s}.notice_allocations (batch_id, investor_id, investor_name, basis_amount, unfunded_before, amount)
                                    VALUES (%(b)s, %(i)s, %(n)s, %(ba)s, %(ub)s, %(a)s)""",
-                           {"b": bid, "i": r.investor_id, "n": r.investor_name, "ba": float(getattr(r, "basis_amount", 0) or 0),
+                           {"b": bid, "i": r.investor_id, "n": None if pd.isna(r.investor_name) else str(r.investor_name), "ba": float(getattr(r, "basis_amount", 0) or 0),
                             "ub": float(getattr(r, "unfunded_before", 0) or 0), "a": float(r.amount)})
             self._audit(cur, actor, "CREATE", "notice_batch", bid, {"type": t, "fund": meta["fund_id"], "total": meta.get("total_amount")})
         return bid

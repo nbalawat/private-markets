@@ -10,6 +10,7 @@ import { date } from "@/lib/format";
 import type { SearchHit } from "@/lib/types";
 import { AskPanel } from "./AskPanel";
 import { CommandPalette } from "./CommandPalette";
+import { SNAPSHOT } from "@/lib/snapshot";
 import { InboxButton } from "./Inbox";
 
 function useMedia(q: string) {
@@ -279,6 +280,12 @@ export function Layout() {
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {SNAPSHOT && (
+          <div role="note" data-testid="snapshot-banner" className="shrink-0 border-b border-line bg-subtle px-4 py-1.5 text-[12.5px] text-fg-2 md:px-6">
+            <b className="font-semibold text-fg">Read-only snapshot.</b> Every screen and number below was captured from the running platform
+            (fictional data as of 30 Sep 2026). Switch persona from the menu at the bottom left. Actions such as approvals are disabled.
+          </div>
+        )}
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface/80 px-4 backdrop-blur md:px-6">
           <button
             onClick={() => setPaletteOpen(true)}

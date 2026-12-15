@@ -1,6 +1,8 @@
 /** Thin fetch client. Identity: in local mode the persona switcher sets X-PM-Demo-User; LP users may pick an
  * investor (X-PM-Investor). On Databricks Apps the proxy forwards the signed-in user, so no headers are sent. */
 
+import { SNAPSHOT, SNAPSHOT_READ_ONLY, SnapshotMiss, snapshotGet } from "./snapshot";
+
 export class ApiError extends Error {
   status: number;
   detail: string;
@@ -44,11 +46,25 @@ async function handle<T>(res: Response): Promise<T> {
 }
 
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  if (SNAPSHOT) {
+    try {
+      const [status, body] = await snapshotGet(path, identity.persona, identity.investor);
+      if (status >= 400) {
+        const d = (body as { detail?: unknown } | null)?.detail;
+        throw new ApiError(status, typeof d === "string" ? d : JSON.stringify(d ?? body));
+      }
+      return body as T;
+    } catch (e) {
+      if (e instanceof SnapshotMiss) throw new ApiError(e.status, e.message);
+      throw e;
+    }
+  }
   const res = await fetch(path, { headers: headers(path), signal });
   return handle<T>(res);
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  if (SNAPSHOT) throw new ApiError(403, SNAPSHOT_READ_ONLY);
   const res = await fetch(path, {
     method: "POST",
     headers: headers(path, { "Content-Type": "application/json" }),
