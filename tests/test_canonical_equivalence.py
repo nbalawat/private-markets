@@ -66,6 +66,8 @@ def test_identical(table):
             # early-life loan IRRs of 1e72) carry CPU rounding beyond 1e-9 relative; everything else must match to 1e-9
             rtol = np.where(np.abs(xf) > 10, 1e-6, 1e-9)
             ok = np.isclose(xf, yf, rtol=rtol, atol=1e-5, equal_nan=True)
+            # FND-020: for a degenerate value (|v| > 10) the IRR solver may converge on one CPU and not the other
+            ok |= (np.isnan(xf) & (np.abs(yf) > 10)) | (np.isnan(yf) & (np.abs(xf) > 10))
             assert ok.all(), f"{table}.{c}: {int((~ok).sum())} differing values, e.g. {xf[~ok][:3].tolist()} vs {yf[~ok][:3].tolist()}"
         else:
             bad = _s(x) != _s(y)
