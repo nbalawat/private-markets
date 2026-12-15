@@ -6,6 +6,8 @@
  * and content-addressed body shards fetched on demand. Actions (POST) are
  * refused with a clear message. Nothing here runs in the normal build.
  */
+import { snapshotSemantic } from "./snapshotSearch";
+
 export const SNAPSHOT = import.meta.env.VITE_SNAPSHOT === "1";
 
 type Captured = [number, unknown];
@@ -40,6 +42,7 @@ export class SnapshotMiss extends Error {
 export async function snapshotGet(path: string, persona: string | null, investor: string | null): Promise<Captured> {
   const ix = await index();
   const who = persona && ix.personas[persona] ? persona : Object.keys(ix.personas)[0];
+  if (path.startsWith("/api/search/semantic")) return snapshotSemantic(path, who, load);
   const map = await load<Record<string, string>>(ix.personas[who]);
   if (path.startsWith("/api/explain")) {
     const h = map[`X|${path}`];

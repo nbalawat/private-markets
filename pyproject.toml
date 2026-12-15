@@ -13,6 +13,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "databricks-sdk>=0.50", "databricks-connect>=15.4"]
 ml = ["scikit-learn>=1.4", "mlflow>=2.16"]
+search = ["fastembed>=0.10"]
 
 [project.scripts]
 pm-generate-data = "pm_datagen.generate:main"

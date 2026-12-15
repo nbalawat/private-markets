@@ -16,14 +16,15 @@ from fastapi import HTTPException, Depends, FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from pmapp import ai
+from pmapp import ai, embeddings
+from pmapp import search as hybrid
 from pmapp.backends import AnalyticsBackend
 from pmapp.config import Settings
 from pmapp.identity import DEMO_GP_USERS, DEMO_LP_USERS, User
 from pmapp.workflows import WorkflowError
 
 from . import api_gp, api_lp, explain as explain_api, semantics
-from .deps import get_backend, get_settings, get_user
+from .deps import get_backend, get_gp, get_lp, get_settings, get_user, selected_investor
 from .serialize import records
 
 try:  # repo checkout (local / docker); the deployed app bundle has no pm_canonical and relies on kg.*_secured views
@@ -87,6 +88,28 @@ def search(q: str = Query(..., min_length=1), b: AnalyticsBackend = Depends(get_
         if allowed != "*":
             df = df[(df["node_type"] != "Investor") | df["node_key"].isin(allowed)]
     return records(df)
+
+
+@app.get("/api/search/semantic")
+def semantic_search(q: str = Query(..., min_length=1, max_length=300), side: str = Query("auto", pattern="^(auto|gp|lp)$"),
+                    types: str | None = None, investor: str | None = None, limit: int = Query(20, ge=1, le=50),
+                    user: User = Depends(get_user), b: AnalyticsBackend = Depends(get_backend), s: Settings = Depends(get_settings)):
+    """Hybrid semantic search (keywords + meaning + knowledge graph) over gold.search_documents, scoped to what this
+    user may see: GP role for the workbench, investor entitlements for the LP portal (pmapp/search.py)."""
+    if side == "auto":
+        side = "gp" if (user.is_demo and user.email in DEMO_GP_USERS) or s.experience == "gp" else "lp"
+    if side == "gp":
+        viewer = hybrid.Viewer("gp", role=get_gp(user, b, s).role)
+    else:
+        lp = get_lp(user, b, s)
+        ids = [selected_investor(lp, investor)] if investor else lp.investor_ids
+        viewer = hybrid.Viewer("lp", investor_ids=frozenset(ids), all_investors=lp.is_gp_preview and not investor)
+    try:
+        ix = hybrid.index_for(b, s.gold)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(503, f"The search index is not built (tools/build_search_index.py / notebook 17): {str(e)[:200]}") from e
+    kinds = [t for t in (types or "").split(",") if t] or None
+    return hybrid.jsonable(ix.search(q, viewer, embeddings.get_encoder(), limit=limit, types=kinds))
 
 
 @app.get("/api/define")

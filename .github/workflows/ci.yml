@@ -30,6 +30,7 @@ env:
     data/raw/** tests/golden/raw/** clients/** model/**
     src/pipelines/** src/pm_canonical/** src/pm_analytics/** src/pm_datagen/** src/sql/**
     tools/run_pipeline_locally.py tools/build_local_app_data.py tools/make_client_variant.py
+    src/pm_search/** tools/build_search_index.py src/apps/pm_platform/pmapp/embeddings.py
     docker/**
 
 jobs:
@@ -58,13 +59,15 @@ jobs:
             dir: ci-data/warehouse
             script: >-
               python tools/run_pipeline_locally.py --warehouse /data/warehouse &&
-              PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_local_app_data.py
+              PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_local_app_data.py &&
+              PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_search_index.py
           - name: aldermoor
             dir: ci-data/variant
             script: >-
               python tools/make_client_variant.py --src data/raw --out /data/variant/raw &&
               python tools/run_pipeline_locally.py --client aldermoor --raw /data/variant/raw --warehouse /data/variant/warehouse &&
-              PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_local_app_data.py
+              PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_local_app_data.py &&
+              PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_search_index.py
           - name: golden
             dir: ci-data/golden
             script: >-

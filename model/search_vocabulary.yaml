@@ -1,0 +1,107 @@
+version: 1.0.0
+description: >-
+  Domain vocabulary for the platform's semantic search (src/pm_search). Generic sentence embeddings do
+  not know that "dry powder" means unfunded commitments or that "money multiple" means TVPI, so a query
+  is also expanded with the phrases of every synonym group it mentions. Metric ids, glossary terms and
+  entity names are added automatically; this file holds the practitioner language on top. The first
+  phrase of a group is the canonical name shown as "searched as" in results.
+
+synonyms:
+  # returns and multiples
+  - [tvpi, total value to paid in, money multiple, multiple of invested capital, total value multiple]
+  - [moic, gross multiple, multiple on invested capital, gross moic]
+  - [dpi, distributions to paid in, cash on cash, realised multiple, realized multiple, cash returned]
+  - [rvpi, residual value to paid in, unrealised multiple, unrealized multiple, value still held, unrealised value, unrealized value, remaining value]
+  - [irr, internal rate of return, net irr, xirr, annualised return, annualized return]
+  - [gross irr, deal irr, gross internal rate of return]
+  - [pme, public market equivalent, ks pme, kaplan schoar, beating public markets, versus public markets, public markets, vs index, versus the index, stock market, versus the market, benchmark comparison]
+  - [direct alpha, alpha versus index, excess return over index]
+  - [pme plus, pme+, rouvinez]
+  - [long nickels, ln pme, index comparison method]
+  - [time weighted return, twr, modified dietz, dietz]
+  - [j curve, j-curve, trough, breakeven, break even]
+  - [quartile, peer ranking, percentile, top quartile, peer group, vintage peers, benchmarking]
+  # capital and cash flows
+  - [unfunded commitment, unfunded, dry powder, uncalled capital, undrawn commitment, remaining commitment, still to be called, left to call, not yet called, yet to be drawn, remaining to be drawn]
+  - [paid in, contributions, capital called, called capital, drawn capital, drawdown]
+  - [capital call, drawdown notice, call notice, capital call notice, funding request]
+  - [distribution, distribution notice, return of capital, proceeds, payout]
+  - [recallable distribution, recallable, recycling, recycled capital]
+  - [equalisation, equalization, subsequent close, late closer, equalisation interest]
+  - [secondary transfer, transfer of interest, lp transfer, secondary sale]
+  - [nav, net asset value, valuation, fair value, residual value]
+  - [nav bridge, value bridge, nav walk, change in nav]
+  - [restatement, restated nav, revised valuation, nav revision]
+  - [commitment, committed capital, fund size, total commitments]
+  - [aum, assets under management, firm aum]
+  - [liquidity, cash forecast, upcoming calls, expected distributions, cash needs]
+  # fees and carry
+  - [carried interest, carry, performance fee, promote, incentive allocation]
+  - [management fee, mgmt fee, annual fee, pay the manager, fees we pay, fees paid to the manager]
+  - [gross to net, fee and carry drag, fee drag, net vs gross, gross versus net, fees eat into returns]
+  - [waterfall, distribution waterfall, hurdle, preferred return, catch up, catch-up]
+  # private equity deal language
+  - [value creation, value creation bridge, ebitda growth, multiple expansion, deleveraging]
+  - [portfolio company, investee, holding, deal, investment]
+  - [exit, realisation, realization, sale, divestment]
+  - [write off, write-off, written off, loss, impairment, went bust, bankrupt, bankruptcy, went under, wiped out]
+  - [loss ratio, batting average, home run, dispersion]
+  - [look through, look-through, underlying exposure, what do i own, exposure by sector]
+  - [concentration, hhi, top 5, top five, single name exposure]
+  # private credit
+  - [covenant breach, breach, breached covenant, covenant failure, covenant default, covenant test failed]
+  - [covenant headroom, headroom, cushion, distance to covenant, early warning, close to breach, close to breaching, near breach, near breaching, about to breach, breaching]
+  - [interest coverage, interest cover, icr, ebitda to interest]
+  - [fixed charge coverage, fccr]
+  - [net leverage, leverage, debt to ebitda, net debt to ebitda, gearing]
+  - [ltv, loan to value]
+  - [non accrual, non-accrual, nonaccrual, impaired loan, not accruing, stopped paying interest]
+  - [default, defaulted, credit event, payment default]
+  - [watchlist, watch list, credit watchlist, problem loans]
+  - [risk rating, internal rating, credit rating, downgrade, upgrade, rating migration]
+  - [pd, probability of default, default probability]
+  - [lgd, loss given default, recovery rate, recovery]
+  - [ead, exposure at default, credit conversion factor, ccf]
+  - [expected loss, el, credit loss, provision]
+  - [yield to worst, ytw, yield to call]
+  - [yield to maturity, ytm, all in yield, all-in yield]
+  - [maturity date, maturity, matures, repaid, repayment date, final repayment, tenor]
+  - [pik, payment in kind, capitalised interest, capitalized interest]
+  - [spread, margin, credit spread, spread over base rate, sofr spread, euribor spread]
+  - [oid, original issue discount, upfront fee]
+  # seniorities are different instruments, not synonyms: one group each
+  - [unitranche, one stop, one-stop, single tranche]
+  - [first lien, senior secured, 1l, first-lien]
+  - [second lien, 2l, junior lien, second-lien]
+  - [mezzanine, mezz, subordinated, sub debt]
+  - [revolver, revolving credit facility, rcf, delayed draw, ddtl]
+  - [amendment, amend and extend, repricing, maturity extension]
+  - [sponsor, private equity sponsor, sponsor backed, financial sponsor]
+  - [borrower, obligor, issuer, credit]
+  # investors and operations
+  - [lp, limited partner, investor, client, allocator]
+  - [gp, general partner, manager, sponsor firm]
+  - [pension, pension fund, retirement system, public pension]
+  - [family office, single family office]
+  - [insurance, insurer, insurance company, life company]
+  - [endowment, foundation]
+  - [four eyes, four-eyes, maker checker, dual approval, segregation of duties]
+  - [quarter close, quarter end close, sign off, sign-off, period end close, close cockpit]
+  - [audit log, audit trail, history of changes]
+  - [data quality, dq, controls, reconciliation, quarantine]
+  - [knowledge graph, graph, relationships, lineage, ontology]
+
+# Words that name what the user is looking for. Used to (1) favour that type in ranking and (2) answer
+# relationship questions through the knowledge graph ("loans of Fund III", "healthcare companies").
+type_words:
+  Fund: [fund, funds, vehicle, vehicles]
+  Loan: [loan, loans, facility, facilities, credit facilities, tranche]
+  Borrower: [borrower, borrowers, obligor, obligors, issuer, issuers]
+  Company: [company, companies, portfolio company, portfolio companies, investee, investees, deals, holdings]
+  Investor: [investor, investors, lp, lps, limited partner, limited partners, client, clients]
+  Sponsor: [sponsor, sponsors]
+  Document: [board update, board updates, board report, commentary, board commentary, document, documents]
+  Sector: [sector, sectors, industry, industries]
+  Country: [country, countries]
+  metric: [metric, metrics, ratio, measure, kpi, formula, calculation, calculated]
+  screen: [page, screen, view, dashboard, tab, where]

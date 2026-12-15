@@ -80,6 +80,13 @@ resources:
               analyst_group: ${var.analyst_group}
               investor_relations_group: ${var.investor_relations_group}
 
+        - task_key: search_index
+          # semantic search corpus + embeddings + vocabulary (gold.search_documents / search_vocabulary)
+          depends_on:
+            - task_key: knowledge_graph
+          notebook_task:
+            notebook_path: ../notebooks/17_search_index.py
+
         - task_key: ml_cash_flow_forecast
           depends_on:
             - task_key: medallion_pipeline

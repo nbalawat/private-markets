@@ -19,12 +19,13 @@ prove the results are identical. All people, firms and numbers are fictional.
 
 | | |
 |---|---|
-| **Canonical model** | 30 entities in 5 domains, 313 columns, 32 code lists, 578 glossary terms, 18 modelling patterns |
+| **Canonical model** | 30 entities in 5 domains, 313 columns, 32 code lists, 594 glossary terms, 18 modelling patterns |
 | **Metrics** | 388 governed metrics: 230 analytic, 90 aggregate, 55 input, 13 flags. 301 are time series and 101 are comparisons. All are in 29 gold tables |
-| **Proof** | 9,045 tests passing (4 expected failures for documented conventions). Every metric is verified by at least 2 passing tests |
-| **Browser journeys** | 49 Playwright journeys through both apps |
+| **Proof** | 9,111 tests passing (4 expected failures for documented conventions). Every metric is verified by at least 2 passing tests |
+| **Browser journeys** | 53 Playwright journeys through both apps |
 | **Second client** | A second administrator's file formats give identical results across 91 checks |
 | **Explainability** | Every number in the apps can be traced to its formula, input rows, lineage and source files |
+| **Search** | One box for names, plain English and relationships: keywords, meaning (embeddings) and the knowledge graph, limited to what each user may see. Golden recall@5 1.00, MRR 0.98 |
 | **Status** | Fully verified locally (Docker) and on GitHub on every pull request. **Not yet deployed to a Databricks workspace** |
 
 ## Links
@@ -172,12 +173,14 @@ two Databricks Apps (`pm_lp_portal`, `pm_gp_workbench`) and uses Lakebase (Postg
 - **Security.**
   - On Databricks, apps query on behalf of the signed-in user. LP rows are filtered by `governance.investor_row_visible`; GP roles come from `governance.gp_role()`. `tax_id` and `contact_email` are masked.
   - Locally, demo personas stand in for identity (`pmapp/identity.py`, `X-PM-Demo-User` header or the persona switcher). On the LP side: Dana Whitfield (LP001), Sam Okoro (LP002), a consultant with three LPs, and an IR preview of all LPs. On the GP side: Maria Chen (COO, admin), James Okafor (investor relations), Priya Raman (analyst), and a non-staff outsider.
+- **Semantic search.** ⌘K and `/gp/search`, `/lp/search` (`GET /api/search/semantic`, `pmapp/search.py`). It finds entities, board updates, metrics, glossary terms, conventions, academy sections and screens by name, by meaning or by relationship ("loans of Fund I in breach"), and says why each result matched. It is secured before ranking: an LP finds only what its commitments expose. Details: [docs/semantic_search.md](docs/semantic_search.md).
 - **Workflows.** A capital call or distribution is prepared, approved by a *different* person (four-eyes, enforced on the server), published, then acknowledged by LPs. Every step goes to an insert-only audit log.
 
 ## Knowledge graph, semantic layer and AI
 
 - **Semantic metadata.** Notebook 15 writes the glossary into Unity Catalog column comments and tags, with informational keys and `semantic.*` dictionary tables. Notebook 20 creates metric views for Genie (notebook 70).
 - **Knowledge graph.** `kg.nodes` and `kg.edges` are built from the ontology. 31,613 relationships are checked for dangling links on every run. UC table functions give agents governed graph tools.
+- **Semantic search.** `gold.search_documents` (entities described with governed numbers, commentary, metrics, glossary, academy, screens, with BAAI/bge-small-en-v1.5 embeddings) and the governed vocabulary `model/search_vocabulary.yaml`. Search combines keywords, meaning and graph traversal. The graph also supplies each LP's search scope. Measured contribution of each part: [docs/semantic_search.md](docs/semantic_search.md).
 - **ML.** Takahashi–Alexander cash-flow forecasts (notebook 30) and a gradient-boosted four-quarter default model (notebook 31).
 - **AI.** Sentiment, classification and extraction on board commentary, plus LLM-drafted LP commentary (notebook 40).
 - **Local fallbacks.** These are deterministic locally (`tools/build_local_app_data.py`) and only run for real on Databricks.
@@ -195,12 +198,13 @@ data/raw/                      bundled raw source files (+ _manifest with the de
 src/pm_canonical/              model loader, mapping engine, contracts, UC metadata, graph hydration and agent tools
 src/pm_datagen/                synthetic data generator (pm-generate-data)
 src/pm_analytics/              metric engine: cash flows, IRR, PME, waterfall, NAV bridge, credit, forecasting, ML
+src/pm_search/                 semantic search corpus builder (gold.search_documents, search_vocabulary)
 src/pipelines/{bronze,canonical,silver,gold,kg}/   Lakeflow Declarative Pipeline source
 src/apps/pm_platform/          FastAPI backend (server/, pmapp/, server/engine = synced pm_analytics) + React frontend
                                (frontend/, e2e/ = Playwright journeys)
 src/sql/, src/dashboards/, src/genie/   SQL objects, the AI/BI dashboard, Genie space definition
 notebooks/                     00 UC setup · 01 land · 10 governance & consumption · 15 semantic metadata ·
-                               16 knowledge graph · 20 metric views · 30/31 ML · 40 AI · 50 DQ · 60 sharing ·
+                               16 knowledge graph · 17 search index · 20 metric views · 30/31 ML · 40 AI · 50 DQ · 60 sharing ·
                                70 Genie · 80 Lakebase
 docs/                          RUNBOOK, metrics catalogue, knowledge graph design, UX spec, academy/ (14 modules),
                                research/, knowledge/decisions.yaml, site/ (generated knowledge site),
@@ -215,6 +219,7 @@ tools/                         see below
 |---|---|
 | `run_pipeline_locally.py` | Runs the real pipeline source on OSS Spark 4 by emulating the `pyspark.pipelines` API (`--client`, `--raw`, `--warehouse`) |
 | `build_local_app_data.py` | Builds what notebooks 30, 31, 40 and 50 produce on Databricks (forecasts, PD, AI fallbacks, DQ scorecard) |
+| `build_search_index.py` | Builds the semantic search corpus, embeddings and vocabulary (what notebook 17 builds on Databricks) |
 | `make_client_variant.py` | Re-delivers the raw data in Aldermoor's formats |
 | `sync_app_engine.py` | Copies the engine modules into the app bundle (a test fails if they drift) |
 | `build_metric_registry.py` | Regenerates `model/metrics.yaml` from the gold tables and a JUnit run (`--junit`) |
@@ -246,7 +251,7 @@ The same modules, SQL and DDL run in both places; only the platform boundary is 
 | Genie, AI Functions, model serving, UC grants | not emulated: deterministic fallbacks locally, validated on Databricks |
 
 Without Docker: `python tools/run_pipeline_locally.py [--client aldermoor]`, then
-`python tools/build_local_app_data.py` and `pytest -q` (JDK 17 + `pip install -e ".[dev,ml]" pyspark==4.0.*`).
+`python tools/build_local_app_data.py`, `python tools/build_search_index.py` and `pytest -q` (JDK 17 + `pip install -e ".[dev,ml,search]" pyspark==4.0.*`).
 The tests find the second-client and golden warehouses through `PM_VARIANT_WAREHOUSE` and `PM_GOLDEN_WAREHOUSE`.
 
 **Regenerating derived artifacts, in this order:**
@@ -330,4 +335,8 @@ Tracked in [docs/knowledge/decisions.yaml](docs/knowledge/decisions.yaml):
 - **FND-005.** Open glossary ambiguities: the meaning of write-offs, and a raw commitment object.
 - **FND-010 and FND-011.** Platform gaps found while writing the academy, and Databricks product renames to track.
 - **Look-through exposure** is before fees and carry, so it exceeds net NAV.
+- **Search (ADR-012).**
+  - 13 of 16 held-out paraphrases reach the top 3; the known misses are listed in [docs/semantic_search.md](docs/semantic_search.md).
+  - The shared snapshot has no server. Its suggested queries show the platform's real results; other queries are ranked in the browser by keywords and vocabulary only.
+  - On Databricks, the two search tables must be granted to the App's service principal only.
 - **App gaps.** A USD toggle for tables mixing currencies, a covenant-history endpoint, and a swap-curve feed for fixed-rate spreads.
