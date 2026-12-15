@@ -379,3 +379,58 @@ entries:
       LP programme unfunded is now defined once (portfolio = liquidity: 240 disagreeing investor-quarters -> 0). Guarded by
       test_liquidated_funds_have_no_unfunded_commitment, test_lp_briefing_unfunded_is_one_number and golden fund GL01.
     found_by: screenshot review
+
+  - id: ADR-012
+    kind: decision
+    date: 2026-12-14
+    title: Semantic search - hybrid keywords + meaning + knowledge graph, secured before ranking
+    status: accepted
+    context: |
+      Search was a LIKE over knowledge-graph labels: no metrics, glossary, conventions, academy, board commentary or screens, and no
+      understanding of practitioner language ("dry powder", "money multiple") or relationships ("loans of Fund I"). Users needed one box
+      that finds anything they are entitled to, by name, by meaning or by relationship, and explains why each result matched.
+    decision: |
+      gold.search_documents (src/pm_search, built by tools/build_search_index.py locally / notebook 17 on Databricks): one row per entity
+      (described in plain English with its governed gold numbers), board update, metric, glossary term, convention, academy section,
+      decision and app screen, with audience + investor_ids from the graph's commitment paths and a 384-d BAAI/bge-small-en-v1.5 embedding.
+      gold.search_vocabulary from model/search_vocabulary.yaml (synonyms and type words). The App (pmapp/search.py, /api/search/semantic)
+      runs: understand (ids, exact names, partial names that are not platform language, type words, synonyms) -> retrieve three ways
+      (field-weighted BM25 with synonym expansion; cosine over embeddings; knowledge-graph traversal of up to two hops through visible
+      nodes when an entity and a different type are named) -> reciprocal-rank fusion -> reasons per hit. Visibility is applied before
+      ranking (GP role; LP investor entitlement), to the traversal too. One encoder everywhere; the App checks the index's model and falls
+      back to keyword + vocabulary + graph, saying so, never silently.
+    consequences: |
+      tests/test_search.py: 37 golden checks (names, language, meaning, relationships, security), recall@5 1.00 / MRR 0.98; 16 held-out
+      paraphrases never tuned on, 13/16 in the top 3 (floor 75%); ablation (keywords 32, +vocabulary 35, +graph 36, full 37 of 37);
+      graph answers equal independent silver/gold oracles exactly (investors in a fund, its open loans, a sponsor's loans); every LP
+      persona x 50 queries stays inside an exposure oracle built from silver (not the graph), never sees board updates, decisions,
+      other LPs' names or a path through an invisible node; p95 latency under 20 ms. Model comparison: bge-small beat bge-base and
+      arctic-embed-m on this corpus. Known misses: "chance a borrower defaults" (finds default counts before PD), "interest paid in
+      kind" (pulled to paid-in), "loans that missed payments" (finds loans, not days-past-due).
+
+  - id: RES-005
+    kind: research
+    date: 2026-12-14
+    title: What each search technology contributes (measured)
+    status: answered
+    detail: |
+      Keywords (BM25) carry names, ids and exact terms. The governed vocabulary turns practitioner language into the platform's
+      concepts and is the largest single gain on plain-English questions (it is where domain experts improve search, as data, without
+      code). The embedding model finds paraphrases neither covers and ranks concept pages. The knowledge graph does three things no
+      text index can: exact relationship answers (the full, correct set, current holdings, with the path as the explanation),
+      multi-hop questions (companies owned by the funds an LP committed to; loans to borrowers backed by a sponsor) and the LP
+      entitlement itself (exposure = commitments -> fund holdings). On the golden set alone the graph adds 1 of 37 because entity
+      descriptions already mention their relationships; its value shows in the oracle and security tests, which fail without it.
+
+  - id: FND-020
+    kind: defect
+    date: 2026-12-15
+    title: Early-life loan IRR and direct alpha annualise over days (values up to 1e72)
+    status: open
+    detail: |
+      40 of 5,912 rows of gold.loan_performance_quarterly have |direct_alpha| > 10 (and matching loan_irr), e.g. LN-F024-055 at
+      2020-12-31: loan_irr 1.8e72, direct_alpha 1.5e72. They are loans a few days to weeks old, where XIRR annualisation of a
+      tiny holding period explodes. Found when CI built the two client warehouses on different machines and CPU rounding at that
+      magnitude exceeded the equivalence test's 1e-9 relative tolerance (the test now allows 1e-6 relative above |10|, compares embeddings by cosine ≥ 0.999, and accepts a degenerate value on one machine vs NULL on the other, seen in CI: direct alpha 23,343 vs NULL). Proposed fix: report
+      NULL (with a reason) for loan IRR / direct alpha when the holding period is under a minimum (e.g. 1 quarter), as GIPS
+      does for periods under a year for annualised returns; then regenerate the registry and explanations.

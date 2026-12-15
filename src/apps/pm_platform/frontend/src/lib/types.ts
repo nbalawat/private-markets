@@ -359,6 +359,46 @@ export interface SearchHit {
   label: string;
 }
 
+/** /api/search/semantic: hybrid keyword + meaning + knowledge-graph search (pmapp/search.py). */
+export interface SemanticReason {
+  kind: "name" | "concept" | "graph" | "keyword" | "synonym" | "meaning";
+  text: string;
+  path?: [string, string, string][];
+  similarity?: number;
+}
+
+export interface SemanticHit {
+  doc_id: string;
+  doc_type: string;
+  title: string;
+  subtitle: string | null;
+  snippet: string;
+  node_id: string | null;
+  route: string | null;
+  as_of_date: string | null;
+  source: string;
+  score: number;
+  reasons: SemanticReason[];
+  detail: string | null;
+}
+
+export interface SemanticResult {
+  query: string;
+  interpretation: {
+    synonyms: { phrase: string; means: string; group: string[] }[];
+    types: string[];
+    entities: { doc_id: string; title: string; type: string }[];
+    residual: string[];
+  };
+  modes: string[];
+  note: string | null;
+  model: string | null;
+  counts: Record<string, number>;
+  total: number;
+  results: SemanticHit[];
+  took_ms: number;
+}
+
 export interface Neighbor {
   direction: "in" | "out";
   edge_type: string;

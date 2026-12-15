@@ -5,3 +5,5 @@ databricks-sdk>=0.60
 psycopg[binary]>=3.2
 pandas>=2.2
 numpy>=1.26
+# semantic search: embeds the query with the index's model (or set PM_EMBEDDING_ENDPOINT for Model Serving)
+fastembed>=0.10

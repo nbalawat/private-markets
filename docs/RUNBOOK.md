@@ -62,7 +62,7 @@ Stop with `Ctrl-C`, or `docker compose down`. Data persists in named volumes bet
 |---|---|---|
 | `build` | one image for pipeline, tests and app | a few minutes the first time; cached after |
 | `pipeline` | 92 datasets per warehouse × 3 (reference client, aldermoor, golden), plus ML and DQ outputs | 9 min 43 s |
-| `tests` | 9,045 passed, 4 expected failures (documented conventions), 0 failed, 0 skipped | 70 s |
+| `tests` | 9,111 passed, 4 expected failures (documented conventions), 0 failed, 0 skipped | 70 s |
 | `up app` + Playwright | 49 / 49 browser journeys pass against the container | 2.7 min |
 
 ### A3. Everyday loops
@@ -72,6 +72,7 @@ Stop with `Ctrl-C`, or `docker compose down`. Data persists in named volumes bet
 | Python in `src/pipelines`, `src/pm_analytics`, `src/pm_canonical`, `clients/`, or files in `data/raw` | `docker compose build && docker compose run --rm pipeline && docker compose run --rm tests` |
 | Only tests | `docker compose build tests && docker compose run --rm tests` (no pipeline rebuild needed) |
 | Only app server code (`src/apps/pm_platform/server`, `pmapp`) | `docker compose build app && docker compose up app` |
+| Search vocabulary (`model/search_vocabulary.yaml`), screens or document text (`src/pm_search`) | `docker compose build && docker compose run --rm --no-deps app python /repo/tools/build_search_index.py`, then restart `app` and run `tests/test_search.py`. The default warehouse is the reference one; set `PM_LOCAL_WAREHOUSE=/data/variant/warehouse` with the `variant` volume mounted for the second client |
 | One test file | `docker compose run --rm tests python -m pytest -q tests/test_explain.py` |
 | Start from a clean slate | `docker compose --profile batch down -v` (deletes the warehouses and the Postgres data) |
 
@@ -82,7 +83,7 @@ docker compose up app
 cd src/apps/pm_platform/frontend && npm ci && npm run dev      # http://localhost:5173
 ```
 
-**Browser end-to-end tests** (49 journeys, plus screenshots written to `docs/screenshots/`), run against the Docker app:
+**Browser end-to-end tests** (53 journeys, plus screenshots written to `docs/screenshots/`), run against the Docker app:
 
 ```bash
 cd src/apps/pm_platform/frontend && npx playwright install chromium && npx playwright test
@@ -117,6 +118,9 @@ docker compose run --rm tests bash -c "
 | Explain tests stale (`metric_examples`) | Run `python tools/build_metric_examples.py`. |
 | Tests skipped with "set PM_VARIANT_WAREHOUSE" | The `pipeline` service was not run since the volumes were reset. |
 | App shows old numbers | The app reads the `warehouse` volume: re-run `pipeline`, then restart `app`. |
+| Search returns 503 "index is not built" | Run `tools/build_search_index.py` against the warehouse; the `pipeline` service does this after the app data. |
+| Search says "semantic model unavailable" | No embedding runtime in the app (fastembed missing or the model could not load). Results still come from keywords, vocabulary and the graph. Rebuild the image: it bakes the model into `/opt/fastembed`. |
+| A golden search test fails after a data change | Look at the printed top results. Fix the vocabulary or the document text, never the expectation, unless the data really changed. Leave the held-out set alone. |
 
 ---
 
@@ -179,7 +183,7 @@ This creates the catalog, schemas and landing volume, and the governance functio
 databricks bundle run pm_quarterly_refresh -t dev
 ```
 
-It runs: pipeline → governance and consumption views → metric views → UC metadata (comments, tags, metric registry) → knowledge graph → ML (cash-flow forecast, PD model on MLflow) → AI enrichment (optional) → DQ monitoring → consumption view refresh.
+It runs: pipeline → governance and consumption views → metric views → UC metadata (comments, tags, metric registry) → knowledge graph → search index (notebook 17) → ML (cash-flow forecast, PD model on MLflow) → AI enrichment (optional) → DQ monitoring → consumption view refresh.
 
 *Check: parity with local.* This is the key acceptance test.
 - Row counts per gold table must equal the local Docker build of the same `data/raw`.
@@ -192,8 +196,10 @@ Run each check as a real user in each group, using a test LP principal mapped to
 
 1. **LP isolation.** An LP principal sees only its investor rows in the `consumption.*` views and the graph's secured views. Spot-check with a query for another LP's `investor_id`: it must return 0 rows.
 2. **GP-only content.** Board documents and other `Document` nodes are invisible to LPs (`gp_role()` is NULL for them).
-3. **PII masks.** `tax_id` and `contact_email` are masked for `pm_analysts`.
-4. **Explain-this-number access (open risk FND-017).** The explain API reads silver and gold base tables. **Do not grant LP users SELECT on gold or silver.**
+3. **Search.** `gold.search_documents` and `gold.search_vocabulary` are granted to the apps' service principals only, never to LP users: their `investor_ids` column is an entitlement list that the app enforces, not a row filter.
+   - Through the LP portal, search for another LP's name and for a borrower outside the test LP's funds: both must return nothing.
+4. **PII masks.** `tax_id` and `contact_email` are masked for `pm_analysts`.
+5. **Explain-this-number access (open risk FND-017).** The explain API reads silver and gold base tables. **Do not grant LP users SELECT on gold or silver.**
    - Implement the recorded decision: explain queries run as the app's service principal, after the app's entitlement check (already implemented and tested locally), with one `audit_log` row per explanation.
    - Then re-test isolation through the app.
 

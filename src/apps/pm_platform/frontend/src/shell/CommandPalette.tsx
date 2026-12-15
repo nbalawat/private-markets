@@ -2,25 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Command } from "cmdk";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Building2, CircleDollarSign, Factory, Flag, Globe2, HandCoins, Keyboard, Landmark, Layers, MessageSquarePlus, Moon, Search, Sparkles, UserRound, Users, Workflow, type LucideIcon } from "lucide-react";
+import { ArrowRight, CircleDollarSign, HandCoins, Keyboard, Landmark, MessageSquarePlus, Moon, Search, Sparkles, UserRound, Workflow, type LucideIcon } from "lucide-react";
 import { navFor } from "@/app/nav";
 import { useSession } from "@/app/session";
 import { useUi } from "@/app/ui-state";
 import { Kbd, Spinner } from "@/components/ui";
-import { apiGet } from "@/lib/api";
-import type { SearchHit } from "@/lib/types";
-
-const TYPE_ICON: Record<string, LucideIcon> = {
-  Fund: Layers,
-  Company: Factory,
-  Borrower: Building2,
-  Sponsor: Flag,
-  Investor: Users,
-  Sector: Globe2,
-  Loan: Landmark,
-  Country: Globe2,
-};
+import { Reasons, typeMeta, useOpenHit, useSemanticSearch } from "@/components/SemanticSearch";
+import type { SemanticHit } from "@/lib/types";
 
 interface Item {
   id: string;
@@ -50,20 +38,16 @@ function match(it: Item, q: string): boolean {
     .every((w) => hay.includes(w));
 }
 
-/** ⌘K: pages, actions and knowledge-graph entities; anything else falls through to Ask. */
+/** ⌘K: semantic search (keywords + meaning + knowledge graph), pages and actions; questions fall through to Ask. */
 export function CommandPalette() {
   const { paletteOpen, setPaletteOpen, openAsk, setHelpOpen } = useUi();
-  const { side, persona, toggleTheme, session, setPersona, setInvestor } = useSession();
+  const { side, persona, toggleTheme, session, setPersona } = useSession();
+  const openHit = useOpenHit();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const dq = useDebounced(q.trim(), 140);
 
-  const search = useQuery({
-    queryKey: ["search", persona, dq],
-    queryFn: ({ signal }) => apiGet<SearchHit[]>(`/api/search?q=${encodeURIComponent(dq)}`, signal),
-    enabled: paletteOpen && dq.length >= 2,
-    staleTime: 60_000,
-  });
+  const search = useSemanticSearch(dq, { limit: 8, enabled: paletteOpen });
 
   useEffect(() => {
     if (!paletteOpen) setQ("");
@@ -100,24 +84,16 @@ export function CommandPalette() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [side, session, persona]);
 
-  const entityRoute = (h: SearchHit): (() => void) => {
-    if (side === "gp") {
-      if (h.node_type === "Fund") return go(`/gp/funds/${h.node_key}`);
-      if (h.node_type === "Investor") return go(`/gp/investors/${h.node_key}`);
-      if (h.node_type === "Loan") return go(`/gp/credit/loans/${h.node_key}`);
-      return go(`/gp/graph/${encodeURIComponent(h.node_id)}`);
-    }
-    if (h.node_type === "Fund") return go(`/lp/funds/${h.node_key}`);
-    if (h.node_type === "Investor")
-      return () => {
-        close();
-        setInvestor(h.node_key);
-      };
-    return go(`/lp/graph/${encodeURIComponent(h.node_id)}`);
+  const searchAll = go(`/${side}/search?q=${encodeURIComponent(q.trim())}`);
+  const hitRun = (h: SemanticHit) => () => {
+    close();
+    if (h.route || (side === "lp" && h.doc_type === "Investor")) openHit(h);
+    else navigate(`/${side}/search?q=${encodeURIComponent(q.trim())}`);
   };
+  const fundKey = (h: SemanticHit) => h.doc_id.split(":")[1];
 
-  const hits = dq.length >= 2 && q.trim().length >= 2 ? search.data ?? [] : [];
-  const fundHits = side === "gp" && /call|distribut/i.test(q) ? hits.filter((h) => h.node_type === "Fund").slice(0, 3) : [];
+  const hits = dq.length >= 2 && q.trim().length >= 2 ? search.data?.results ?? [] : [];
+  const fundHits = side === "gp" && /call|distribut/i.test(q) ? hits.filter((h) => h.doc_type === "Fund" && h.reasons.some((x) => x.kind === "name")).slice(0, 3) : [];
 
   const shownPages = pages.filter((p) => match(p, q));
   const shownActions = actions.filter((p) => match(p, q)).slice(0, q ? 8 : 6);
@@ -165,27 +141,45 @@ export function CommandPalette() {
           {fundHits.length > 0 && (
             <Command.Group heading="Actions">
               {fundHits.map((h) => (
-                <Command.Item key={`call-${h.node_key}`} value={`call-${h.node_key}`} onSelect={go(`/gp/operations?tab=notices&new=${/distribut/i.test(q) ? "DISTRIBUTION" : "CAPITAL_CALL"}&fund=${h.node_key}`)}>
+                <Command.Item key={`call-${fundKey(h)}`} value={`call-${fundKey(h)}`} onSelect={go(`/gp/operations?tab=notices&new=${/distribut/i.test(q) ? "DISTRIBUTION" : "CAPITAL_CALL"}&fund=${fundKey(h)}`)}>
                   <HandCoins className="size-4" />
-                  New {/distribut/i.test(q) ? "distribution" : "capital call"} for {h.label}
+                  New {/distribut/i.test(q) ? "distribution" : "capital call"} for {h.title}
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+          {q.trim() && shownActions.length > 0 && (
+            <Command.Group heading="Actions">
+              {shownActions.map((p) => (
+                <Command.Item key={p.id} value={p.id} onSelect={p.run}>
+                  <p.icon className="size-4" />
+                  {p.label}
                 </Command.Item>
               ))}
             </Command.Group>
           )}
           {hits.length > 0 && (
-            <Command.Group heading="Knowledge graph">
-              {hits.slice(0, 10).map((h) => {
-                const Icon = TYPE_ICON[h.node_type] ?? Search;
+            <Command.Group heading="Search">
+              {hits.map((h) => {
+                const m = typeMeta(h.doc_type);
                 return (
-                  <Command.Item key={h.node_id} value={h.node_id} onSelect={entityRoute(h)} data-testid="palette-entity">
-                    <Icon className="size-4" />
-                    <span className="truncate">{h.label}</span>
-                    <span className="ml-auto text-[11.5px] text-fg-3">
-                      {h.node_type} · {h.node_key}
+                  <Command.Item key={h.doc_id} value={h.doc_id} onSelect={hitRun(h)} data-testid="palette-entity" className="!h-auto !items-start py-2">
+                    <m.icon className="mt-0.5 size-4 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate">{h.title}</span>
+                        <span className="ml-auto shrink-0 text-[11.5px] text-fg-3">{m.label}</span>
+                      </span>
+                      <span className="mt-1 block"><Reasons reasons={h.reasons} compact /></span>
                     </span>
                   </Command.Item>
                 );
               })}
+              <Command.Item value="search-all" onSelect={searchAll} data-testid="palette-search-all">
+                <Search className="size-4" />
+                See all results for “{q.trim()}”
+                <span className="ml-auto text-[11.5px] text-fg-3">{search.data ? `${search.data.total} · ${search.data.modes.join(" · ")}` : ""}</span>
+              </Command.Item>
             </Command.Group>
           )}
           {shownPages.length > 0 && (
@@ -199,7 +193,7 @@ export function CommandPalette() {
               ))}
             </Command.Group>
           )}
-          {shownActions.length > 0 && (
+          {!q.trim() && shownActions.length > 0 && (
             <Command.Group heading="Actions">
               {shownActions.map((p) => (
                 <Command.Item key={p.id} value={p.id} onSelect={p.run}>

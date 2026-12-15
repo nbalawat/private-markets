@@ -13,7 +13,9 @@ A clickable copy of the LP portal and GP workbench that runs with no backend. Ev
 **Not available:**
 
 - Actions (approvals, requests, drafting) are disabled, with a message saying so.
-- Free-text search returns nothing.
+- **Search works in two tiers.**
+  - Suggested and golden queries show the platform engine's real results for each persona: keywords, meaning and knowledge graph (`search_pack.py`).
+  - Any other query is ranked in the browser by keywords and the domain vocabulary, over exactly the documents that persona may see. The results say so.
 - Graph pages are captured one level deep from normal pages.
 
 ## Rebuild
@@ -25,7 +27,10 @@ export NODE_PATH=src/apps/pm_platform/frontend/node_modules
 node tools/snapshot/capture.cjs /tmp/snapshot.json            # ~15 min; ONLY=gp re-captures the GP side into an existing file
 (cd src/apps/pm_platform/frontend && VITE_SNAPSHOT=1 npx vite build)   # -> dist-snapshot/
 python tools/snapshot/pack.py /tmp/snapshot.json src/apps/pm_platform/frontend/dist-snapshot
+python tools/snapshot/search_pack.py src/apps/pm_platform/frontend/dist-snapshot   # needs the search index (tools/build_search_index.py)
 ```
+
+`vite build` empties `dist-snapshot/`, so always run the three steps in this order.
 
 The result is about 120 MB of JSON:
 

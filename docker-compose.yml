@@ -29,10 +29,12 @@ services:
       bash -c "set -e;
                python tools/run_pipeline_locally.py --warehouse /data/warehouse;
                PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_local_app_data.py;
+               PM_LOCAL_WAREHOUSE=/data/warehouse python tools/build_search_index.py;
                rm -rf /data/variant/raw /data/variant/warehouse;
                python tools/make_client_variant.py --src data/raw --out /data/variant/raw;
                python tools/run_pipeline_locally.py --client aldermoor --raw /data/variant/raw --warehouse /data/variant/warehouse;
                PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_local_app_data.py;
+               PM_LOCAL_WAREHOUSE=/data/variant/warehouse python tools/build_search_index.py;
                rm -rf /data/golden/warehouse;
                python tools/run_pipeline_locally.py --client golden --raw tests/golden/raw --warehouse /data/golden/warehouse;
                PM_LOCAL_WAREHOUSE=/data/golden/warehouse python tools/build_local_app_data.py"

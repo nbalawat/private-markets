@@ -2044,6 +2044,56 @@ terms:
     definition: "Level of the public market index (total return series) on the date; forward-filled on non-observation days in the daily series."
     unit: index_level
 
+  # --- semantic search (gold.search_documents / gold.search_vocabulary; src/pm_search, pmapp/search.py) ---
+  doc_id:
+    definition: "Identifier of a search document: the knowledge-graph node id for entities (e.g. Loan:LN-F026-006), or kind:key for knowledge (metric:tvpi, term:..., convention:n, academy:module:section, decision:id, screen:side:route)."
+    unit: code
+  doc_type:
+    definition: "Kind of search document: Fund, Loan, Borrower, Company, Investor, Sponsor, Sector, Country, Region, Index, Document (board update), Metric, Term, Convention, Academy, Decision or Screen."
+    unit: code
+  subtitle:
+    definition: "Short descriptor shown under a search result's title (e.g. instrument and status of a loan)."
+    unit: text
+  keywords:
+    definition: "Space-separated keywords weighted above the body in keyword search (ids, codes, status flags)."
+    unit: text
+  node_id:
+    definition: "Knowledge-graph node id (NodeType:key) the search document describes; NULL for knowledge and screens."
+    unit: code
+  route_gp:
+    definition: "GP workbench route a search result opens; NULL when the result has no page of its own there."
+    unit: text
+  route_lp:
+    definition: "LP portal route a search result opens; NULL when the result has no page in the LP portal."
+    unit: text
+  audience:
+    definition: "Who may see a search document: public (anyone signed in), gp (GP staff), gp_investors (ADMIN / INVESTOR_RELATIONS, and the LP itself), lp_scoped (GP staff and the LPs in investor_ids), gp_screen / lp_screen (an app screen of that side). Enforced by the app before ranking."
+    unit: code
+  investor_ids:
+    definition: "Investors entitled to an lp_scoped / gp_investors search document: those exposed to it through their commitments (knowledge-graph COMMITTED_TO then INVESTED_IN / HOLDS_LOAN / LENDS_TO / BORROWED_BY / SPONSORED_BY paths)."
+    unit: code
+  text:
+    definition: "The text embedded for semantic search: title, subtitle and body, truncated to 2,000 characters."
+    unit: text
+  embedding:
+    definition: "Unit-length sentence embedding of text (384 floats for BAAI/bge-small-en-v1.5); cosine similarity with the query embedding is the meaning score."
+    unit: score
+  embedding_model:
+    definition: "Model that produced embedding; the app embeds queries only with the same model, otherwise it searches without meaning and says so."
+    unit: code
+  group_id:
+    definition: "Identifier of a vocabulary group: synNNN for a synonym group, type:<DocType> for the words naming a result type."
+    unit: code
+  kind:
+    definition: "Vocabulary entry kind: synonym (a phrase meaning the group's canonical concept) or type (a word naming what the user is looking for)."
+    unit: code
+  canonical:
+    definition: "Canonical name of a vocabulary group: the concept a synonym phrase maps to, or the document type a type word asks for."
+    unit: text
+  phrase:
+    definition: "A phrase of the search vocabulary (lower case), matched against the query after light stemming."
+    unit: text
+
 patterns:
   - match: '^(?P<base>.+)_usd$'
     definition: "{base_definition} Expressed in US dollars per the platform FX rules (flows at the monthly average rate, balances / valuations / LTM KPIs at month-end spot; see conventions); sums of USD amounts where aggregated."

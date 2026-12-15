@@ -30,6 +30,7 @@ const GpOperations = lazy(() => import("./pages/gp/Operations"));
 const GpDataQuality = lazy(() => import("./pages/gp/DataQuality"));
 const GpPlatform = lazy(() => import("./pages/gp/Platform"));
 const Metrics = lazy(() => import("./pages/Metrics"));
+const SearchPage = lazy(() => import("./pages/Search"));
 const GraphEntity = lazy(() => import("./pages/GraphEntity"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -73,6 +74,7 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="lp/requests" element={<S><LpRequests /></S>} />
                   <Route path="lp/graph/:nodeId" element={<S><GraphEntity /></S>} />
                   <Route path="lp/metrics" element={<S><Metrics /></S>} />
+                  <Route path="lp/search" element={<S><SearchPage /></S>} />
                   <Route path="gp" element={<Navigate to="/gp/briefing" replace />} />
                   <Route path="gp/briefing" element={<S><GpBriefing /></S>} />
                   <Route path="gp/funds" element={<S><GpFunds /></S>} />
@@ -86,6 +88,7 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="gp/platform" element={<S><GpPlatform /></S>} />
                   <Route path="gp/graph/:nodeId" element={<S><GraphEntity /></S>} />
                   <Route path="gp/metrics" element={<S><Metrics /></S>} />
+                  <Route path="gp/search" element={<S><SearchPage /></S>} />
                   <Route path="*" element={<S><NotFound /></S>} />
                 </Route>
               </Routes>

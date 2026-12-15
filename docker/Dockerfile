@@ -15,6 +15,9 @@ ENV JAVA_HOME=/usr/lib/jvm/default-java-17 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYT
 WORKDIR /repo
 COPY docker/requirements-dev.txt /tmp/requirements-dev.txt
 RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt
+# semantic search model baked into the image: no download at run time (same weights as the index build)
+ENV FASTEMBED_CACHE_PATH=/opt/fastembed
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed')"
 COPY . /repo
 COPY --from=frontend /app/frontend/dist /repo/src/apps/pm_platform/frontend/dist
 ENV PYTHONPATH=/repo/src

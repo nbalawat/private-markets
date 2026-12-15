@@ -1,0 +1,78 @@
+# Golden queries for semantic search (tests/test_search.py). Written as the questions people ask, with what a
+# correct answer must contain. Checks (all regexes, case-insensitive, matched against "doc_id | title | subtitle"):
+#   top:  at least one of the first k results matches
+#   first: the first result matches
+#   all:  every one of the first k results of type `of` (default: all types) matches (matched against the full text)
+#   none: no result matches (security)
+# as: admin | ir | analyst | lp1 (LP001) | lp2 (LP002) | consultant (LP003-LP005)
+queries:
+  # --- names and ids ---------------------------------------------------------------------------------
+  - {q: apexpath, as: admin, first: "^Borrower:B0046"}
+  - {q: LN-F026-006, as: admin, first: "^Loan:LN-F026-006"}
+  - {q: ln-f026-006 apexpath, as: admin, first: "^Loan:LN-F026-006"}
+  - {q: F017, as: admin, first: "^Fund:F017"}
+  - {q: european buyout fund iii, as: admin, first: "^Fund:F017"}
+  - {q: Delacroix, as: admin, first: "^Investor:"}
+  - {q: Ironmark Software, as: admin, first: "^Company:C001001"}
+  # --- practitioner language -> governed concepts ------------------------------------------------------
+  - {q: money multiple, as: admin, k: 1, top: "^metric:tvpi\\b"}
+  - {q: what is dpi, as: admin, first: "^metric:dpi\\b"}
+  - {q: cash on cash, as: admin, k: 3, top: "^metric:dpi\\b"}
+  - {q: dry powder, as: admin, k: 3, top: "dry_powder|^metric:unfunded"}
+  - {q: how do we compare to public markets, as: admin, k: 5, top: "pme|public market equivalent"}
+  - {q: kaplan schoar, as: admin, k: 3, top: "ks_pme"}
+  - {q: probability of default, as: admin, k: 3, top: "^metric:(pd_1y|model_pd_4q)"}
+  - {q: loss given default, as: admin, k: 3, top: "^metric:lgd\\b"}
+  - {q: carry, as: admin, k: 5, top: "carried_interest"}
+  - {q: j curve, as: admin, k: 5, top: "j.?curve"}
+  - {q: how is irr calculated when there are multiple roots, as: admin, k: 3, top: "irr_has_multiple_roots|convention:|multiple irrs"}
+  - {q: what happens with equalisation interest, as: admin, k: 3, top: "equalisation|LP-to-LP"}
+  - {q: which fx rate converts a capital call, as: admin, k: 3, top: "^convention:3|fx rules"}
+  - {q: how are loan prices quoted, as: admin, k: 5, top: "loan prices|points of par|fair_value_price|price_pct"}
+  # --- meaning (no shared keywords with the answer's title) -------------------------------------------
+  - {q: where do I approve a capital call, as: admin, k: 1, top: "^screen:gp:/gp/operations\\?tab=notices"}
+  - {q: who signed off the quarter, as: admin, k: 3, top: "^screen:gp:/gp/operations\\?tab=(close|audit)"}
+  - {q: history of who approved what, as: admin, k: 3, top: "^screen:gp:/gp/operations\\?tab=audit"}
+  - {q: what do I actually own underneath my funds, as: lp1, k: 3, top: "^screen:lp:/lp/exposure|look.?through"}
+  - {q: how much cash will I need next quarter, as: lp1, k: 3, top: "^screen:lp:/lp/cash|forecast|liquidity"}
+  - {q: borrowers that stopped paying interest, as: admin, k: 5, top: "non.?accrual"}
+  # --- relationships: answered by the knowledge graph -------------------------------------------------
+  - {q: healthcare companies, as: admin, k: 10, of: Company, all: "Healthcare"}
+  - {q: loans of halcyon crest capital solutions fund i, as: admin, k: 10, of: Loan, all: "LN-F026-"}
+  - {q: companies owned by european buyout fund iii, as: admin, k: 8, of: Company, all: "Halcyon Crest European Buyout Fund III|\\d+ funds"}
+  - {q: board updates for ironmark software, as: admin, k: 5, of: Document, all: "Ironmark Software"}
+  - {q: borrowers backed by Brackenhurst Partners, as: admin, k: 5, of: Borrower, all: "Brackenhurst"}
+  # --- combined: entity + condition, or condition + meaning --------------------------------------------
+  - {q: second lien insurance broker in breach, as: admin, first: "^Loan:LN-F026-006"}
+  - {q: loans close to breaching covenants, as: admin, k: 5, of: Loan, all: "covenant (early warning|breach)|watchlist|headroom"}
+  - {q: covenant breach, as: admin, k: 5, of: Loan, all: "covenant breach"}
+  - {q: customer concentration risk in board updates, as: admin, k: 5, of: Document, all: "customer concentration"}
+  - {q: board asked for a revised operating plan, as: admin, k: 5, of: Document, all: "revised operating plan"}
+  # --- security: what each persona must never see ------------------------------------------------------
+  - {q: apexpath, as: lp1, none: "Apexpath"}
+  - {q: Delacroix, as: lp2, none: "^Investor:"}
+  - {q: investors, as: lp1, none: "^Investor:(?!LP001)"}
+  - {q: board update, as: lp1, none: "^Document:"}
+  - {q: Fairmont Public Employees Retirement System, as: analyst, none: "^Investor:"}
+  - {q: loans of halcyon crest capital solutions fund i, as: lp1, none: "^Loan:"}
+  - {q: decision register restatement, as: lp1, none: "^decision:"}
+
+# Held out: written after the vocabulary was tuned and never tuned on. Measured, not expected to be perfect;
+# test_heldout_paraphrases asserts a floor just under the measured rate so regressions show.
+heldout:
+  - {q: how much of our commitment has been drawn, top: "paid_in|contribution|called|drawn"}
+  - {q: what is left of my commitment, top: "unfunded"}
+  - {q: cash back to investors so far, top: "dpi|distribution"}
+  - {q: is the fund beating the index, top: "pme|direct_alpha"}
+  - {q: annual return of the fund, top: "irr"}
+  - {q: what the gp takes from profits, top: "carr"}
+  - {q: how leveraged are the borrowers, top: "leverage"}
+  - {q: loans that missed payments, top: "days_past_due|non.?accrual|default"}
+  - {q: chance a borrower defaults, top: "pd_1y|model_pd|probability"}
+  - {q: how much we lose if a loan defaults, top: "lgd|expected_loss|loss given"}
+  - {q: loans with interest paid in kind, top: "pik"}
+  - {q: how close are borrowers to their covenant limits, top: "headroom|watchlist|early warning"}
+  - {q: what changed in nav this quarter, top: "nav_bridge|nav bridge|change in nav"}
+  - {q: funds ranked against peers, top: "quartile|peer"}
+  - {q: which sectors are we most exposed to, top: "exposure|sector|concentration"}
+  - {q: money coming in next quarter, top: "forecast|distribution|cash"}
