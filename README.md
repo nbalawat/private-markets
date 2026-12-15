@@ -12,6 +12,29 @@ differently-shaped files produce identical results. A test proves this.
 **Team knowledge site** (architecture, model, dictionary, ontology, decisions, academy, research) is generated
 from this repository by `tools/build_docs_site.py` → `docs/site/`.
 
+## At a glance
+
+| | |
+|---|---|
+| **Canonical model** | 30 entities in 5 domains, 313 columns, 32 code lists, 578 glossary terms |
+| **Metrics** | 388 governed metrics (PE and private credit), each verified by tests that pass |
+| **Tests** | 9,045 passing, plus 49 browser journeys through both apps. All run on every pull request |
+| **Second client** | A second administrator's differently shaped files give identical results (91 checks) |
+| **Explainability** | Every number in the apps can be traced to its formula, input rows and source files |
+| **Status** | Fully verified locally and on GitHub. Not yet deployed to a Databricks workspace |
+
+## Links
+
+| What | Where |
+|---|---|
+| **Client brief.** A visual story of one quarter-end, for senior audiences and demos | [docs/showcase/](docs/showcase/). Open `docs/showcase/index.html` in a browser. A published copy is shared from Claude; ask the owner for access |
+| **Team knowledge site.** Architecture, model, dictionary, metric library, academy, decisions | [docs/site/](docs/site/). Open `docs/site/index.html` in a browser |
+| **Runbook.** Local Docker, GitHub checks and the Databricks rollout plan | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
+| **Metric catalogue.** Raw data, formula and business questions for every metric | [docs/metrics_catalog.md](docs/metrics_catalog.md) |
+| **Academy.** Concepts behind every calculation, client conversations, how we verify | [docs/academy/](docs/academy/) |
+| **Checks.** Test results for every pull request | [GitHub Actions](../../actions) |
+
+
 ```mermaid
 flowchart LR
   RAW[Client feeds<br/>admin · loan agent · PM tools · market data] -->|Auto Loader| B[(Bronze<br/>as delivered)]
@@ -69,8 +92,10 @@ notebooks/                     00 UC setup · 01 land · 10 governance & consump
                                16 knowledge graph · 20 metric views · 30/31 ML · 40 AI · 50 DQ · 60 sharing ·
                                70 Genie · 80 Lakebase
 docs/                          metrics catalog, knowledge graph design, UX spec, academy/, research/,
-                               knowledge/decisions.yaml (decision & findings register), site/ (generated)
-docker/, docker-compose.yml    local platform emulation
+                               knowledge/decisions.yaml (decision & findings register), site/ (generated),
+                               showcase/ (client brief; rebuild with python3 docs/showcase/src/build.py)
+docker/, docker-compose.yml    local platform emulation (docker-compose.ci.yml: CI warehouse mounts)
+.github/workflows/ci.yml       GitHub checks: warehouses, full test suite, browser journeys
 tests/                         metrics, model contracts, canonical equivalence, knowledge graph, app API
 tools/                         local pipeline runner, app data builder, client variant, docs site builder
 ```
@@ -98,6 +123,21 @@ The same modules, SQL and DDL run in both places; only the platform boundary is 
 
 Without Docker: `python tools/run_pipeline_locally.py [--client aldermoor]`, then
 `python tools/build_local_app_data.py` and `pytest -q` (JDK 17 + `pip install -e ".[dev,ml]" pyspark==4.0.*`).
+
+## GitHub checks
+
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+1. Build the three warehouses in parallel: the reference client, the second client and the golden test dataset.
+2. Run the full test suite, and alongside it the Playwright browser journeys against the running app.
+
+The warehouses are cached under a fingerprint of the data, mappings and pipeline code:
+
+- **About 7–8 minutes** when those inputs are unchanged.
+- **About 25–30 minutes** when they change and everything is rebuilt.
+- **No checks** for changes that touch only `docs/**` or Markdown files.
+
+Details are in [RUNBOOK A6](docs/RUNBOOK.md#a6-github-checks).
 
 ## Deploy to Databricks
 
