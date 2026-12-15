@@ -421,3 +421,16 @@ entries:
       multi-hop questions (companies owned by the funds an LP committed to; loans to borrowers backed by a sponsor) and the LP
       entitlement itself (exposure = commitments -> fund holdings). On the golden set alone the graph adds 1 of 37 because entity
       descriptions already mention their relationships; its value shows in the oracle and security tests, which fail without it.
+
+  - id: FND-020
+    kind: defect
+    date: 2026-12-15
+    title: Early-life loan IRR and direct alpha annualise over days (values up to 1e72)
+    status: open
+    detail: |
+      40 of 5,912 rows of gold.loan_performance_quarterly have |direct_alpha| > 10 (and matching loan_irr), e.g. LN-F024-055 at
+      2020-12-31: loan_irr 1.8e72, direct_alpha 1.5e72. They are loans a few days to weeks old, where XIRR annualisation of a
+      tiny holding period explodes. Found when CI built the two client warehouses on different machines and CPU rounding at that
+      magnitude exceeded the equivalence test's 1e-9 relative tolerance (the test now allows 1e-6 above |1e6|). Proposed fix: report
+      NULL (with a reason) for loan IRR / direct alpha when the holding period is under a minimum (e.g. 1 quarter), as GIPS
+      does for periods under a year for annualised returns; then regenerate the registry and explanations.
