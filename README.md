@@ -31,6 +31,7 @@ prove the results are identical. All people, firms and numbers are fictional.
 
 | What | Where |
 |---|---|
+| **Clickable app snapshot.** The full LP portal and GP workbench, read-only, for every persona, with an explanation behind every number. No install needed | Built by [tools/snapshot/](tools/snapshot/README.md). A published copy is shared from Claude; ask the owner for access |
 | **Client brief.** A visual story of one quarter-end, for senior audiences and demos | [docs/showcase/](docs/showcase/). Open `docs/showcase/index.html`. A published copy is shared from Claude; ask the owner for access |
 | **Team knowledge site.** Architecture, model, dictionary, metric library, ontology, decisions, academy | [docs/site/](docs/site/). Open `docs/site/index.html` |
 | **Runbook.** Local Docker, GitHub checks, the Databricks rollout plan | [docs/RUNBOOK.md](docs/RUNBOOK.md) |

@@ -24,6 +24,7 @@ spark-warehouse/
 # Frontend (React app)
 node_modules/
 frontend/dist/
+dist-snapshot/
 test-results/
 playwright-report/
 
