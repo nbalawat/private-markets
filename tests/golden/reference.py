@@ -7,6 +7,7 @@ tests/golden/expected.yaml: one expected value per (gold table, key, column) wit
 It deliberately does not import src/pm_analytics or src/pipelines: the point is a second, independent implementation.
 Conventions (all from model/glossary.yaml unless noted):
 * XIRR: ACT/365, Excel semantics, cash flows on the same date netted, NULL when flows do not change sign.
+* GIPS 2020: annualised rates (IRR, PME rates, direct alpha) are NULL until a year after the first cash flow.
 * PME: Kaplan-Schoar (2005) KS-PME, Gredil-Griffiths-Stucke Direct Alpha, Long-Nickels (1996) ICM, Rouvinez (2003) PME+,
   index level on a date = last observation on or before that date (forward fill on a calendar grid).
 * months_between: Spark semantics (whole months when both dates are month-ends or the same day of month).
@@ -432,6 +433,14 @@ def engine(flows, nav, T, index_code, commitment, label="", recallable=0.0, call
         o["pme_plus_reliable"] = (False, "no distributions: lambda undefined")
     ie = xirr([(t, -c) for t, c, d in fl] + [(T, Cg)])
     o["index_irr_equivalent"] = (ie, f"XIRR {flows_txt([(t, -c) for t, c, d in fl] + [(T, Cg)])}")
+    # GIPS 2020: no annualised return for a period under one year (FND-020). Applied to every rate below.
+    first = fl[0][0] if fl else None
+    if first is None or yf(first, T) < 1.0:
+        held = f"{yf(first, T):.3f} years" if first else "no cash flows"
+        for k in ("irr", "realized_irr", "direct_alpha", "direct_alpha_continuous", "ln_pme_irr", "pme_plus_irr", "index_irr_equivalent",
+                  "irr_excess_vs_ln_pme"):
+            if k in o:
+                o[k] = (None, f"GIPS: {held} since the first cash flow (< 1 year) -> not annualised -> NULL")
     return o
 
 
@@ -614,7 +623,7 @@ def do_gross():
             S.add("fund_gross_to_net", key, "total_cost_pct_of_paid_in", (fees + exps + acc + paid) / net["paid_in"][0],
                   f"({m(fees)} + {m(exps)} + {m(acc + paid)}) / {m(net['paid_in'][0])}")
             gi, ni = g["gross_irr"][0], net["irr"][0]
-            S.add("fund_gross_to_net", key, "irr_gross_net_spread", gi - ni if gi is not None and ni is not None else None, f"{gi} - {ni}", tol=1e-6)
+            S.add("fund_gross_to_net", key, "irr_gross_net_spread", gi - ni if gi is not None and ni is not None else None, f"{gi} - {ni}" if gi is not None and ni is not None else "gross or net IRR NULL (GIPS, < 1 year) -> NULL", tol=1e-6)
             S.add("fund_gross_to_net", key, "multiple_gross_net_spread", g["gross_moic"][0] - net["tvpi"][0], f"{g['gross_moic'][0]} - {net['tvpi'][0]}")
 
 

@@ -70,15 +70,15 @@ governed metric views and Genie on Databricks.
 
 ## What each technology contributes
 
-Measured in `tests/test_search.py::test_ablation_every_component_earns_its_place` (golden checks passed, of 37):
+Measured in `tests/test_search.py::test_ablation_every_component_earns_its_place` (golden checks passed, of 40):
 
 | Configuration | Passed |
 |---|---|
-| Keywords only | 32 |
-| + vocabulary | 35 |
-| + knowledge graph | 36 |
-| + meaning (full hybrid) | **37** |
-| Meaning and graph, no vocabulary | 32 |
+| Keywords only | 33 |
+| + vocabulary | 38 |
+| + knowledge graph | 39 |
+| + meaning (full hybrid) | **40** |
+| Meaning and graph, no vocabulary | 33 |
 
 - **Keywords** carry names, ids and exact terms. They always win for a name.
 - **The governed vocabulary** gives the largest gain on practitioner language. Domain experts improve search here by
@@ -99,14 +99,15 @@ Measured in `tests/test_search.py::test_ablation_every_component_earns_its_place
 
 Results:
 - **Golden queries:** recall@5 1.00, MRR 0.98.
-- **Held-out paraphrases**, never tuned on: 13 of 16 in the top 3. CI fails below 75%.
+- **Held-out paraphrases**, never tuned on: 17 of 19 in the top 3. CI fails below 75%.
+  - First batch: 13 of 16. Its three misses ("chance a borrower defaults", "interest paid in kind", "loans that missed
+    payments") were then fixed with vocabulary phrases, plus one parser rule: a governed phrase of three or more words
+    beats a type word inside it. Being tuned, they moved to the golden set.
+  - Second batch, six questions written before that change was measured: 4 of 6.
 
-Known misses:
-- "chance a borrower defaults" finds default counts before probability of default;
-- "interest paid in kind" is pulled towards "paid in";
-- "loans that missed payments" finds loans but not their days-past-due metric.
-
-Each is fixed by adding a vocabulary phrase. The held-out set stays untouched so that it keeps measuring.
+Known misses (second batch, deliberately left untuned so the held-out set keeps measuring):
+- "loans coming due soon" finds individual loans instead of the maturity metrics;
+- "money returned to LPs compared with what they paid in" finds paid-in before DPI.
 
 **Latency:** about 16 ms per query in-process and about 40 ms through the API, for 2,800 documents. On Databricks the
 corpus stays in App memory. A Vector Search index (notebook 17, last cell) is the path for a much larger corpus, such as

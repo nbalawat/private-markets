@@ -1204,6 +1204,11 @@ def ref_bundle(dates, c, d, nav, as_of, idx):
         lam = p["pme_plus_lambda"]
         p["pme_plus_reliable"] = bool(lam == lam and 0 <= lam <= 10)
         out.update(p)
+    # GIPS 2020 (FND-020): no annualised rate for a stream under one year old (ACT/365 from the first cash flow)
+    if not dates or (as_of - min(dates)).days / 365.0 < 1.0:
+        for k in ("irr", "realized_irr", "direct_alpha", "direct_alpha_continuous", "ln_pme_irr", "pme_plus_irr", "index_irr_equivalent"):
+            if k in out:
+                out[k] = float("nan")
     return out
 
 

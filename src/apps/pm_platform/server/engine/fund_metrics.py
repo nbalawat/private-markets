@@ -154,6 +154,13 @@ def capital_weighted_duration(dates: Iterable, contributions: Sequence[float], d
     return max(t_out - t_in, 0.0)
 
 
+# GIPS 2020: annualised returns must not be presented for periods under one year. Since-inception IRRs and
+# the PME figures expressed as annualised rates are NULL until the stream is a year old (FND-020: a loan held
+# for 3 days annualised to 1e72). Multiples (TVPI, DPI, KS-PME ...) are not annualised and are always shown.
+MIN_YEARS_FOR_ANNUALISED = 1.0
+ANNUALISED_METRICS = ("irr", "realized_irr", "direct_alpha", "direct_alpha_continuous", "ln_pme_irr", "pme_plus_irr", "index_irr_equivalent")
+
+
 def performance_summary(
     dates: Iterable,
     contributions: Sequence[float],
@@ -171,6 +178,7 @@ def performance_summary(
 
     ``recallable_distributions`` (subset of ``distributions``) feed the ILPA unfunded commitment;
     ``commitment_released`` (fund liquidated) sets unfunded to 0.
+    Annualised figures (``ANNUALISED_METRICS``) are NaN while the stream is under ``MIN_YEARS_FOR_ANNUALISED`` old (GIPS).
     ``irr_has_multiple_roots`` is True when the since-inception stream has more than one IRR (the reported
     ``irr`` is the root closest to 10%, see :func:`pm_analytics.cashflows.xirr`)."""
     dates = list(pd.to_datetime(list(dates)))
@@ -197,6 +205,10 @@ def performance_summary(
     out.update(j_curve(dates, c, x))
     if index_at_flow is not None and index_at_asof is not None:
         out.update(compute_pme(dates, c, x, index_at_flow, index_at_asof, nav, as_of).as_dict())
+    if not out["years_since_first_flow"] >= MIN_YEARS_FOR_ANNUALISED:  # also NaN (no flows)
+        for k in ANNUALISED_METRICS:
+            if k in out:
+                out[k] = float("nan")
     return out
 
 

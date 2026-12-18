@@ -62,7 +62,7 @@ Stop with `Ctrl-C`, or `docker compose down`. Data persists in named volumes bet
 |---|---|---|
 | `build` | one image for pipeline, tests and app | a few minutes the first time; cached after |
 | `pipeline` | 92 datasets per warehouse × 3 (reference client, aldermoor, golden), plus ML and DQ outputs | 9 min 43 s |
-| `tests` | 9,111 passed, 4 expected failures (documented conventions), 0 failed, 0 skipped | 70 s |
+| `tests` | 9,114 passed, 4 expected failures (documented conventions), 0 failed, 0 skipped | 70 s |
 | `up app` + Playwright | 49 / 49 browser journeys pass against the container | 2.7 min |
 
 ### A3. Everyday loops
