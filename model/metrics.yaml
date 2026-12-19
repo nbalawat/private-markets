@@ -1014,6 +1014,7 @@ metrics:
   - tests/test_app_workflows.py::test_invalid_amount_rejected
   - tests/test_app_workflows.py::test_largest_remainder_with_awkward_split
   - tests/test_app_workflows.py::test_quarterly_report_is_personalised
+  - tests/test_app_workflows.py::test_unnamed_allocation_is_stored_without_a_name
   - tests/test_explain.py::test_explain_math_matches_pm_analytics
   - tests/test_golden_metrics.py::test_cash_flow_forecast_properties
   - tests/test_golden_metrics.py::test_every_registry_metric_has_a_golden_expectation
@@ -1026,6 +1027,8 @@ metrics:
   - tests/test_metric_reference.py::test_multiples_worked
   - tests/test_metrics.py::test_multiples
   - tests/test_metrics.py::test_performance_summary_and_group_engine
+  - tests/test_search.py::test_interpretation_and_reasons
+  - tests/test_search.py::test_lp_results_stay_inside_their_exposure
   surfaces:
     api:
     - src/apps/pm_platform/server/api_gp.py
@@ -1814,7 +1817,8 @@ metrics:
   kind: analytic
   tier: headline
   definition: 'Direct Alpha (Gredil, Griffiths, Stucke): annualised IRR of the cash flows future-valued to the as-of date with the benchmark index,
-    plus nav; the annual excess return over the benchmark.'
+    plus nav; the annual excess return over the benchmark. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns
+    are not presented for periods under one year).'
   unit: rate
   formula: XIRR({(distribution_t - contribution_t) * I_T / I_t} + {nav at T})
   standard: Gredil, Griffiths & Stucke (2014) Direct Alpha
@@ -1862,7 +1866,8 @@ metrics:
   - LP performance
   kind: analytic
   tier: supporting
-  definition: Direct Alpha expressed as a continuously compounded rate.
+  definition: 'Direct Alpha expressed as a continuously compounded rate. NULL for periods under one year since the first cash flow (GIPS 2020:
+    annualised returns are not presented for periods under one year).'
   unit: rate
   formula: ln(1 + direct_alpha)
   standard: Gredil, Griffiths & Stucke (2014) Direct Alpha
@@ -3054,6 +3059,7 @@ metrics:
   - tests/test_knowledge_graph.py::test_lp_look_through_reconciles_to_gold
   - tests/test_metric_reference.py::test_multiples_ilpa_unfunded_adds_back_recallable
   - tests/test_metric_reference.py::test_multiples_worked
+  - tests/test_search.py::test_lp_results_stay_inside_their_exposure
   surfaces:
     api:
     - src/apps/pm_platform/server/api_lp.py
@@ -3556,7 +3562,8 @@ metrics:
   kind: analytic
   tier: supporting
   definition: 'Direct Alpha (Gredil, Griffiths, Stucke): annualised IRR of the cash flows future-valued to the as-of date with the benchmark index,
-    plus nav; the annual excess return over the benchmark Computed gross: on deal / loan-level cash flows and unrealised values, before fund management
+    plus nav; the annual excess return over the benchmark. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns
+    are not presented for periods under one year) Computed gross: on deal / loan-level cash flows and unrealised values, before fund management
     fees, fund expenses and carried interest.'
   unit: rate
   formula: null
@@ -3655,7 +3662,8 @@ metrics:
   kind: analytic
   tier: headline
   definition: 'Gross IRR: since-inception XIRR (ACT/365) of deal-level (PE) or loan-level (credit) flows - investments negative, proceeds positive
-    - with unrealised value at the as-of date as a terminal inflow; before fund fees, expenses and carried interest.'
+    - with unrealised value at the as-of date as a terminal inflow; before fund fees, expenses and carried interest. NULL for periods under one
+    year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: XIRR({-investment + proceeds at each transaction_date} + {+unrealized_value at as_of_date})
   standard: GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template
@@ -4130,7 +4138,8 @@ metrics:
   tier: supporting
   definition: 'IRR an investor would have earned by investing the contributions in the benchmark index and holding to the as-of date. Contributions
     only: distributions are ignored, so once a fund has distributed it is NOT comparable with the fund IRR (compare irr with ln_pme_irr or pme_plus_irr,
-    or use ks_pme / direct_alpha).'
+    or use ks_pme / direct_alpha). NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented
+    for periods under one year).'
   unit: rate
   formula: XIRR({-contribution_t} + {sum(contribution_t * I_T / I_t) at T})
   standard: Contributions-only index IRR (platform-specific; not comparable with fund IRR after distributions)
@@ -4195,6 +4204,7 @@ metrics:
   - tests/test_golden_metrics.py::test_golden_value
   - tests/test_golden_metrics.py::test_pd_model_properties
   - tests/test_golden_metrics.py::test_peer_tie_handling_consistent_with_library
+  - tests/test_search.py::test_document_numbers_equal_gold
   surfaces:
     api:
     - src/apps/pm_platform/server/explain_tables.py
@@ -4305,8 +4315,9 @@ metrics:
   - Peer benchmarking
   kind: analytic
   tier: headline
-  definition: Since-inception internal rate of return (annualised XIRR, ACT/365) of the cash-flow stream from the investor perspective (contributions
-    negative, distributions positive), with nav at the as-of date as a final inflow; NULL when the flows do not change sign.
+  definition: 'Since-inception internal rate of return (annualised XIRR, ACT/365) of the cash-flow stream from the investor perspective (contributions
+    negative, distributions positive), with nav at the as-of date as a final inflow; NULL when the flows do not change sign. NULL for periods
+    under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: XIRR({-contribution + distribution at each flow_date} + {+nav at as_of_date})
   standard: GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template
@@ -4338,6 +4349,7 @@ metrics:
   - tests/test_metric_population.py::test_comparison_metrics_cover_every_fund
   - tests/test_metric_reference.py::test_xirr_root_choice_and_multiple_root_flag
   - tests/test_metrics.py::test_performance_summary_and_group_engine
+  - tests/test_search.py::test_document_numbers_equal_gold
   surfaces:
     api:
     - src/apps/pm_platform/server/api_lp.py
@@ -4369,7 +4381,8 @@ metrics:
   - LP performance
   kind: analytic
   tier: supporting
-  definition: Excess IRR over the Long-Nickels PME (IRR spread vs the benchmark).
+  definition: 'Excess IRR over the Long-Nickels PME (IRR spread vs the benchmark). NULL for periods under one year since the first cash flow (GIPS
+    2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: irr - ln_pme_irr
   standard: Long & Nickels (1996) index comparison method
@@ -4673,6 +4686,7 @@ metrics:
   - tests/test_golden_metrics.py::test_golden_value
   - tests/test_golden_metrics.py::test_pd_model_properties
   - tests/test_golden_metrics.py::test_peer_tie_handling_consistent_with_library
+  - tests/test_search.py::test_graph_answers_match_independent_oracles
   surfaces:
     api:
     - src/apps/pm_platform/server/explain_tables.py
@@ -4890,7 +4904,8 @@ metrics:
   kind: analytic
   tier: headline
   definition: 'Long-Nickels PME IRR: IRR of the actual flows with a terminal value equal to the index-replicated NAV (ln_pme_nav); NULL when ln_pme_nav
-    < 0 (the replicating portfolio would be short); with ln_pme_nav = 0 it is the IRR of the realised flows.'
+    < 0 (the replicating portfolio would be short); with ln_pme_nav = 0 it is the IRR of the realised flows. NULL for periods under one year since
+    the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: XIRR({distribution_t - contribution_t} + {ln_pme_nav at T})
   standard: Long & Nickels (1996) index comparison method
@@ -4985,7 +5000,8 @@ metrics:
   family: Loan analytics
   kind: analytic
   tier: supporting
-  definition: Since-inception IRR of the loan's cash flows with fair value plus accrued interest as terminal value.
+  definition: 'Since-inception IRR of the loan''s cash flows with fair value plus accrued interest as terminal value. NULL for periods under one
+    year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: null
   standard: GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template
@@ -5260,6 +5276,8 @@ metrics:
   - tests/test_metric_registry.py::test_headline_metrics_are_verified
   - tests/test_metric_registry.py::test_headline_metrics_have_formula
   - tests/test_metric_registry.py::test_headline_metrics_have_standard
+  - tests/test_search.py::test_every_entity_metric_term_and_screen_is_searchable
+  - tests/test_search.py::test_vectors_match_the_recorded_model
   surfaces:
     api:
     - src/apps/pm_platform/server/briefing.py
@@ -5830,7 +5848,8 @@ metrics:
   kind: input
   tier: context
   definition: 'Net (after fees, expenses and carried interest) since-inception IRR of a fund from the LP perspective: for the platform''s funds
-    the fund irr (LOCAL basis, primary benchmark row); for peer funds, as reported by the peer data source.'
+    the fund irr (LOCAL basis, primary benchmark row); for peer funds, as reported by the peer data source. NULL for periods under one year since
+    the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: null
   standard: GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template
@@ -6216,6 +6235,8 @@ metrics:
   - tests/test_golden_metrics.py::test_pd_model_properties
   - tests/test_golden_metrics.py::test_peer_tie_handling_consistent_with_library
   - tests/test_metric_invariants.py::test_xirr_nan_with_existing_root
+  - tests/test_search.py::test_degrades_visibly_without_the_model
+  - tests/test_search.py::test_lp_results_stay_inside_their_exposure
   surfaces:
     api:
     - src/apps/pm_platform/server/explain_tables.py
@@ -6339,6 +6360,7 @@ metrics:
   - tests/test_app_workflows.py::test_invalid_amount_rejected
   - tests/test_app_workflows.py::test_largest_remainder_with_awkward_split
   - tests/test_app_workflows.py::test_quarterly_report_is_personalised
+  - tests/test_app_workflows.py::test_unnamed_allocation_is_stored_without_a_name
   - tests/test_golden_metrics.py::test_cash_flow_forecast_properties
   - tests/test_golden_metrics.py::test_every_registry_metric_has_a_golden_expectation
   - tests/test_golden_metrics.py::test_golden_value
@@ -7032,7 +7054,8 @@ metrics:
   tier: headline
   definition: 'PME+ (Rouvinez 2003) IRR: IRR of contributions and lambda-scaled distributions with the fund''s nav as terminal value, so the index-replicating
     portfolio ends at the fund NAV. NULL with pme_plus_reliable = False when lambda is outside 0 <= lambda <= 10 (pme_plus_lambda shows the value)
-    or when there are no distributions (lambda undefined, pme_plus_lambda NULL); engine and reference implementation agree.'
+    or when there are no distributions (lambda undefined, pme_plus_lambda NULL); engine and reference implementation agree. NULL for periods under
+    one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: XIRR({pme_plus_lambda * distribution_t - contribution_t} + {nav at T})
   standard: Rouvinez (2003) PME+ (reported only when the scaling factor is within [0, 10])
@@ -7607,7 +7630,8 @@ metrics:
   - LP performance
   kind: analytic
   tier: supporting
-  definition: Internal rate of return of the realised cash flows only (no terminal value).
+  definition: 'Internal rate of return of the realised cash flows only (no terminal value). NULL for periods under one year since the first cash
+    flow (GIPS 2020: annualised returns are not presented for periods under one year).'
   unit: rate
   formula: XIRR({distribution - contribution at each flow_date})
   standard: GIPS 2020 since-inception money-weighted return (XIRR, ACT/365); ILPA Performance Template
@@ -8551,6 +8575,9 @@ metrics:
   - tests/test_metric_reference.py::test_multiples_zero_paid_in_and_zero_nav
   - tests/test_metrics.py::test_multiples
   - tests/test_metrics.py::test_performance_summary_and_group_engine
+  - tests/test_search.py::test_api_entitlements
+  - tests/test_search.py::test_document_numbers_equal_gold
+  - tests/test_search.py::test_vectors_match_the_recorded_model
   surfaces:
     api:
     - src/apps/pm_platform/server/api_lp.py
@@ -8680,6 +8707,7 @@ metrics:
   - tests/test_app_workflows.py::test_invalid_amount_rejected
   - tests/test_app_workflows.py::test_largest_remainder_with_awkward_split
   - tests/test_app_workflows.py::test_quarterly_report_is_personalised
+  - tests/test_app_workflows.py::test_unnamed_allocation_is_stored_without_a_name
   - tests/test_golden_metrics.py::test_cash_flow_forecast_properties
   - tests/test_golden_metrics.py::test_every_registry_metric_has_a_golden_expectation
   - tests/test_golden_metrics.py::test_golden_value
@@ -8692,6 +8720,7 @@ metrics:
   - tests/test_metric_reference.py::test_multiples_zero_paid_in_and_zero_nav
   - tests/test_metrics.py::test_multiples
   - tests/test_metrics.py::test_performance_summary_and_group_engine
+  - tests/test_search.py::test_interpretation_and_reasons
   surfaces:
     api:
     - src/apps/pm_platform/server/api_gp.py
@@ -9699,6 +9728,7 @@ metrics:
     - src/apps/pm_platform/server/explain_tables.py
     ui:
     - src/apps/pm_platform/frontend/src/lib/format.ts
+    - src/apps/pm_platform/frontend/src/lib/snapshotSearch.ts
     - src/apps/pm_platform/frontend/src/lib/types.ts
     - src/apps/pm_platform/frontend/src/pages/lp/Exposure.tsx
     semantic: []

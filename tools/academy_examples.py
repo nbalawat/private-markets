@@ -646,7 +646,8 @@ def ex_equalisation() -> str:
         ["ILPA unfunded: LP N = 50 − 6.67", num(unf_n)],
         ["Fund-level IRR (equalisation legs excluded; NAV 22 on 2025-01-01)", pct(fund["irr"])],
         ["First-close LPs' IRR (their own flows)", pct(early["irr"])],
-        ["LP N's IRR (its own flows, catch-up + interest as contribution)", pct(new["irr"])],
+        ["LP N's IRR (its own flows, catch-up + interest as contribution)",
+         pct(new["irr"]) if np.isfinite(new["irr"]) else f"NULL: {new['years_since_first_flow']:.2f} years of flows, under one year, so not annualised (GIPS 2020, FND-020)"],
     ]
     return table(["Step", "Value"], rows) + note(BOTH, "`fund_metrics.performance_summary` on each perspective's flows; unfunded by `metric_reference.ref_multiples` (gold implementation in progress, FND-014)")
 

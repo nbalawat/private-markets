@@ -212,9 +212,9 @@ class SearchIndex:
         used = [False] * len(stems)
         syn_hits, types, mentions = [], [], []
 
-        def scan(table, maxn=6):
+        def scan(table, maxn=6, minn=1):
             found = []
-            for n in range(min(maxn, len(stems)), 0, -1):
+            for n in range(min(maxn, len(stems)), minn - 1, -1):
                 for j in range(len(stems) - n + 1):
                     if any(used[j:j + n]):
                         continue
@@ -249,6 +249,9 @@ class SearchIndex:
             for i in cands:
                 if i not in [m["i"] for m in mentions]:
                     mentions.append({"i": i, "how": "name", "ambiguous": len(cands) > 1})
+        # a governed phrase of 3+ words beats a type word inside it ("chance a borrower defaults" is PD, not borrowers)
+        for j, n, g in scan(self.syn, minn=3):
+            syn_hits.append((" ".join(words[j:j + n]), self.syn[g]))
         for j, n, g in scan(self.type_words, 3):
             types.append(self.type_words[g])
         for j, n, g in scan(self.syn):

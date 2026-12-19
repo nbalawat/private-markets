@@ -21,7 +21,7 @@ prove the results are identical. All people, firms and numbers are fictional.
 |---|---|
 | **Canonical model** | 30 entities in 5 domains, 313 columns, 32 code lists, 594 glossary terms, 18 modelling patterns |
 | **Metrics** | 388 governed metrics: 230 analytic, 90 aggregate, 55 input, 13 flags. 301 are time series and 101 are comparisons. All are in 29 gold tables |
-| **Proof** | 9,111 tests passing (4 expected failures for documented conventions). Every metric is verified by at least 2 passing tests |
+| **Proof** | 9,114 tests passing (4 expected failures for documented conventions). Every metric is verified by at least 2 passing tests |
 | **Browser journeys** | 53 Playwright journeys through both apps |
 | **Second client** | A second administrator's file formats give identical results across 91 checks |
 | **Explainability** | Every number in the apps can be traced to its formula, input rows, lineage and source files |

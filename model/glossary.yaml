@@ -1121,7 +1121,7 @@ terms:
     unit: currency_amount
     formula: "nav + coalesce(unfunded, 0)"
   irr:
-    definition: "Since-inception internal rate of return (annualised XIRR, ACT/365) of the cash-flow stream from the investor perspective (contributions negative, distributions positive), with nav at the as-of date as a final inflow; NULL when the flows do not change sign."
+    definition: "Since-inception internal rate of return (annualised XIRR, ACT/365) of the cash-flow stream from the investor perspective (contributions negative, distributions positive), with nav at the as-of date as a final inflow; NULL when the flows do not change sign. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({-contribution + distribution at each flow_date} + {+nav at as_of_date})"
   irr_has_multiple_roots:
@@ -1137,7 +1137,7 @@ terms:
     unit: flag
     formula: "count(roots of XNPV(r) = 0, r > -100%) > 1"
   realized_irr:
-    definition: "Internal rate of return of the realised cash flows only (no terminal value)."
+    definition: "Internal rate of return of the realised cash flows only (no terminal value). NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({distribution - contribution at each flow_date})"
   trough_net_cash_flow:
@@ -1149,15 +1149,15 @@ terms:
     unit: multiple
     formula: "(sum(distribution_t * I_T / I_t) + nav) / sum(contribution_t * I_T / I_t), I = benchmark index level, T = as_of_date"
   direct_alpha:
-    definition: "Direct Alpha (Gredil, Griffiths, Stucke): annualised IRR of the cash flows future-valued to the as-of date with the benchmark index, plus nav; the annual excess return over the benchmark."
+    definition: "Direct Alpha (Gredil, Griffiths, Stucke): annualised IRR of the cash flows future-valued to the as-of date with the benchmark index, plus nav; the annual excess return over the benchmark. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({(distribution_t - contribution_t) * I_T / I_t} + {nav at T})"
   direct_alpha_continuous:
-    definition: "Direct Alpha expressed as a continuously compounded rate."
+    definition: "Direct Alpha expressed as a continuously compounded rate. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "ln(1 + direct_alpha)"
   ln_pme_irr:
-    definition: "Long-Nickels PME IRR: IRR of the actual flows with a terminal value equal to the index-replicated NAV (ln_pme_nav); NULL when ln_pme_nav < 0 (the replicating portfolio would be short); with ln_pme_nav = 0 it is the IRR of the realised flows."
+    definition: "Long-Nickels PME IRR: IRR of the actual flows with a terminal value equal to the index-replicated NAV (ln_pme_nav); NULL when ln_pme_nav < 0 (the replicating portfolio would be short); with ln_pme_nav = 0 it is the IRR of the realised flows. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({distribution_t - contribution_t} + {ln_pme_nav at T})"
   ln_pme_nav:
@@ -1165,7 +1165,7 @@ terms:
     unit: currency_amount
     formula: "sum(contribution_t * I_T / I_t) - sum(distribution_t * I_T / I_t)"
   pme_plus_irr:
-    definition: "PME+ (Rouvinez 2003) IRR: IRR of contributions and lambda-scaled distributions with the fund's nav as terminal value, so the index-replicating portfolio ends at the fund NAV. NULL with pme_plus_reliable = False when lambda is outside 0 <= lambda <= 10 (pme_plus_lambda shows the value) or when there are no distributions (lambda undefined, pme_plus_lambda NULL); engine and reference implementation agree."
+    definition: "PME+ (Rouvinez 2003) IRR: IRR of contributions and lambda-scaled distributions with the fund's nav as terminal value, so the index-replicating portfolio ends at the fund NAV. NULL with pme_plus_reliable = False when lambda is outside 0 <= lambda <= 10 (pme_plus_lambda shows the value) or when there are no distributions (lambda undefined, pme_plus_lambda NULL); engine and reference implementation agree. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({pme_plus_lambda * distribution_t - contribution_t} + {nav at T})"
   pme_plus_lambda:
@@ -1177,17 +1177,17 @@ terms:
     unit: flag
     formula: "pme_plus_lambda IS NOT NULL AND 0 <= pme_plus_lambda <= 10"
   index_irr_equivalent:
-    definition: "IRR an investor would have earned by investing the contributions in the benchmark index and holding to the as-of date. Contributions only: distributions are ignored, so once a fund has distributed it is NOT comparable with the fund IRR (compare irr with ln_pme_irr or pme_plus_irr, or use ks_pme / direct_alpha)."
+    definition: "IRR an investor would have earned by investing the contributions in the benchmark index and holding to the as-of date. Contributions only: distributions are ignored, so once a fund has distributed it is NOT comparable with the fund IRR (compare irr with ln_pme_irr or pme_plus_irr, or use ks_pme / direct_alpha). NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({-contribution_t} + {sum(contribution_t * I_T / I_t) at T})"
   irr_excess_vs_ln_pme:
-    definition: "Excess IRR over the Long-Nickels PME (IRR spread vs the benchmark)."
+    definition: "Excess IRR over the Long-Nickels PME (IRR spread vs the benchmark). NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "irr - ln_pme_irr"
 
   # ------------------------------------------------------------------ fund-level gross / net / peers / bridge
   net_irr:
-    definition: "Net (after fees, expenses and carried interest) since-inception IRR of a fund from the LP perspective: for the platform's funds the fund irr (LOCAL basis, primary benchmark row); for peer funds, as reported by the peer data source."
+    definition: "Net (after fees, expenses and carried interest) since-inception IRR of a fund from the LP perspective: for the platform's funds the fund irr (LOCAL basis, primary benchmark row); for peer funds, as reported by the peer data source. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
   net_tvpi:
     definition: "Net TVPI of the fund (LOCAL basis, primary benchmark row of fund performance)."
@@ -1209,7 +1209,7 @@ terms:
     unit: multiple
     formula: "(gross_realized + gross_unrealized_value) / gross_invested"
   gross_irr:
-    definition: "Gross IRR: since-inception XIRR (ACT/365) of deal-level (PE) or loan-level (credit) flows - investments negative, proceeds positive - with unrealised value at the as-of date as a terminal inflow; before fund fees, expenses and carried interest."
+    definition: "Gross IRR: since-inception XIRR (ACT/365) of deal-level (PE) or loan-level (credit) flows - investments negative, proceeds positive - with unrealised value at the as-of date as a terminal inflow; before fund fees, expenses and carried interest. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
     formula: "XIRR({-investment + proceeds at each transaction_date} + {+unrealized_value at as_of_date})"
   irr_quartile:
@@ -1827,7 +1827,7 @@ terms:
     unit: multiple
     formula: "(cash_received + fair_value_incl_accrued) / funded_amount"
   loan_irr:
-    definition: "Since-inception IRR of the loan's cash flows with fair value plus accrued interest as terminal value."
+    definition: "Since-inception IRR of the loan's cash flows with fair value plus accrued interest as terminal value. NULL for periods under one year since the first cash flow (GIPS 2020: annualised returns are not presented for periods under one year)."
     unit: rate
 
   # ------------------------------------------------------------------ private credit: portfolio KPIs

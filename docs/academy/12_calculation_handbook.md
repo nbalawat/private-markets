@@ -917,7 +917,7 @@ return of excess (EQUALIZATION_RETURN) = the catch-up, paid back to the earlier 
 | ILPA unfunded: LP N = 50 − 6.67 | 43.33 |
 | Fund-level IRR (equalisation legs excluded; NAV 22 on 2025-01-01) | 9.97% |
 | First-close LPs' IRR (their own flows) | 9.40% |
-| LP N's IRR (its own flows, catch-up + interest as contribution) | 12.86% |
+| LP N's IRR (its own flows, catch-up + interest as contribution) | NULL: 0.50 years of flows, under one year, so not annualised (GIPS 2020, FND-020) |
 
 *Computed by `tools/academy_examples.py`; engine and independent reference agree (`fund_metrics.performance_summary` on each perspective's flows; unfunded by `metric_reference.ref_multiples` (gold implementation in progress, FND-014)).*
 <!-- END example: equalisation -->

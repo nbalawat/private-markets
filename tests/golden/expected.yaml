@@ -2744,8 +2744,8 @@ tables:
         benchmark_code: US_LARGE_CAP_TR
       expect:
         gross_direct_alpha:
-          value: 0.3178643681355079
-          why: 'XIRR of index-FV''d flows [2021-03-31: -48, 2021-06-30: -22.8571, 2021-09-30: -10.9091, 2021-12-31: +97.06] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_dpi:
           value: 0.0
@@ -2754,8 +2754,8 @@ tables:
           value: 75000000.0
           why: deal/loan contributions sum of contributions <= 2021-12-31 = 75m
         gross_irr:
-          value: 0.695400151801816
-          why: 'XIRR [2021-03-31: -40, 2021-06-30: -20, 2021-09-30: -10, 2021-12-31: +97.06] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -2981,8 +2981,8 @@ tables:
           value: 100000000.0
           why: current dim_fund row
         gross_direct_alpha:
-          value: 0.3178643681355079
-          why: 'XIRR of index-FV''d flows [2021-03-31: -48, 2021-06-30: -22.8571, 2021-09-30: -10.9091, 2021-12-31: +97.06] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_dpi:
           value: 0.0
@@ -2991,8 +2991,8 @@ tables:
           value: 75000000.0
           why: deal/loan contributions sum of contributions <= 2021-12-31 = 75m
         gross_irr:
-          value: 0.695400151801816
-          why: 'XIRR [2021-03-31: -40, 2021-06-30: -20, 2021-09-30: -10, 2021-12-31: +97.06] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -3010,15 +3010,15 @@ tables:
           value: 102060000.0
           why: 'sum of deal fair values at 2021-12-31: GB01-D1=64m, GB01-D2=25.06m, GB01-D3=8m, GB01-D4=5m'
         irr_gross_net_spread:
-          value: 0.19934820240541196
-          why: 0.695400151801816 - 0.49605194939640407
+          value: null
+          why: gross or net IRR NULL (GIPS, < 1 year) -> NULL
           tol: 1.0e-06
         multiple_gross_net_spread:
           value: 0.09559166666666674
           why: 1.3608 - 1.2652083333333333
         net_irr:
-          value: 0.49605194939640407
-          why: 'fund irr, LOCAL, primary benchmark: XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'fund irr, LOCAL, primary benchmark: GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         net_paid_in:
           value: 76800000.0
@@ -5433,11 +5433,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -5456,15 +5456,15 @@ tables:
           why: months_between(2021-03-31, 2021-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -5474,7 +5474,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 40m)/41.6m; GLOBAL_EQUITY_TR I_T=100; growth factors 2021-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 41600000.0
@@ -5493,7 +5493,7 @@ tables:
           why: paid_in / commitment = 41.6m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -5503,7 +5503,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9615384615384616
@@ -5549,11 +5549,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -5572,15 +5572,15 @@ tables:
           why: months_between(2021-03-31, 2021-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -5590,7 +5590,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 40m)/41.6m; US_LARGE_CAP_TR I_T=100; growth factors 2021-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 41600000.0
@@ -5609,7 +5609,7 @@ tables:
           why: paid_in / commitment = 41.6m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -5619,7 +5619,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9615384615384616
@@ -5665,11 +5665,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -5688,15 +5688,15 @@ tables:
           why: months_between(2021-03-31, 2021-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -5706,7 +5706,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 40m)/41.6m; GLOBAL_EQUITY_TR I_T=100; growth factors 2021-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 41600000.0
@@ -5725,7 +5725,7 @@ tables:
           why: paid_in / commitment = 41.6m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -5735,7 +5735,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9615384615384616
@@ -5781,11 +5781,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -5804,15 +5804,15 @@ tables:
           why: months_between(2021-03-31, 2021-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2021-03-31: -1.6] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -5822,7 +5822,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 40m)/41.6m; US_LARGE_CAP_TR I_T=100; growth factors 2021-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 41600000.0
@@ -5841,7 +5841,7 @@ tables:
           why: paid_in / commitment = 41.6m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -5851,7 +5851,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9615384615384616
@@ -5896,12 +5896,12 @@ tables:
           value: 100000000.0
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
-          value: 0.28380803332805427
-          why: 'XIRR of index-FV''d flows [2021-03-31: -46.592, 2021-06-30: -21.7538, 2021-09-30: -10.566, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.24983068733666874
-          why: ln(1 + 0.28380803332805427)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -5919,16 +5919,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.16571490702288993
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +78.9119] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.49605194939640407
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.33033704237351413
-          why: irr - ln_pme_irr = 0.49605194939640407 - 0.16571490702288993
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -5937,8 +5937,8 @@ tables:
           value: 1.1579766237608295
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 97.168m)/83.9119m; GLOBAL_EQUITY_TR I_T=112; growth factors 2021-03-31:1.12, 2021-06-30:1.07692, 2021-09-30:1.0566, 2021-12-31:1
         ln_pme_irr:
-          value: 0.16571490702288993
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +78.9119] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 83911883.88969521
@@ -5957,7 +5957,7 @@ tables:
           why: paid_in / commitment = 76.8m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -5967,7 +5967,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: -5] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 1.2652083333333333
@@ -6012,12 +6012,12 @@ tables:
           value: 100000000.0
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
-          value: 0.1627776396696693
-          why: 'XIRR of index-FV''d flows [2021-03-31: -49.92, 2021-06-30: -23.0857, 2021-09-30: -10.9091, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.1508116597874437
-          why: ln(1 + 0.1627776396696693)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -6035,16 +6035,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.28721015236391534
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +83.9148] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.49605194939640407
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.20884179703248873
-          why: irr - ln_pme_irr = 0.49605194939640407 - 0.28721015236391534
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -6053,8 +6053,8 @@ tables:
           value: 1.092821378701924
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 97.168m)/88.9148m; US_LARGE_CAP_TR I_T=120; growth factors 2021-03-31:1.2, 2021-06-30:1.14286, 2021-09-30:1.09091, 2021-12-31:1
         ln_pme_irr:
-          value: 0.28721015236391534
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +83.9148] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 88914805.19480519
@@ -6073,7 +6073,7 @@ tables:
           why: paid_in / commitment = 76.8m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -6083,7 +6083,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: -5] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 1.2652083333333333
@@ -6128,12 +6128,12 @@ tables:
           value: 100000000.0
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
-          value: 0.28380803332805427
-          why: 'XIRR of index-FV''d flows [2021-03-31: -46.592, 2021-06-30: -21.7538, 2021-09-30: -10.566, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.24983068733666874
-          why: ln(1 + 0.28380803332805427)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -6151,16 +6151,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.16571490702288993
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +78.9119] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.49605194939640407
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.33033704237351413
-          why: irr - ln_pme_irr = 0.49605194939640407 - 0.16571490702288993
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -6169,8 +6169,8 @@ tables:
           value: 1.1579766237608295
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 97.168m)/83.9119m; GLOBAL_EQUITY_TR I_T=112; growth factors 2021-03-31:1.12, 2021-06-30:1.07692, 2021-09-30:1.0566, 2021-12-31:1
         ln_pme_irr:
-          value: 0.16571490702288993
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +78.9119] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 83911883.88969521
@@ -6189,7 +6189,7 @@ tables:
           why: paid_in / commitment = 76.8m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -6199,7 +6199,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: -5] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 1.2652083333333333
@@ -6244,12 +6244,12 @@ tables:
           value: 100000000.0
           why: fund_size of the CURRENT dim_fund row = 100m
         direct_alpha:
-          value: 0.1627776396696693
-          why: 'XIRR of index-FV''d flows [2021-03-31: -49.92, 2021-06-30: -23.0857, 2021-09-30: -10.9091, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.1508116597874437
-          why: ln(1 + 0.1627776396696693)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -6267,16 +6267,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.28721015236391534
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +83.9148] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.49605194939640407
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +92.168] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.20884179703248873
-          why: irr - ln_pme_irr = 0.49605194939640407 - 0.28721015236391534
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -6285,8 +6285,8 @@ tables:
           value: 1.092821378701924
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 97.168m)/88.9148m; US_LARGE_CAP_TR I_T=120; growth factors 2021-03-31:1.2, 2021-06-30:1.14286, 2021-09-30:1.09091, 2021-12-31:1
         ln_pme_irr:
-          value: 0.28721015236391534
-          why: 'XIRR [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: +83.9148] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 88914805.19480519
@@ -6305,7 +6305,7 @@ tables:
           why: paid_in / commitment = 76.8m / 100m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -6315,7 +6315,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -41.6, 2021-06-30: -20.2, 2021-09-30: -10, 2021-12-31: -5] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 1.2652083333333333
@@ -7784,12 +7784,12 @@ tables:
           value: 200000000.0
           why: fund_size of the CURRENT dim_fund row = 200m
         direct_alpha:
-          value: -0.08018981209205306
-          why: 'XIRR of index-FV''d flows [2021-03-31: -112.224, 2021-06-30: -33.7299, 2021-09-30: +2.77425, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: -0.08358794771679452
-          why: ln(1 + -0.08018981209205306)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 7326125.0
@@ -7807,16 +7807,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.1616197730868324
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -33.4, 2021-12-31: +148.193] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.06796870839159153
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: -0.09313965268626778
-          why: irr - ln_pme_irr = 0.06796870839159153 - 0.1611083610778593
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -7825,8 +7825,8 @@ tables:
           value: 0.9447779529425433
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (7.6347m + 132.375m)/148.193m; GLOBAL_EQUITY_TR I_T=112; growth factors 2021-03-31:1.12, 2021-06-30:1.07692, 2021-09-30:1.0566, 2021-12-31:1
         ln_pme_irr:
-          value: 0.1611083610778593
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +143.18] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 140558533.563135
@@ -7844,8 +7844,8 @@ tables:
           value: 0.668
           why: paid_in / commitment = 133.6m / 200m
         pme_plus_irr:
-          value: 0.1605393841658217
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -29.0918, 2021-09-30: +5.44, 2021-12-31: +137.806] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: 2.0718871151302496
@@ -7855,7 +7855,7 @@ tables:
           why: 0 <= lambda 2.072 <= 10
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +2.62113] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9908308383233533
@@ -7900,12 +7900,12 @@ tables:
           value: 200000000.0
           why: fund_size of the CURRENT dim_fund row = 200m
         direct_alpha:
-          value: 0.027328493654194097
-          why: 'XIRR of index-FV''d flows [2021-03-31: -103.176, 2021-06-30: -31.9348, 2021-09-30: +2.65112, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.02696173730456563
-          why: ln(1 + 0.027328493654194097)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 7326125.0
@@ -7923,16 +7923,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.039552199483310235
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -33.4, 2021-12-31: +137.231] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.06796870839159153
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.028409871973945844
-          why: irr - ln_pme_irr = 0.06796870839159153 - 0.03955883641764568
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -7941,8 +7941,8 @@ tables:
           value: 1.018481585060136
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (7.39239m + 132.375m)/137.231m; LEV_LOAN_TR I_T=104; growth factors 2021-03-31:1.0297, 2021-06-30:1.01961, 2021-09-30:1.00971, 2021-12-31:1
         ln_pme_irr:
-          value: 0.03955883641764568
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +132.46] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 129838751.0208688
@@ -7960,8 +7960,8 @@ tables:
           value: 0.668
           why: paid_in / commitment = 133.6m / 200m
         pme_plus_irr:
-          value: 0.039556531640226766
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -32.034, 2021-09-30: +1.7248, 2021-12-31: +134.097] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: 0.6569107593189926
@@ -7971,7 +7971,7 @@ tables:
           why: 0 <= lambda 0.6569 <= 10
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +2.62113] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9908308383233533
@@ -8016,12 +8016,12 @@ tables:
           value: 200000000.0
           why: fund_size of the CURRENT dim_fund row = 200m
         direct_alpha:
-          value: -0.08018981209205306
-          why: 'XIRR of index-FV''d flows [2021-03-31: -112.224, 2021-06-30: -33.7299, 2021-09-30: +2.77425, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: -0.08358794771679452
-          why: ln(1 + -0.08018981209205306)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 7326125.0
@@ -8039,16 +8039,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.1616197730868324
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -33.4, 2021-12-31: +148.193] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.06796870839159153
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: -0.09313965268626778
-          why: irr - ln_pme_irr = 0.06796870839159153 - 0.1611083610778593
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -8057,8 +8057,8 @@ tables:
           value: 0.9447779529425433
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (7.6347m + 132.375m)/148.193m; GLOBAL_EQUITY_TR I_T=112; growth factors 2021-03-31:1.12, 2021-06-30:1.07692, 2021-09-30:1.0566, 2021-12-31:1
         ln_pme_irr:
-          value: 0.1611083610778593
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +143.18] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 140558533.563135
@@ -8076,8 +8076,8 @@ tables:
           value: 0.668
           why: paid_in / commitment = 133.6m / 200m
         pme_plus_irr:
-          value: 0.1605393841658217
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -29.0918, 2021-09-30: +5.44, 2021-12-31: +137.806] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: 2.0718871151302496
@@ -8087,7 +8087,7 @@ tables:
           why: 0 <= lambda 2.072 <= 10
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +2.62113] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9908308383233533
@@ -8132,12 +8132,12 @@ tables:
           value: 200000000.0
           why: fund_size of the CURRENT dim_fund row = 200m
         direct_alpha:
-          value: 0.027328493654194097
-          why: 'XIRR of index-FV''d flows [2021-03-31: -103.176, 2021-06-30: -31.9348, 2021-09-30: +2.65112, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.02696173730456563
-          why: ln(1 + 0.027328493654194097)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 7326125.0
@@ -8155,16 +8155,16 @@ tables:
           value: 0.75
           why: months_between(2021-12-31, 2021-03-31) / 12
         index_irr_equivalent:
-          value: 0.039552199483310235
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -33.4, 2021-12-31: +137.231] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: 0.06796870839159153
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +134.996] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.028409871973945844
-          why: irr - ln_pme_irr = 0.06796870839159153 - 0.03955883641764568
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -8173,8 +8173,8 @@ tables:
           value: 1.018481585060136
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (7.39239m + 132.375m)/137.231m; LEV_LOAN_TR I_T=104; growth factors 2021-03-31:1.0297, 2021-06-30:1.01961, 2021-09-30:1.00971, 2021-12-31:1
         ln_pme_irr:
-          value: 0.03955883641764568
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +132.46] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 129838751.0208688
@@ -8192,8 +8192,8 @@ tables:
           value: 0.668
           why: paid_in / commitment = 133.6m / 200m
         pme_plus_irr:
-          value: 0.039556531640226766
-          why: 'XIRR [2021-03-31: -100.2, 2021-06-30: -32.034, 2021-09-30: +1.7248, 2021-12-31: +134.097] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: 0.6569107593189926
@@ -8203,7 +8203,7 @@ tables:
           why: 0 <= lambda 0.6569 <= 10
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -100.2, 2021-06-30: -31.3206, 2021-09-30: +2.62562, 2021-12-31: +2.62113] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9908308383233533
@@ -9225,11 +9225,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 50m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2022-03-31: -1] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9248,15 +9248,15 @@ tables:
           why: months_between(2022-03-31, 2022-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2022-03-31: -1] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9266,7 +9266,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 20m)/21m; EUROPE_EQUITY_TR I_T=100; growth factors 2022-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 21000000.0
@@ -9285,7 +9285,7 @@ tables:
           why: paid_in / commitment = 21m / 50m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9295,7 +9295,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -21] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9523809523809523
@@ -9341,11 +9341,11 @@ tables:
           why: fund_size of the CURRENT dim_fund row = 50m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2022-03-31: -1] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9364,15 +9364,15 @@ tables:
           why: months_between(2022-03-31, 2022-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2022-03-31: -1] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9382,7 +9382,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 20m)/21m; GLOBAL_EQUITY_TR I_T=108; growth factors 2022-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 21000000.0
@@ -9401,7 +9401,7 @@ tables:
           why: paid_in / commitment = 21m / 50m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9411,7 +9411,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -21] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9523809523809523
@@ -9457,11 +9457,11 @@ tables:
           why: fund_size 50m x as-of spot 1.11
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2022-03-31: -0.9] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9480,15 +9480,15 @@ tables:
           why: months_between(2022-03-31, 2022-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2022-03-31: -0.9] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9498,7 +9498,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 22.2m)/23.1m; EUROPE_EQUITY_TR I_T=100; growth factors 2022-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 23100000.0
@@ -9517,7 +9517,7 @@ tables:
           why: paid_in / commitment = 23.1m / 55.5m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9527,7 +9527,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -23.1] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9610389610389612
@@ -9573,11 +9573,11 @@ tables:
           why: fund_size 50m x as-of spot 1.11
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2022-03-31: -0.9] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9596,15 +9596,15 @@ tables:
           why: months_between(2022-03-31, 2022-03-31) / 12
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
           value: null
-          why: 'XIRR [2022-03-31: -0.9] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9614,7 +9614,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 22.2m)/23.1m; GLOBAL_EQUITY_TR I_T=108; growth factors 2022-03-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 23100000.0
@@ -9633,7 +9633,7 @@ tables:
           why: paid_in / commitment = 23.1m / 55.5m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9643,7 +9643,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -23.1] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9610389610389612
@@ -9688,12 +9688,12 @@ tables:
           value: 50000000.0
           why: fund_size of the CURRENT dim_fund row = 50m
         direct_alpha:
-          value: 0.011659422540032494
-          why: 'XIRR of index-FV''d flows [2022-03-31: -19.95, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.011591975231256062
-          why: ln(1 + 0.011659422540032494)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9711,16 +9711,16 @@ tables:
           value: 0.75
           why: months_between(2022-12-31, 2022-03-31) / 12
         index_irr_equivalent:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +19.95] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.05492237830448271
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.010892064146262759
-          why: irr - ln_pme_irr = -0.05492237830448271 - -0.06581444245074547
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9729,8 +9729,8 @@ tables:
           value: 1.0087719298245614
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 20.125m)/19.95m; EUROPE_EQUITY_TR I_T=95; growth factors 2022-03-31:0.95
         ln_pme_irr:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +19.95] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 19950000.0
@@ -9749,7 +9749,7 @@ tables:
           why: paid_in / commitment = 21m / 50m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9759,7 +9759,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -21] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9583333333333334
@@ -9804,12 +9804,12 @@ tables:
           value: 50000000.0
           why: fund_size of the CURRENT dim_fund row = 50m
         direct_alpha:
-          value: 0.04671854515787477
-          why: 'XIRR of index-FV''d flows [2022-03-31: -19.4444, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.045660075461186465
-          why: ln(1 + 0.04671854515787477)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9827,16 +9827,16 @@ tables:
           value: 0.75
           why: months_between(2022-12-31, 2022-03-31) / 12
         index_irr_equivalent:
-          value: -0.09710434952409025
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +19.4444] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.05492237830448271
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.04218197121960754
-          why: irr - ln_pme_irr = -0.05492237830448271 - -0.09710434952409025
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9845,8 +9845,8 @@ tables:
           value: 1.035
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 20.125m)/19.4444m; GLOBAL_EQUITY_TR I_T=100; growth factors 2022-03-31:0.925926
         ln_pme_irr:
-          value: -0.09710434952409025
-          why: 'XIRR [2022-03-31: -21, 2022-12-31: +19.4444] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 19444444.444444444
@@ -9865,7 +9865,7 @@ tables:
           why: paid_in / commitment = 21m / 50m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9875,7 +9875,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -21] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9583333333333334
@@ -9920,12 +9920,12 @@ tables:
           value: 53500000.0
           why: fund_size 50m x as-of spot 1.07
         direct_alpha:
-          value: -0.02479653545539945
-          why: 'XIRR of index-FV''d flows [2022-03-31: -21.945, 2022-12-31: +21.5338] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: -0.02510914817105717
-          why: ln(1 + -0.02479653545539945)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -9943,16 +9943,16 @@ tables:
           value: 0.75
           why: months_between(2022-12-31, 2022-03-31) / 12
         index_irr_equivalent:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.945] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.08897900775043771
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.5338] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: -0.02316456529969224
-          why: irr - ln_pme_irr = -0.08897900775043771 - -0.06581444245074547
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -9961,8 +9961,8 @@ tables:
           value: 0.9812599681020734
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 21.5338m)/21.945m; EUROPE_EQUITY_TR I_T=95; growth factors 2022-03-31:0.95
         ln_pme_irr:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.945] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 21945000.0
@@ -9981,7 +9981,7 @@ tables:
           why: paid_in / commitment = 23.1m / 53.5m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -9991,7 +9991,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -23.1] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9321969696969697
@@ -10036,12 +10036,12 @@ tables:
           value: 53500000.0
           why: fund_size 50m x as-of spot 1.07
         direct_alpha:
-          value: 0.008999203583902271
-          why: 'XIRR of index-FV''d flows [2022-03-31: -21.3889, 2022-12-31: +21.5338] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.008958952058873362
-          why: ln(1 + 0.008999203583902271)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -10059,16 +10059,16 @@ tables:
           value: 0.75
           why: months_between(2022-12-31, 2022-03-31) / 12
         index_irr_equivalent:
-          value: -0.09710434952409036
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.3889] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.08897900775043771
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.5338] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.00812534177365265
-          why: irr - ln_pme_irr = -0.08897900775043771 - -0.09710434952409036
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -10077,8 +10077,8 @@ tables:
           value: 1.0067727272727274
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 21.5338m)/21.3889m; GLOBAL_EQUITY_TR I_T=100; growth factors 2022-03-31:0.925926
         ln_pme_irr:
-          value: -0.09710434952409036
-          why: 'XIRR [2022-03-31: -23.1, 2022-12-31: +21.3889] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 21388888.888888888
@@ -10097,7 +10097,7 @@ tables:
           why: paid_in / commitment = 23.1m / 53.5m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -10107,7 +10107,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -23.1] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9321969696969697
@@ -13577,12 +13577,12 @@ tables:
           value: 1
           why: 1 cash-flow records dated <= 2021-12-31
         direct_alpha:
-          value: 0.46496678358408816
-          why: 'XIRR of index-FV''d flows [2021-03-31: -48, 2021-12-31: +64] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.38183256889054557
-          why: ln(1 + 0.46496678358408816)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         dpi:
           value: 0.0
@@ -13594,8 +13594,8 @@ tables:
           value: '2021-03-31'
           why: earliest flow date
         gross_irr:
-          value: 0.8660483232930101
-          why: 'XIRR [2021-03-31: -40, 2021-12-31: +64] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -13604,22 +13604,22 @@ tables:
           value: 1.6
           why: 64m / 40m
         index_irr_equivalent:
-          value: 0.2737820025705039
-          why: 'XIRR [2021-03-31: -40, 2021-12-31: +48] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         invested_capital:
           value: 40000000.0
           why: sum of contributions <= 2021-12-31 = 40m
         irr_excess_vs_ln_pme:
-          value: 0.5922663207225062
-          why: irr - ln_pme_irr = 0.8660483232930101 - 0.2737820025705039
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ks_pme:
           value: 1.3333333333333333
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 64m)/48m; US_LARGE_CAP_TR I_T=120; growth factors 2021-03-31:1.2
         ln_pme_irr:
-          value: 0.2737820025705039
-          why: 'XIRR [2021-03-31: -40, 2021-12-31: +48] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 48000000.0
@@ -13629,7 +13629,7 @@ tables:
           why: total_value - paid_in = 64m - 40m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -13639,7 +13639,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-03-31: -40] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         realized_proceeds:
           value: 0.0
@@ -13883,12 +13883,12 @@ tables:
           value: 1
           why: 1 cash-flow records dated <= 2021-12-31
         direct_alpha:
-          value: 0.2002362533657297
-          why: 'XIRR of index-FV''d flows [2021-06-30: -22.8571, 2021-12-31: +25.06] (m)'
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.18251841522083762
-          why: ln(1 + 0.2002362533657297)
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         dpi:
           value: 0.0
@@ -13900,8 +13900,8 @@ tables:
           value: '2021-06-30'
           why: earliest flow date
         gross_irr:
-          value: 0.5642462181212491
-          why: 'XIRR [2021-06-30: -20, 2021-12-31: +25.06] (m)'
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -13910,22 +13910,22 @@ tables:
           value: 1.253
           why: 25.06m / 20m
         index_irr_equivalent:
-          value: 0.30328192781609
-          why: 'XIRR [2021-06-30: -20, 2021-12-31: +22.8571] (m)'
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         invested_capital:
           value: 20000000.0
           why: sum of contributions <= 2021-12-31 = 20m
         irr_excess_vs_ln_pme:
-          value: 0.2609642903051591
-          why: irr - ln_pme_irr = 0.5642462181212491 - 0.30328192781609
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ks_pme:
           value: 1.096375
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 25.06m)/22.8571m; US_LARGE_CAP_TR I_T=120; growth factors 2021-06-30:1.14286
         ln_pme_irr:
-          value: 0.30328192781609
-          why: 'XIRR [2021-06-30: -20, 2021-12-31: +22.8571] (m)'
+          value: null
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 22857142.857142854
@@ -13935,7 +13935,7 @@ tables:
           why: total_value - paid_in = 25.06m - 20m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -13945,7 +13945,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-06-30: -20] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.504 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         realized_proceeds:
           value: 0.0
@@ -14291,12 +14291,12 @@ tables:
           value: 1
           why: 1 cash-flow records dated <= 2021-12-31
         direct_alpha:
-          value: -0.7078552748876179
-          why: 'XIRR of index-FV''d flows [2021-09-30: -10.9091, 2021-12-31: +8] (m)'
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: -1.2305059655532762
-          why: ln(1 + -0.7078552748876179)
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         dpi:
           value: 0.0
@@ -14308,8 +14308,8 @@ tables:
           value: '2021-09-30'
           why: earliest flow date
         gross_irr:
-          value: -0.5874087085573962
-          why: 'XIRR [2021-09-30: -10, 2021-12-31: +8] (m)'
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -14318,22 +14318,22 @@ tables:
           value: 0.8
           why: 8m / 10m
         index_irr_equivalent:
-          value: 0.41228389896099726
-          why: 'XIRR [2021-09-30: -10, 2021-12-31: +10.9091] (m)'
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         invested_capital:
           value: 10000000.0
           why: sum of contributions <= 2021-12-31 = 10m
         irr_excess_vs_ln_pme:
-          value: -0.9996926075183935
-          why: irr - ln_pme_irr = -0.5874087085573962 - 0.41228389896099726
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ks_pme:
           value: 0.7333333333333334
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 8m)/10.9091m; US_LARGE_CAP_TR I_T=120; growth factors 2021-09-30:1.09091
         ln_pme_irr:
-          value: 0.41228389896099726
-          why: 'XIRR [2021-09-30: -10, 2021-12-31: +10.9091] (m)'
+          value: null
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 10909090.909090908
@@ -14343,7 +14343,7 @@ tables:
           why: total_value - paid_in = 8m - 10m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -14353,7 +14353,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-09-30: -10] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.252 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         realized_proceeds:
           value: 0.0
@@ -14598,11 +14598,11 @@ tables:
           why: 1 cash-flow records dated <= 2021-12-31
         direct_alpha:
           value: null
-          why: XIRR of index-FV'd flows [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
           value: null
-          why: ln(1 + None)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         dpi:
           value: 0.0
@@ -14615,7 +14615,7 @@ tables:
           why: earliest flow date
         gross_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -14625,21 +14625,21 @@ tables:
           why: 5m / 5m
         index_irr_equivalent:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         invested_capital:
           value: 5000000.0
           why: sum of contributions <= 2021-12-31 = 5m
         irr_excess_vs_ln_pme:
           value: null
-          why: irr - ln_pme_irr = None - None
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ks_pme:
           value: 1.0
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 5m)/5m; US_LARGE_CAP_TR I_T=120; growth factors 2021-12-31:1
         ln_pme_irr:
           value: null
-          why: XIRR [] (m)
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 5000000.0
@@ -14649,7 +14649,7 @@ tables:
           why: total_value - paid_in = 5m - 5m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -14659,7 +14659,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2021-12-31: -5] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         realized_proceeds:
           value: 0.0
@@ -15005,12 +15005,12 @@ tables:
           value: 1
           why: 1 cash-flow records dated <= 2022-12-31
         direct_alpha:
-          value: 0.07934009311681278
-          why: 'XIRR of index-FV''d flows [2022-03-31: -19, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.07634982949250178
-          why: ln(1 + 0.07934009311681278)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         dpi:
           value: 0.0
@@ -15022,8 +15022,8 @@ tables:
           value: '2022-03-31'
           why: earliest flow date
         gross_irr:
-          value: 0.008303926673594586
-          why: 'XIRR [2022-03-31: -20, 2022-12-31: +20.125] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         gross_irr_has_multiple_roots:
           value: false
@@ -15032,22 +15032,22 @@ tables:
           value: 1.00625
           why: 20.125m / 20m
         index_irr_equivalent:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -20, 2022-12-31: +19] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         invested_capital:
           value: 20000000.0
           why: sum of contributions <= 2022-12-31 = 20m
         irr_excess_vs_ln_pme:
-          value: 0.07411836912434006
-          why: irr - ln_pme_irr = 0.008303926673594586 - -0.06581444245074547
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ks_pme:
           value: 1.0592105263157894
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 20.125m)/19m; EUROPE_EQUITY_TR I_T=95; growth factors 2022-03-31:0.95
         ln_pme_irr:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -20, 2022-12-31: +19] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 19000000.0
@@ -15057,7 +15057,7 @@ tables:
           why: total_value - paid_in = 20.125m - 20m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -15067,7 +15067,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -20] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         realized_proceeds:
           value: 0.0
@@ -19568,7 +19568,7 @@ tables:
           why: INCOME + PRINCIPAL classes sum of distributions <= 2021-03-31 = 1.2m
         direct_alpha:
           value: null
-          why: 'XIRR of index-FV''d flows [2021-03-31: +0.4] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         fair_value_incl_accrued:
           value: 39200000.0
@@ -19581,7 +19581,7 @@ tables:
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (1.2m + 39.2m)/40m; LEV_LOAN_TR I_T=101; growth factors 2021-03-31:1
         loan_irr:
           value: null
-          why: 'XIRR [2021-03-31: +0.4] (m)'
+          why: 'GIPS: 0.000 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         loan_irr_has_multiple_roots:
           value: false
@@ -21077,12 +21077,12 @@ tables:
           value: 30000000.0
           why: LP commitment_amount
         direct_alpha:
-          value: 0.011659422540032494
-          why: 'XIRR of index-FV''d flows [2022-03-31: -11.97, 2022-12-31: +12.075] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.011591975231256062
-          why: ln(1 + 0.011659422540032494)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -21097,16 +21097,16 @@ tables:
           value: '2022-03-31'
           why: earliest flow date
         index_irr_equivalent:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -12.6, 2022-12-31: +11.97] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.0549223783044826
-          why: 'XIRR [2022-03-31: -12.6, 2022-12-31: +12.075] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.01089206414626287
-          why: irr - ln_pme_irr = -0.0549223783044826 - -0.06581444245074547
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -21115,8 +21115,8 @@ tables:
           value: 1.0087719298245614
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 12.075m)/11.97m; EUROPE_EQUITY_TR I_T=95; growth factors 2022-03-31:0.95
         ln_pme_irr:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -12.6, 2022-12-31: +11.97] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 11970000.0
@@ -21135,7 +21135,7 @@ tables:
           why: paid_in / commitment = 12.6m / 30m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -21145,7 +21145,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -12.6] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9583333333333334
@@ -21303,12 +21303,12 @@ tables:
           value: 20000000.0
           why: LP commitment_amount
         direct_alpha:
-          value: 0.011659422540032494
-          why: 'XIRR of index-FV''d flows [2022-03-31: -7.98, 2022-12-31: +8.05] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.011591975231256062
-          why: ln(1 + 0.011659422540032494)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -21323,16 +21323,16 @@ tables:
           value: '2022-03-31'
           why: earliest flow date
         index_irr_equivalent:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -8.4, 2022-12-31: +7.98] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.05492237830448271
-          why: 'XIRR [2022-03-31: -8.4, 2022-12-31: +8.05] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.010892064146262759
-          why: irr - ln_pme_irr = -0.05492237830448271 - -0.06581444245074547
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -21341,8 +21341,8 @@ tables:
           value: 1.0087719298245614
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 8.05m)/7.98m; EUROPE_EQUITY_TR I_T=95; growth factors 2022-03-31:0.95
         ln_pme_irr:
-          value: -0.06581444245074547
-          why: 'XIRR [2022-03-31: -8.4, 2022-12-31: +7.98] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 7980000.0
@@ -21361,7 +21361,7 @@ tables:
           why: paid_in / commitment = 8.4m / 20m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -21371,7 +21371,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -8.4] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9583333333333334
@@ -24008,12 +24008,12 @@ tables:
           value: 22200000.000000004
           why: 'sum USD commitments (FX rule: commitments convert at the spot of the commitment month): GE01 20m x commitment-month spot 1.11'
         direct_alpha:
-          value: 0.008999203583902049
-          why: 'XIRR of index-FV''d flows [2022-03-31: -8.55556, 2022-12-31: +8.6135] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         direct_alpha_continuous:
-          value: 0.008958952058872923
-          why: ln(1 + 0.008999203583902049)
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         distributed:
           value: 0.0
@@ -24028,16 +24028,16 @@ tables:
           value: '2022-03-31'
           why: earliest flow date
         index_irr_equivalent:
-          value: -0.09710434952409025
-          why: 'XIRR [2022-03-31: -9.24, 2022-12-31: +8.55556] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr:
-          value: -0.08897900775043771
-          why: 'XIRR [2022-03-31: -9.24, 2022-12-31: +8.6135] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_excess_vs_ln_pme:
-          value: 0.008125341773652539
-          why: irr - ln_pme_irr = -0.08897900775043771 - -0.09710434952409025
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         irr_has_multiple_roots:
           value: false
@@ -24046,8 +24046,8 @@ tables:
           value: 1.0067727272727272
           why: (sum D*I_T/I_t + nav)/sum C*I_T/I_t = (0m + 8.6135m)/8.55556m; GLOBAL_EQUITY_TR I_T=100; growth factors 2022-03-31:0.925926
         ln_pme_irr:
-          value: -0.09710434952409025
-          why: 'XIRR [2022-03-31: -9.24, 2022-12-31: +8.55556] (m)'
+          value: null
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         ln_pme_nav:
           value: 8555555.555555556
@@ -24066,7 +24066,7 @@ tables:
           why: paid_in / commitment = 9.24m / 22.2m
         pme_plus_irr:
           value: null
-          why: 'no distributions: lambda undefined -> NULL (not reliable)'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         pme_plus_lambda:
           value: null
@@ -24076,7 +24076,7 @@ tables:
           why: 'no distributions: lambda undefined'
         realized_irr:
           value: null
-          why: 'XIRR of cash flows only [2022-03-31: -9.24] (m) -> no sign change -> NULL'
+          why: 'GIPS: 0.753 years since the first cash flow (< 1 year) -> not annualised -> NULL'
           tol: 1.0e-06
         rvpi:
           value: 0.9321969696969697

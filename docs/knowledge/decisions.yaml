@@ -425,12 +425,20 @@ entries:
   - id: FND-020
     kind: defect
     date: 2026-12-15
-    title: Early-life loan IRR and direct alpha annualise over days (values up to 1e72)
-    status: open
+    title: Early-life IRRs annualised over days and weeks (values up to 1e72)
+    status: resolved
+    resolved: 2026-12-17
     detail: |
-      40 of 5,912 rows of gold.loan_performance_quarterly have |direct_alpha| > 10 (and matching loan_irr), e.g. LN-F024-055 at
-      2020-12-31: loan_irr 1.8e72, direct_alpha 1.5e72. They are loans a few days to weeks old, where XIRR annualisation of a
-      tiny holding period explodes. Found when CI built the two client warehouses on different machines and CPU rounding at that
-      magnitude exceeded the equivalence test's 1e-9 relative tolerance (the test now allows 1e-6 relative above |10|, compares embeddings by cosine ≥ 0.999, and accepts a degenerate value on one machine vs NULL on the other, seen in CI: direct alpha 23,343 vs NULL). Proposed fix: report
-      NULL (with a reason) for loan IRR / direct alpha when the holding period is under a minimum (e.g. 1 quarter), as GIPS
-      does for periods under a year for annualised returns; then regenerate the registry and explanations.
+      Annualised rates of streams only days or weeks old exploded. In gold.loan_performance_quarterly, 150 of 6,205 rows had
+      |direct_alpha| > 1, e.g. LN-F024-055 at 2020-12-31: loan_irr 1.8e72. Fund level had the same pattern: 16 fund quarters
+      with IRR above 100% (max 22,535%). Found when CI built the two client warehouses on different machines and CPU rounding at
+      that magnitude broke the equivalence test.
+      Fix (GIPS 2020: annualised returns are not presented for periods under one year): pm_analytics.fund_metrics
+      performance_summary sets every annualised rate (irr, realized_irr, direct_alpha, direct_alpha_continuous, ln_pme_irr,
+      pme_plus_irr, index_irr_equivalent; and so irr_excess_vs_ln_pme, gross/net spreads) to NULL until a year after the
+      first cash flow. Multiples (TVPI, DPI, RVPI, KS-PME, MOIC) are unaffected. A 182-day threshold would still have left one
+      degenerate loan row; one year leaves none (after the fix: largest loan IRR 89%, largest fund IRR 78%).
+      Checked independently: tests/golden/reference.py and the recompute oracle in tests/test_metric_invariants.py apply the
+      rule in their own code; expected.yaml regenerated (231 expectations now NULL with the GIPS reason). Glossary definitions
+      of the affected rates state the rule. The equivalence test keeps its cross-machine tolerances (cosine for embeddings,
+      1e-6 relative above |10|, degenerate vs NULL) as a guard.
