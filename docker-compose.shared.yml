@@ -1,0 +1,17 @@
+# Overlay: the app uses a Postgres shared by every project on the machine instead of starting its own.
+#   docker compose -f docker-compose.yml -f docker-compose.shared.yml up app
+# To make it the default on one machine, put these two lines in .env (not committed):
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml
+#   SHARED_ENV_FILE=/absolute/path/to/private-markets.env      (sets PGHOST, PGDATABASE, PGUSER, PGPASSWORD, ...)
+# The test suite keeps its own throwaway Postgres.
+services:
+  postgres:
+    profiles: [batch]  # only the tests start it
+  app:
+    depends_on: !reset {}
+    env_file: ["${SHARED_ENV_FILE:?set SHARED_ENV_FILE to the env file of the shared stack}"]
+    environment: !override {PM_APP_MODE: local, PM_EXPERIENCE: all}
+    ports: !override ["127.0.0.1:${APP_PORT:-38001}:8000"]  # its own port, so projects can run side by side
+    networks: [shared-services]  # not the default network, where the tests have a Postgres of the same name
+networks:
+  shared-services: {external: true}
