@@ -56,6 +56,9 @@ It writes a JUnit report to `/data/warehouse/_junit.xml` inside the `warehouse` 
 
 Stop with `Ctrl-C`, or `docker compose down`. Data persists in named volumes between runs.
 
+On a machine where several projects share one Postgres, add the overlay `docker-compose.shared.yml`; its header explains how.
+The tests always use their own Postgres.
+
 **Reference run** (2026-12-13; Apple silicon, 8 GB allocated to Docker; fresh volumes):
 
 | Step | Result | Time |
