@@ -11,6 +11,7 @@ services:
     depends_on: !reset {}
     env_file: ["${SHARED_ENV_FILE:?set SHARED_ENV_FILE to the env file of the shared stack}"]
     environment: !override {PM_APP_MODE: local, PM_EXPERIENCE: all}
+    ports: !override ["127.0.0.1:${APP_PORT:-38001}:8000"]  # its own port, so projects can run side by side
     networks: [shared-services]  # not the default network, where the tests have a Postgres of the same name
 networks:
   shared-services: {external: true}
